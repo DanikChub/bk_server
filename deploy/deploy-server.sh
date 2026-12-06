@@ -9,14 +9,20 @@ cd /opt/consulting-lk
 dc() { docker compose -f compose.yaml -f deploy/compose.showcase.yaml --project-directory . "$@"; }
 backup="backups/$(date -u +%Y%m%dT%H%M%S)-${revision:0:12}"
 install -m 700 -d "$backup"
-dc exec -T postgres pg_dump -U consulting -d consulting_lk > "$backup/database.sql"
-cp compose.yaml "$backup/compose.yaml"
-cp deploy/compose.showcase.yaml "$backup/compose.showcase.yaml"
+existing=false
+if [[ -f compose.yaml && -f deploy/compose.showcase.yaml ]]; then
+  existing=true
+  dc up -d --wait --wait-timeout 180 postgres
+  dc exec -T postgres pg_dump -U consulting -d consulting_lk > "$backup/database.sql"
+  cp compose.yaml "$backup/compose.yaml"
+  cp deploy/compose.showcase.yaml "$backup/compose.showcase.yaml"
+fi
 previous=$(cat backend-revision 2>/dev/null || true)
 printf '%s\n' "$previous" > "$backup/previous-revision"
 services=(app worker backend backend-migrate)
 previous_images=()
 for service in "${services[@]}"; do
+  [[ $existing == true ]] || break
   image=$(dc ps --all --quiet "$service")
   if [[ -n $image ]]; then
     docker tag "$(docker inspect --format '{{.Image}}' "$image")" "consulting-lk-$service:rollback"
@@ -32,6 +38,7 @@ rollback() {
   trap - ERR
   set +e
   echo "Deployment failed; restoring previous images. Backup: $backup" >&2
+  if [[ $existing != true ]]; then exit "$status"; fi
   for service in "${previous_images[@]}"; do
     docker tag "consulting-lk-$service:rollback" "consulting-lk-$service:latest"
   done
@@ -54,18 +61,21 @@ for directory in frontend backend database deploy; do
 done
 cp "$source_dir/compose.yaml" compose.yaml
 cp "$source_dir/.dockerignore" .dockerignore
-dc build "${services[@]}"
-dc stop worker
+COMPOSE_PARALLEL_LIMIT=1 dc build "${services[@]}"
+dc up -d --wait --wait-timeout 180 postgres rabbitmq
+if [[ $existing == true ]]; then dc stop worker; fi
 switched=true
 dc run --rm --no-deps -T worker npm run db:migrate
 dc up -d --no-build --wait --wait-timeout 180 backend app worker
+dc up -d --no-build --no-deps proxy
 ready=false
 for attempt in $(seq 1 30); do
   if curl --fail --silent --max-time 5 http://127.0.0.1:3000/api/ready >/dev/null; then ready=true; break; fi
   sleep 2
 done
 [[ $ready == true ]]
-curl --fail --silent --show-error --connect-timeout 5 --max-time 10 --retry 5 --retry-delay 3 --retry-all-errors https://consulting-lk.103-74-92-127.sslip.io/api/ready
+public_host=$(dc exec -T proxy printenv DEMO_HOST)
+curl --fail --silent --show-error --connect-timeout 5 --max-time 10 --retry 8 --retry-delay 5 --retry-all-errors "https://$public_host/api/ready"
 printf '%s\n' "$revision" > backend-revision
 trap - ERR
 echo "Deployed $revision"
