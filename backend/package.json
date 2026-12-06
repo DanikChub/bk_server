@@ -1,0 +1,70 @@
+{
+  "name": "consulting-backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "npm run prisma:generate && tsc -p tsconfig.json",
+    "start": "node --env-file-if-exists=.env dist/main.js",
+    "start:dev": "node tools/dev.mjs",
+    "db:migrate": "npm run build && node --env-file-if-exists=.env dist/cli.js migrate",
+    "db:seed-ticket-statuses": "npm run build && node --env-file-if-exists=.env dist/cli.js seed-ticket-statuses",
+    "auth:bootstrap": "npm run build && node --env-file-if-exists=.env dist/cli.js bootstrap",
+    "db:import-legacy": "npm run build && node --env-file-if-exists=.env dist/cli.js import-legacy",
+    "db:migrate-local-employee-avatars": "npm run build && node --env-file-if-exists=.env dist/cli.js migrate-local-employee-avatars",
+    "db:migrate-local-server-blobs": "npm run build && node --env-file-if-exists=.env dist/cli.js migrate-local-server-blobs",
+    "test": "node --stack-size=8192 node_modules/typescript/bin/tsc -p tsconfig.test.json && node --test .local/test-build/test/*.test.js",
+    "test:integration": "node --stack-size=8192 node_modules/typescript/bin/tsc -p tsconfig.test.json && node --test .local/test-build/test/integration/*.test.js",
+    "typecheck": "tsc --noEmit",
+    "pretypecheck": "npm run prisma:generate",
+    "format": "node tools/format.mjs",
+    "format:check": "node tools/format.mjs --check",
+    "prisma:generate": "node --env-file-if-exists=.env node_modules/prisma/build/index.js generate",
+    "prisma:pull": "node --env-file-if-exists=.env node_modules/prisma/build/index.js db pull",
+    "prisma:validate": "node --env-file-if-exists=.env node_modules/prisma/build/index.js validate",
+    "prisma:studio": "node --env-file-if-exists=.env node_modules/prisma/build/index.js studio",
+    "prisma:migrate": "node --env-file-if-exists=.env node_modules/prisma/build/index.js migrate dev",
+    "prisma:status": "node --env-file-if-exists=.env node_modules/prisma/build/index.js migrate status",
+    "pretest": "npm run prisma:generate",
+    "pretest:integration": "npm run prisma:generate"
+  },
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1182.0",
+    "@nestjs/common": "^11.1.0",
+    "@nestjs/core": "^11.1.0",
+    "@nestjs/platform-express": "^11.1.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "archiver": "^8.0.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.2",
+    "exceljs": "^4.4.0",
+    "helmet": "^8.1.0",
+    "mssql": "^12.8.4",
+    "oidc-provider": "^9.16.0",
+    "pdfkit": "^0.20.2",
+    "pg": "^8.16.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@types/archiver": "^8.0.0",
+    "@types/express": "^5.0.0",
+    "@types/mssql": "^12.3.2",
+    "@types/node": "^24.0.0",
+    "@types/oidc-provider": "^9.15.0",
+    "@types/pdfkit": "^0.17.7",
+    "@types/pg": "^8.15.0",
+    "prettier": "^3.9.10",
+    "prisma": "^7.10.1",
+    "typescript": "^5.9.0"
+  },
+  "overrides": {
+    "effect": "3.22.1",
+    "readdir-glob": {
+      "minimatch": "^11.0.10"
+    }
+  }
+}

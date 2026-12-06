@@ -39,3 +39,13 @@ assert.notEqual(repeatedInit.status, 0, 'Initializer must reject a nonempty sche
 assert.match(repeatedInit.stderr, /initialization requires an empty public schema/);
 assert.deepEqual(readCatalog(), before, 'Rejected initialization must not modify the database.');
 console.log('PASS: repeated initialization is rejected without changing schema or reference data.');
+
+const runtimeMigration = run('migrations/005_runtime_statistics.sql');
+assert.equal(runtimeMigration.status, 0, runtimeMigration.stderr || runtimeMigration.error?.message);
+console.log('PASS: runtime statistics migration applies to the legacy baseline.');
+
+const runtimeBehavior = run('tests/runtime_statistics.sql');
+assert.equal(runtimeBehavior.status, 0, runtimeBehavior.stderr || runtimeBehavior.error?.message);
+assert.match(runtimeBehavior.stderr, /Runtime statistics migration assertions passed/);
+const runtimeAssertionCount = (fs.readFileSync(path.join(base, 'tests/runtime_statistics.sql'), 'utf8').match(/^\s*ASSERT /gm) ?? []).length;
+console.log(`PASS: ${runtimeAssertionCount} runtime statistics assertions, including multiple settings and soft-delete refresh; fixtures rolled back.`);

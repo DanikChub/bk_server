@@ -1,0 +1,17 @@
+.security-page .security-card h2{margin-top:0}
+.security-state{font-weight:600;color:#b54708}
+.security-state--enabled{color:#027a48}
+.security-setup{display:grid;gap:16px;margin-top:20px}
+.security-setup h3,.security-recovery h3{margin:0;color:#334557}
+.security-setup label{display:grid;gap:7px;max-width:520px;color:#676a6c;font-size:13px}
+.security-setup input{min-height:36px;border:1px solid #cfcfcf;border-radius:3px;padding:7px 10px;font:inherit;color:#334557}
+.security-secret input{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em}
+.security-code-form,.security-actions{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.security-code-form label{flex:1 1 260px}
+.security-setup details{max-width:100%;color:#676a6c}
+.security-uri{display:block;max-width:720px;margin-top:10px;overflow-wrap:anywhere;white-space:normal;color:#334557}
+.security-recovery{margin-top:20px;padding:16px;border:1px solid #d5e9dd;border-radius:4px;background:#f6fbf7}
+.security-recovery-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;list-style:none;padding:0}
+.security-recovery-list code{font-size:15px;letter-spacing:.08em}
+.security-error{color:#b42318}
+@media(max-width:600px){.security-code-form,.security-actions{align-items:stretch;flex-direction:column}.security-code-form button,.security-actions button{width:100%}}

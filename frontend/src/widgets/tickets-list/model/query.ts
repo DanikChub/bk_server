@@ -4,22 +4,57 @@ export const ticketTabs = [
   { id: "mine", label: "Мои заявки" },
   { id: "new", label: "Новые" },
   { id: "active", label: "В работе" },
-  { id: "reopened", label: "Возобновлённые" },
+  { id: "reopened", label: "Возобновленные" },
   { id: "closed", label: "Закрытые" },
   { id: "all", label: "Все" },
   { id: "favorites", label: "Избранное" },
 ] as const;
 export type TicketTab = typeof ticketTabs[number]["id"];
-export type TicketColumn = "status" | "id" | "customer" | "tag" | "type" | "section" | "createdAt" | "responsible";
+export function ticketPageHeading(label: string, count: number | undefined) {
+  return `${label} (${count ?? "…"})`;
+}
+export function formatTicketCreationDate(value: string) {
+  return new Date(value).toLocaleDateString("ru-RU");
+}
+export function ticketStatusIconFile(statusName: string | null | undefined) {
+  if (statusName === "New") return "8156e.svg";
+  if (statusName === "Answered") return "26ca3.svg";
+  return "c56eb.svg";
+}
+export type TicketColumn = "status" | "id" | "customer" | "subject" | "tag" | "type" | "section" | "createdAt" | "responsible";
 export const ticketColumns: { id: TicketColumn; label: string }[] = [
   { id: "status", label: "Статус" }, { id: "id", label: "Номер заявки" },
-  { id: "customer", label: "Название клиента" }, { id: "tag", label: "Метка" },
+  { id: "customer", label: "Название клиента" }, { id: "subject", label: "Название" }, { id: "tag", label: "Метка" },
   { id: "type", label: "Тип" }, { id: "section", label: "Раздел" },
   { id: "createdAt", label: "Дата создания" }, { id: "responsible", label: "Ответственный" },
 ];
+export const defaultTicketColumnIds: TicketColumn[] = ticketColumns.map(column => column.id).filter(id => id !== "subject");
+export const favoriteTicketColumnIds: TicketColumn[] = ["status", "id", "customer", "subject", "section", "createdAt", "responsible"];
+export const favoriteTicketColumns = ticketColumns.filter(column => favoriteTicketColumnIds.includes(column.id));
+export function ticketColumnsForView(favorites: boolean, configured: TicketColumn[]) {
+  const allowed = favorites ? favoriteTicketColumnIds : ticketColumns.map(column => column.id);
+  return ticketColumns.filter(column => allowed.includes(column.id) && configured.includes(column.id));
+}
 export type TicketFilters = { number: string; customer: string; tag: string; type: string; section: string; responsible: string; createdAt: string };
 export const emptyFilters: TicketFilters = { number: "", customer: "", tag: "", type: "", section: "", responsible: "", createdAt: "" };
 export type TicketQuery = { tab: TicketTab; search: string; filters: TicketFilters; specialistId: string; sortBy: TicketColumn; direction: "asc" | "desc"; page: number; pageSize: number };
+export const employeeTicketTabs = [
+  { value: "mine-active", label: "Мои активные" },
+  { value: "closed", label: "Закрытые" },
+  { value: "favorites", label: "Избранное" },
+  { value: "", label: "Все" },
+] as const;
+export function employeeTicketTabQuery(tab: string, specialistId: string) {
+  if (tab === "mine-active") return { responsibleId: specialistId, statusGroup: "active" };
+  if (tab === "closed") return { statusGroup: "closed" };
+  if (tab === "favorites") return { favoritesOnly: "true" };
+  return {};
+}
+export function employeeTicketModelTab(tab: string): TicketTab {
+  if (tab === "mine-active") return "mine";
+  if (!tab) return "all";
+  return tab as TicketTab;
+}
 export const initialQuery: TicketQuery = { tab: "mine", search: "", filters: emptyFilters, specialistId: "", sortBy: "id", direction: "desc", page: 1, pageSize: 10 };
 
 const normalize = (value: string) => value.trim().toLocaleLowerCase("ru").replaceAll("ё", "е");

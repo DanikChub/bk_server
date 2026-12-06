@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { usePortal } from "@/entities/client-portal/model/portal-provider";
 import type { PortalAttachment, PortalTicket } from "@/entities/client-portal/model/types";
+import { portalTicketBadgeCounts } from "@/entities/client-portal/model/ticket-counts";
 import { PortalLink } from "@/shared/lib/client-design";
 
 export function PortalIcon({ file }: { file: string }) { return <span className="portal-icon"><img src={`/design/client/${file}`} alt="" /></span>; }
@@ -11,10 +12,70 @@ export function PortalBadge({ status }: { status: PortalTicket["status"] }) { re
 export function PortalTitle({ children, actions }: { children: ReactNode; actions?: ReactNode }) { return <header className="portal-page-title"><h1>{children}</h1>{actions}</header>; }
 export function date(value: string) { if(!value)return "Не указана"; return new Date(value).toLocaleDateString("ru-RU", { timeZone: "Europe/Moscow" }); }
 export function dateTime(value: string) { return new Date(value).toLocaleString("ru-RU", { timeZone: "Europe/Moscow", dateStyle: "short", timeStyle: "short" }); }
-const tabs = [["all", "Мои заявки", "19a0f.svg"], ["work", "В работе", "558a6.svg"], ["clarification", "Требуется уточнение", "cf927.svg"], ["favorites", "Избранное", "fb934.svg"], ["drafts", "Черновики", "25eb4.svg"], ["closed", "Закрытые", "03ca3.svg"]] as const;
-export function PortalTicketLayout({ children }: { children: ReactNode }) {
-  const { data } = usePortal(); const path = usePathname(); const tab = useSearchParams().get("tab") ?? "all";
-  return <div className="portal-ticket-layout"><aside className="portal-ticket-nav">{path !== "/client/question" && <PortalLink className="primary-button portal-new-question" href="/client/question">Создать новую заявку</PortalLink>}<nav aria-label="Категории моих заявок">{tabs.map(([id, title, icon]) => <PortalLink key={id} href={`/client/tickets?tab=${id}`} aria-current={path === "/client/tickets" && tab === id ? "page" : undefined}><PortalIcon file={icon} />{title}{id === "clarification" && !!data?.tickets.filter(t => t.status === "Требует уточнения").length && <span className="portal-count">{data.tickets.filter(t => t.status === "Требует уточнения").length}</span>}</PortalLink>)}</nav><h3>АКТИВНЫЕ ПАКЕТЫ УСЛУГ</h3>{[...new Set(data?.contracts.filter(c=>c.active).flatMap(c=>c.packages??[c.package]).filter(Boolean)??[])].map(title=><PortalLink className="portal-package is-enabled" key={title} href="/client/profile"><span className="portal-dot is-green"/>{title}</PortalLink>)}{!data?.contracts.some(c=>c.active&&c.package)&&<p>Активных пакетов нет.</p>}</aside><div className="portal-ticket-main">{children}</div></div>;
+const tabs = [
+  ["all", "Мои заявки", "19a0f.svg"],
+  ["work", "В работе", "558a6.svg"],
+  ["clarification", "Требуют уточнения", "cf927.svg"],
+  ["favorites", "Избранное", "fb934.svg"],
+  ["drafts", "Черновик", "25eb4.svg"],
+  ["closed", "Закрытые", "03ca3.svg"],
+] as const;
+
+export function PortalTicketLayout({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const { data } = usePortal();
+  const path = usePathname();
+  const tab = useSearchParams().get("tab") ?? "all";
+  const counts = portalTicketBadgeCounts(
+    data?.tickets ?? [],
+    data?.ticketNavigationCounts,
+  );
+
+  return (
+    <div className={`portal-ticket-layout${className ? ` ${className}` : ""}`}>
+      <aside className="portal-ticket-nav">
+        {path !== "/client/question" && (
+          <PortalLink
+            className="primary-button portal-new-question"
+            href="/client/question"
+          >
+            Создать новую заявку
+          </PortalLink>
+        )}
+        <nav aria-label="Категории моих заявок">
+          {tabs.map(([id, title, icon]) => {
+            const count = counts[id];
+            return (
+              <PortalLink
+                key={id}
+                href={`/client/tickets?tab=${id}`}
+                aria-current={
+                  path === "/client/tickets" && tab === id ? "page" : undefined
+                }
+              >
+                <PortalIcon file={icon} />
+                {title}
+                {count > 0 && <span className="portal-count">{count}</span>}
+              </PortalLink>
+            );
+          })}
+        </nav>
+        <h3>АКТИВНЫЕ ПАКЕТЫ УСЛУГ</h3>
+        {data?.servicePackages.map((servicePackage) => (
+          <div
+            className={`portal-package${servicePackage.active ? " is-enabled" : ""}`}
+            key={servicePackage.id}
+          >
+            <span
+              className={`portal-dot${servicePackage.active ? " is-green" : ""}`}
+            />
+            {servicePackage.name}
+          </div>
+        ))}
+        {!data?.servicePackages.length && <p>Пакеты услуг не найдены.</p>}
+      </aside>
+      <div className="portal-ticket-main">{children}</div>
+    </div>
+  );
 }
 export function AttachmentPicker({ files, onChange }: { files: File[]; onChange: (files: File[]) => void }) {
   const input = useRef<HTMLInputElement>(null);

@@ -1,0 +1,24 @@
+.user-birthdays-page { padding: 0 25px 24px; }
+.user-birthdays-panel { padding: 18px 22px; }
+.user-birthdays-toolbar { align-items: end; display: flex; flex-wrap: wrap; gap: 12px; }
+.user-birthdays-toolbar label { color: #536271; display: grid; font-size: 13px; gap: 5px; }
+.user-birthdays-toolbar input { border: 1px solid #cbd4db; border-radius: 3px; color: #334557; font: inherit; height: 34px; padding: 5px 8px; }
+.user-birthdays-toolbar button { align-items: center; display: inline-flex; gap: 6px; height: 34px; }
+.user-birthdays-list { margin-top: 20px; }
+.user-birthday-date { border-bottom: 1px solid #dfe5e9; color: #334557; font-size: 17px; font-weight: 600; margin: 20px 0 0; padding: 0 0 8px; }
+.user-birthday-card { align-items: center; border-bottom: 1px solid #edf0f2; color: #536271; display: grid; gap: 12px; grid-template-columns: 90px minmax(180px, 1fr) minmax(180px, 1fr) auto; padding: 13px 8px; }
+.user-birthday-card p { margin: 0; }
+.user-birthday-card strong, .user-birthday-card span { display: block; }
+.user-birthday-card strong { color: #334557; font-weight: 600; }
+.user-birthday-card span { font-size: 13px; margin-top: 3px; }
+.user-birthday-card .secondary-button { text-align: center; }
+.user-birthday-unavailable { color: #89949d; }
+.user-birthdays-error { color: #b42318; margin: 12px 0; }
+.user-birthdays-empty { color: #6b7781; padding: 22px 4px; }
+@media (max-width: 760px) {
+  .user-birthdays-page { padding: 0 16px 18px; }
+  .user-birthdays-panel { padding: 14px; }
+  .user-birthday-card { align-items: start; grid-template-columns: 72px 1fr; }
+  .user-birthday-card p:nth-of-type(2) { grid-column: 2; }
+  .user-birthday-card .secondary-button, .user-birthday-unavailable { grid-column: 2; justify-self: start; }
+}

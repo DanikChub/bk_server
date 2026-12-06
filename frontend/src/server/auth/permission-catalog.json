@@ -1,5 +1,33 @@
 [
   {
+    "group": "AbpIdentity",
+    "permissions": [
+      "AbpIdentity.Roles",
+      "AbpIdentity.Roles.Create",
+      "AbpIdentity.Roles.Update",
+      "AbpIdentity.Roles.Delete",
+      "AbpIdentity.Roles.ManagePermissions",
+      "AbpIdentity.Users",
+      "AbpIdentity.Users.Create",
+      "AbpIdentity.Users.Update",
+      "AbpIdentity.Users.Delete",
+      "AbpIdentity.Users.ManagePermissions",
+      "AbpIdentity.UserLookup"
+    ],
+    "source": "ABP Framework 8.0.4 IdentityPermissionDefinitionProvider"
+  },
+  {
+    "group": "AbpTenantManagement",
+    "permissions": [
+      "AbpTenantManagement.Tenants",
+      "AbpTenantManagement.Tenants.Create",
+      "AbpTenantManagement.Tenants.Update",
+      "AbpTenantManagement.Tenants.Delete",
+      "AbpTenantManagement.Tenants.ManageConnectionStrings"
+    ],
+    "source": "ABP Framework 8.0.4 TenantManagementPermissions"
+  },
+  {
     "group": "AnswerTemplate",
     "permissions": [
       "AnswerTemplate",

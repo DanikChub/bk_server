@@ -1,0 +1,25 @@
+.tenant-profiles-page { padding: 0 25px 24px; }
+.tenant-profiles-panel { padding: 18px 22px; }
+.tenant-profiles-toolbar, .tenant-profiles-footer, .tenant-profiles-footer > div { align-items: center; display: flex; justify-content: space-between; gap: 12px; }
+.tenant-profiles-toolbar h2 { color: #334557; font-size: 18px; margin: 0; }
+.tenant-profiles-toolbar .primary-button { align-items: center; display: inline-flex; gap: 7px; }
+.tenant-profiles-scroll { overflow: auto; }
+.tenant-profiles-table { border-collapse: collapse; min-width: 760px; width: 100%; }
+.tenant-profiles-table th, .tenant-profiles-table td { border-bottom: 1px solid #e7eaec; padding: 12px 10px; text-align: left; }
+.tenant-profiles-table th { color: #334557; font-weight: 600; }
+.tenant-profiles-actions { white-space: nowrap; width: 110px; }
+.tenant-profiles-actions button, .tenant-profiles-footer button { background: white; border: 1px solid #d5dce1; border-radius: 3px; color: #536271; cursor: pointer; margin-right: 6px; padding: 5px 8px; }
+.tenant-profiles-actions button:hover, .tenant-profiles-footer button:hover { color: #168d75; }
+.tenant-profiles-footer { color: #6b7781; margin-top: 16px; }
+.tenant-profiles-footer > div { justify-content: flex-end; }
+.tenant-profiles-footer button:disabled { color: #c5c9cc; cursor: default; }
+.tenant-profiles-error { color: #b42318; margin: 10px 0; }
+.tenant-profile-modal-backdrop { align-items: center; background: #17212b66; display: flex; inset: 0; justify-content: center; padding: 20px; position: fixed; z-index: 100; }
+.tenant-profile-modal { background: white; border-radius: 5px; box-shadow: 0 16px 48px #17212b33; max-width: 560px; padding: 24px; width: 100%; }
+.tenant-profile-modal h2 { color: #334557; font-size: 20px; margin: 0 0 18px; }
+.tenant-profile-modal form { display: grid; gap: 13px; }
+.tenant-profile-modal label { color: #536271; display: grid; font-size: 14px; gap: 5px; }
+.tenant-profile-modal input { border: 1px solid #cbd4db; border-radius: 3px; color: #334557; font: inherit; min-height: 36px; padding: 7px 9px; }
+.tenant-profile-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+.tenant-profile-modal-actions button { min-height: 34px; padding: 5px 12px; }
+@media (max-width: 700px) { .tenant-profiles-page { padding: 0 16px 18px; } .tenant-profiles-panel { padding: 14px; } }

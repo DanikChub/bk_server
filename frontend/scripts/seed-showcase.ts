@@ -6,7 +6,6 @@ import { roles } from '../src/server/modules/permissions';
 import { contracts } from '../src/server/modules/contracts';
 import { createTicket, mutateTicket } from '../src/server/modules/tickets';
 import { uploadFiles } from '../src/server/modules/files';
-import { events } from '../src/server/modules/events';
 import type { Session } from '../src/server/auth/session';
 
 // Explicit opt-in: this command writes synthetic showcase data, never run on a working database.
@@ -66,7 +65,7 @@ async function main(){
           if(index===0){const form=new FormData();form.append('files',new File(['Демонстрационное приложение к заявке. Реальных сведений не содержит.'],'Описание-вопроса.txt',{type:'text/plain'}));await uploadFiles(client,id,form);await mutateTicket(client,id,'favorite',{favorite:true});}
         }
       }
-      for(let n=0;n<3;n++)await events(client,undefined,'POST',{title:['Сверить документы с консультантом','Проверить ответ по заявке','Обсудить продление договора'][n],date:new Date(Date.now()+(n+1)*86400_000).toISOString(),type:n===0?1:0},q);
+      for(let n=0;n<3;n++)await insert('Events',{Title:['Сверить документы с консультантом','Проверить ответ по заявке','Обсудить продление договора'][n],Description:null,EventDate:new Date(Date.now()+(n+1)*86400_000).toISOString(),EventType:n===0?1:0,TenantId:customer.Id,TicketId:null},db,client.userId);
       for(const recipient of [owner.id,...employees.map(e=>e.id),admin.userId])await insert('UserNotifications',{IdentityUserId:recipient,Title:'Демонстрационная заявка №'+ids[0]+' обновлена',Url:'/tickets/'+ids[0]},db,admin.userId);
       orgs.push({name:short,tenantId:customer.Id,login,ticketIds:ids,contractId:contract.Id});
     }

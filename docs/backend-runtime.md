@@ -30,16 +30,53 @@ Bootstrap создаёт статусы и роль администратора
 
 ```powershell
 # Заполнить корневой .env по .env.example, включая пароли и DATABASE_URL.
-docker compose up -d --build
+# Для уже существующей БД обновить runtime-таблицы старого Next API до запуска.
 docker compose run --rm worker npm run db:migrate
+docker compose up -d --build
 docker compose run --rm worker npm run db:bootstrap
 ```
 
-Compose использует новые volumes. На пустом volume схема и runtime-миграция
-применяются автоматически; на существующем нужен явный `db:migrate`.
-Внутри compose адрес БД — `postgres:5432`, брокера — `rabbitmq:5672`.
-S3 подключается отдельно четырьмя настраиваемыми buckets.
-Проверена конфигурация Compose; запуск Docker-образов ещё не проверен.
+При первом запуске пустого volume PostgreSQL автоматически применяет исходную
+схему и SQL-файлы `004`–`006`. Существующую базу не пересоздавать: для неё перед
+`up` выполнить legacy `db:migrate`, как показано выше. Nest контейнеры запускаются
+отдельно: `backend-migrate` проверяет legacy schema, применяет Prisma/backend
+миграции и идемпотентно добавляет семь стандартных статусов заявок, затем
+`backend` поднимает API и health check. Если базу впервые наполняют данными из
+SQL Server, завершите `db:import-legacy -- --phase=all --execute` до запуска
+compose: мигратор добавляет только отсутствующие по точному имени статусы и не
+перезаписывает импортированные значения. Next.js вызывает его по
+внутреннему адресу `http://backend:3002/api`; наружу опубликован только Next.js.
+Внутри compose адреса БД и брокера — `postgres:5432` и `rabbitmq:5672`.
+Интеграции Nest (S3, контентный API и производственный календарь) читают настройки
+из того же корневого env-файла.
+
+## Перенос в NestJS
+
+Nest API живёт в `backend/` и использует общую PostgreSQL с legacy Next API.
+Для локального запуска создать `backend/.env` по `backend/.env.example`, указать
+подготовленную БД и выполнить:
+
+```powershell
+cd backend
+npm ci
+npm run db:migrate
+npm run db:seed-ticket-statuses
+npm run start:dev
+```
+
+Для legacy базы сначала выполните полный `db:import-legacy -- --phase=all
+--execute`, затем seed. Эта команда добавляет только отсутствующие по точному
+имени статусы, поэтому импортированные ID и настройки сохраняются.
+
+Для отдельной локальной PostgreSQL-базы используйте
+`backend/tools/local-postgres.ps1 start`. Скрипт применяет legacy baseline,
+SQL runtime migrations `004`–`006` и backend Prisma migrations; при повторном
+запуске runtime SQL безопасно накатывается повторно.
+
+Compose собирает `backend/Dockerfile` в два варианта: production API и одноразовый
+migrator с проверенной копией legacy catalog baseline. Мигратор выполняется при
+каждом `docker compose up -d --build`; Prisma ledger пропускает уже применённые
+миграции. Не запускать его вручную параллельно с deploy.
 
 ## Модули и маршруты
 
@@ -49,7 +86,7 @@ S3 подключается отдельно четырьмя настраива
 
 | Маршрут | Возможности |
 | --- | --- |
-| `/api/auth/login`, `/logout`, `/session` | Сессии, старые Identity V2/V3 хеши, блокировка, TOTP, обязательная смена пароля |
+| `/api/auth/*` | Сессии, Identity V2/V3, блокировка, TOTP/email MFA, сброс пароля по одноразовой ссылке |
 | `/api/v1/tickets` | Заявки, фильтры, пагинация, собственные черновики |
 | `/tickets/:id/...` | Ответы, внутренние записи, статусы, исполнители, тип/раздел, лимиты, избранное, рейтинг, прочтение, теги, PDF |
 | `/tickets/:id/files` | Вложения, скачивание отдельного файла и ZIP |
@@ -77,12 +114,109 @@ S3 подключается отдельно четырьмя настраива
 (JSON) и `files` объединяют создание заявки/ответа/продления и файлов в одну
 транзакцию; при откате удаляются загруженные объекты без закоммиченных метаданных.
 Скачивание потоковое, ZIP собирается на сервере. Лимит загрузки — 50 МБ.
+Имена S3 bucket нормализуются по алгоритму старого `S3BlobNamingNormalizer`.
+`S3_CREATE_CONTAINER_IF_NOT_EXISTS` по умолчанию включён, как в старом сервере;
+при первой записи создаётся отсутствующий bucket.
+Аватары сотрудников хранятся отдельно в `S3_EMPLOYEE_AVATAR_BUCKET`; для чтения
+существующих файлов укажите имя старого контейнера `kv-avatar-emploees` (или его
+значение из `S3:Containers:kv-avatar-emploees:Name`). Их ключ — GUID файла без
+префикса, а worker удаляет заменённые аватары из этого же контейнера.
+
+Для переноса аватаров из старого файлового режима используйте каталог
+`<UploadedFilePath или каталог приложения>\LocalAvatarUploads` и выполните из
+`backend` сначала просмотр, затем копирование:
+
+```powershell
+npm run db:migrate-local-employee-avatars -- --source-dir="D:\old-server\LocalAvatarUploads"
+npm run db:migrate-local-employee-avatars -- --source-dir="D:\old-server\LocalAvatarUploads" --execute
+```
+
+Команда выбирает GUID-файлы, на которые ссылаются `EmployeeProfiles`, и сохраняет
+их в `S3_EMPLOYEE_AVATAR_BUCKET` под теми же корневыми GUID-ключами. Существующие
+объекты пропускаются только при совпадении размера; объекты с другим размером не
+перезаписываются. Для выполнения нужны доступы к целевой PostgreSQL и S3; старый
+сервер должен быть остановлен либо аватары не должны меняться во время копирования.
+`missingLocal`, `missingMetadata`, `conflicts` и `failed` требуют разбора до cutover.
+
+Для полного переноса файлов из всех legacy filesystem-контейнеров используйте
+унифицированную команду из каталога `backend`. Она сопоставляет файлы с текущими
+ссылками PostgreSQL, копирует только GUID-объекты и сохраняет старый tenant
+scope: публичные файлы и root-ticket attachments используют tenant автора
+(`UploadedFiles.CreatorId`), а history attachments — tenant связанной заявки,
+поскольку legacy staff upload явно переключал `CurrentTenant` на ticket tenant.
+Story URLs `/api/content/stories/{guid}` относятся к host-контейнеру. Сначала выполните
+dry-run (это режим по умолчанию), затем копирование:
+
+```powershell
+npm run db:migrate-local-server-blobs -- --source-root="D:\old-server"
+npm run db:migrate-local-server-blobs -- --source-root="D:\old-server" --execute
+```
+
+Если старые прямые клиенты вызывали `UploadTicketHistoryAttachmentAsync` с
+tenant ID, отличным от tenant заявки, приложите проверенный оператором scope
+override. Старый API не сохранял переданный ID в `UploadedFiles`, поэтому такой
+scope невозможно восстановить только запросом PostgreSQL. Формат файла:
+
+```json
+{
+  "overrides": [
+    {
+      "id": "00000000-0000-0000-0000-000000000001",
+      "container": "attachments",
+      "tenantId": "00000000-0000-0000-0000-000000000002"
+    }
+  ]
+}
+```
+
+Передайте файл и в dry-run, и при выполнении:
+
+```powershell
+npm run db:migrate-local-server-blobs -- --source-root="D:\old-server" --scope-overrides="D:\migration\blob-scopes.json"
+npm run db:migrate-local-server-blobs -- --source-root="D:\old-server" --scope-overrides="D:\migration\blob-scopes.json" --execute
+```
+
+CLI печатает число override по контейнеру и tenant scope.
+Override адресуется парой контейнер/ID, принимается только для существующей
+ссылки PostgreSQL, отклоняет повторные записи и не снимает ошибки отсутствующих
+метаданных. Для `stories` и `employee-avatar` допустим только `tenantId: null`.
+Dry-run с этим файлом всё равно обязателен: проверьте число файлов по tenant
+scope перед `--execute`.
+
+Команда ожидает `LocalUploads`, `LocalTicketsUploads`, `LocalStoriesUploads` и
+`LocalAvatarUploads` внутри `--source-root`, подключается к целевой PostgreSQL и
+целевому S3. Для существующих объектов она сравнивает размер и байты, совпавшие
+объекты пропускает, различающиеся не перезаписывает. Она возвращает ненулевой
+код при отсутствующих локальных файлах/метаданных, неизвестном tenant scope,
+конфликтах или ошибках; исходные каталоги не удаляются. Если `CreatorId` у
+публичного файла/root-ticket attachment отсутствует или его Identity-пользователь
+удалён, либо у history attachment отсутствует связанная заявка, scope исходного
+S3 ключа из файловой системы восстановить нельзя: строку нужно разобрать вручную
+до cutover; после подтверждения правильного scope укажите эту ссылку в override
+файле. Employee-only команда выше сохранена для старых инсталляций и
+переносит лишь аватары сотрудников.
 
 Worker обрабатывает PostgreSQL outbox с блокировкой и повторными попытками,
 пересчитывает активность организаций по расписанию, публикует события RabbitMQ,
 при настроенной входящей очереди принимает события tenant с дедупликацией.
 Неизвестные/некорректные сообщения сохраняются для разбора оператором.
 Календарь кешируется в PostgreSQL; расписание использует Europe/Moscow по умолчанию.
+
+OIDC provider обслуживает `/connect/*`; discovery включает RFC 8628 device
+authorization. Дополнительные legacy/external applications задаются оператором
+в `OIDC_ADDITIONAL_CLIENTS_JSON` как JSON-массив metadata клиентов. Для каждого
+клиента укажите уникальные `client_id`, `redirect_uris` (обязательное поле
+провайдера), явный непустой `grant_types` из поддержанных `authorization_code`,
+`implicit` и `urn:ietf:params:oauth:grant-type:device_code`, а также остальные
+поля `oidc-provider` (например, `token_endpoint_auth_method`, `client_secret`,
+`scope`). Не помещайте секреты в репозиторий: задавайте JSON через secret store
+или защищённую переменную окружения; после проверки callback URL и разрешённых
+grant types перенесите/ротируйте секреты старых клиентов. Приложения из
+`OpenIddictApplications` автоматически не импортируются: сначала составьте
+реестр по исходной базе и конфигурациям хостов, затем явно заполните runtime
+конфигурацию. Не добавляйте `password` grant: новый provider его не поддерживает.
+Локальный HTTP-тест проходит выдачу device code, ввод user code, вход, consent и
+обмен на токен для явно зарегистрированного device клиента.
 
 ## Проверки и границы готовности
 
@@ -109,11 +243,27 @@ PDF и отзыв сессии при выходе. Повторное прим�
 
 - Реестр `legacy-operations.json` содержит 495 объявленных методов; индивидуальная
   сверка всех методов, Razor/JS и унаследованных ABP API ещё не завершена.
-- Старый SQL Server importer `Migration/KvMigrationService` ещё не перенесён.
-  Он отличается от уже выполненного переноса схемы PostgreSQL.
-- Собственные сессии не реализуют OpenIddict/OAuth/OIDC protocol endpoints.
-  Внешний JWT-переход реализован отдельно; email MFA/recovery не реализованы.
-  Аккаунты без поддерживаемого TOTP-провайдера получают явную ошибку.
+- Legacy SQL Server importer покрыт 14 фазами `db:import-legacy`; его полный проход
+  на реальной исходной базе ещё не запускался и требует отдельной сверки результатов.
+- OpenIddict/OAuth/OIDC endpoints теперь подключаются в Nest на `/connect/*`;
+  discovery и JWKS публикуются, authorization code/legacy implicit flows
+  зарегистрированы для `Server_Web` и `Server_PublicWeb`, code flow — для
+  `Server_Swagger`. Состояние кодов и токенов хранится в PostgreSQL, вход
+  проходит через общую Identity-проверку, а claims повторно проверяют актуальность
+  пользователя. Перед production запуском нужно настроить постоянные
+  `OIDC_ISSUER`, `OIDC_JWKS_JSON`, `OIDC_COOKIE_KEY` и два новых client secret из
+  secret store; старые значения из appsettings намеренно не используются.
+  Authorization Code + PKCE, обмен кода, UserInfo и replay rejection прошли как
+  локальный HTTP test, так и через Nest с durable adapter на disposable PostgreSQL
+  (93 unit + 48 integration). Production client configuration и реальные клиенты
+  ещё не прогонялись. Нужны проверки audience/permissions parity,
+  logout/revocation связки с закрытием Identity-сессий и совместимости старых
+  клиентов с новым issuer. Внешний JWT-переход реализован отдельно; login поддерживает TOTP и email MFA
+  через outbox. Сброс пароля по одноразовой ссылке реализован в NestJS; нужны
+  production SMTP и публичный HTTPS `APP_URL`. Настройка/отключение 2FA,
+  recovery-коды и подтверждение email/телефона ещё не реализованы.
+  Для технических Identity email `@kv.system` требуется подтверждённая доставка
+  email MFA на контактный адрес профиля.
 - PDF имеет новое текстовое представление; точное старое печатное оформление
   и все административные интерфейсы ещё требуют сверки.
 - Реальные S3, RabbitMQ, производственный календарь и контентные провайдеры

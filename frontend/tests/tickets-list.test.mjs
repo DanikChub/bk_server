@@ -7,6 +7,7 @@ const root = fileURLToPath(new URL('../src', import.meta.url));
 const model = loadModel(path.join(root, 'widgets/tickets-list/model/query.ts'));
 const fixtures = loadModel(path.join(root, 'entities/ticket/model/mock.ts'));
 const { ticketsCsv } = loadModel(path.join(root, 'widgets/tickets-list/model/export.ts'));
+const { favoriteTicketColumnIds, ticketColumnsForView } = model;
 const { tickets, specialists, demoSpecialistId, initialFavoriteTicketIds } = fixtures;
 const select = (patch = {}) => model.selectTickets(tickets, { ...model.initialQuery, tab: 'all', ...patch }, demoSpecialistId, initialFavoriteTicketIds);
 
@@ -42,6 +43,15 @@ test('Pagination clamps a stale page after filtering or removing a favorite', ()
 test('Sort is numeric for ticket numbers and chronological for dates', () => {
   const numeric=select({sortBy:'id',direction:'asc'}).map(ticket=>ticket.id);assert.deepEqual(numeric,[...numeric].sort((a,b)=>a-b));
   const dates=select({sortBy:'createdAt',direction:'asc'}).map(ticket=>model.parseTicketDate(ticket.createdAt));assert.deepEqual(dates,[...dates].sort((a,b)=>a-b));
+});
+test('Ticket creation dates match the legacy table date-only projection', () => {
+  assert.equal(model.formatTicketCreationDate('2026-08-14T12:30:00+03:00'), '14.08.2026');
+});
+test('Figma favorite tickets use the subject column and omit tag and type columns', () => {
+  assert.deepEqual(favoriteTicketColumnIds, ['status','id','customer','subject','section','createdAt','responsible']);
+  assert.deepEqual(ticketColumnsForView(true, favoriteTicketColumnIds).map(column=>column.id), favoriteTicketColumnIds);
+  assert.deepEqual(ticketColumnsForView(false, model.defaultTicketColumnIds).map(column=>column.id), model.defaultTicketColumnIds);
+  assert.equal(model.ticketColumns.find(column=>column.id==='subject')?.label, 'Название');
 });
 test('Workload matches legacy counting: recent active specialists, all in-progress tickets', () => {
   const now=Date.UTC(2026,9,6);const workload=model.specialistWorkload(tickets,specialists,now);

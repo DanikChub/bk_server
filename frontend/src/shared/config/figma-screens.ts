@@ -1,6 +1,13 @@
 // Inventory from Figma metadata. Status records implementation, not a claim of pixel-perfect approval.
 export const figmaScreens = [
   {
+    "id": "116:14586",
+    "name": "Список заявок клиента · актуальный макет",
+    "version": "new",
+    "href": "/client/tickets?design=new",
+    "status": "partial"
+  },
+  {
     "id": "1:493",
     "name": "Requests ",
     "version": "original",
@@ -389,8 +396,8 @@ export const figmaScreens = [
     "id": "2:8729",
     "name": "Календарь",
     "version": "adapted",
-    "href": null,
-    "status": "waiting"
+    "href": "/client/calendar",
+    "status": "review"
   },
   {
     "id": "2:8828",

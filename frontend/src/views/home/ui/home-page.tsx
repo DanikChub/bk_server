@@ -22,7 +22,7 @@ export function HomePage() {
       <section className="quick-apps">{apps.map(({title,icon:Icon})=><div className="quick-app" key={title}><Icon size={22}/><span>{title}</span></div>)}</section>
       <div className="dashboard-grid">
         <section className="panel"><div className="panel-title"><h2>Главное</h2><Link href="/tickets">Все обращения</Link></div><div className="news-list"><article><span>29 сентября</span><strong>Обновлена база консультаций по налоговому законодательству</strong></article><article><span>28 сентября</span><strong>Добавлены новые формы документов для кадрового учёта</strong></article><article><span>26 сентября</span><strong>Изменения в разделе договорной работы</strong></article></div></section>
-        <section className="panel library-card"><BookOpen size={28}/><h2>Библиотека консультаций</h2><p>Быстрый доступ к материалам, справкам и внутренней базе знаний.</p><button className="secondary-button">Открыть библиотеку</button></section>
+        <section className="panel library-card"><BookOpen size={28}/><h2>Библиотека консультаций</h2><p>Быстрый доступ к материалам, справкам и внутренней базе знаний.</p><Link className="secondary-button" href="/client/library">Открыть библиотеку</Link></section>
       </div>
     </div>
   );

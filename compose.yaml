@@ -34,11 +34,43 @@ services:
     env_file: ${APP_ENV_FILE:-.env}
     environment:
       NODE_ENV: production
+      NEST_API_BASE_URL: http://backend:3002/api
     ports:
       - 127.0.0.1:3000:3000
     depends_on:
       postgres:
         condition: service_healthy
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+  backend-migrate:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: migrate
+    env_file: ${APP_ENV_FILE:-.env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: app
+    env_file: ${APP_ENV_FILE:-.env}
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3002
+    depends_on:
+      backend-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3002/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
     restart: unless-stopped
   worker:
     build:

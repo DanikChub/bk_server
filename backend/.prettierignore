@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.local/
+src/generated/
+package-lock.json
+src/access/legacy-permissions.json
+test/dotnet-password-fixtures.json

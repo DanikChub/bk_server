@@ -47,7 +47,12 @@ psql -h localhost -U postgres -d consulting_lk -X -v ON_ERROR_STOP=1 -f database
   SQL-эффектов миграций.
 - `tests/expected-catalog.json` — независимый эталон, полученный прогоном миграций,
   со справочниками из последней модели.
-- `tests/behavior.sql` — 30 проверок поведения на транзакционных fixtures.
+- `tests/behavior.sql` — проверки исходных legacy triggers на транзакционных fixtures.
+- `tests/runtime_statistics.sql` — проверки `005_runtime_statistics.sql` после
+  наката поверх исходного baseline: несколько ContractSettings одного типа,
+  выбор последнего Max, суммы, soft-delete и месячные счётчики. `tools/verify-local.ps1`
+  выполняет baseline-аудит, затем применяет 005 и запускает этот сценарий на
+  отдельном disposable PostgreSQL.
 
 Не редактируйте сгенерированные SQL-файлы по отдельности: `init.sql` собирается
 из частей инструментом `tools/build-init.mjs`. Дальнейшие изменения базы следует

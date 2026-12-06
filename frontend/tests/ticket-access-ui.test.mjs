@@ -12,6 +12,7 @@ const {createTicketDetail}=loadUI(file('entities/ticket/model/detail.ts'));
 const {tickets}=loadUI(file('entities/ticket/model/mock.ts'));
 const {TicketDetailsPage}=loadUI(file('views/tickets/ui/ticket-details-page.tsx'));
 const {TicketsPage}=loadUI(file('views/tickets/ui/tickets-page.tsx'));
+const {DemoTicketsPage}=loadUI(file('views/tickets/ui/tickets-page.tsx'));
 const {DemoTicketSessionContext}=loadUI(file('shared/lib/access/demo-ticket-session.tsx'));
 const detail=createTicketDetail(tickets[0]);
 const noop=()=>{};
@@ -40,4 +41,9 @@ test('The shared employee list scopes Mine and every card link to the current em
  for(const ticket of mine)assert.ok(html.includes(`href="/employee/tickets/${ticket.id}"`));
  assert.ok(!html.includes('href="/tickets/'));assert.ok(!html.includes('ticket-specialists'));
  assert.ok(html.includes('Мои заявки'));assert.ok(html.includes('Новые'));assert.ok(html.includes('Избранное'));
+});
+test('Employee ticket route keeps its Figma single-column layout even in a manager demo session',()=>{
+ const html=renderToStaticMarkup(React.createElement(DemoTicketSessionContext.Provider,{value:{session:manager,employee:false,ticketsHref:'/tickets'}},React.createElement(DemoTicketsPage,{employeeView:true})));
+ assert.ok(html.includes('employee-tickets-layout'));
+ assert.ok(!html.includes('ticket-specialists'));
 });

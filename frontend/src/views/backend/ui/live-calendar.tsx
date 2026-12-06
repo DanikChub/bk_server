@@ -1,0 +1,172 @@
+"use client";
+
+import { useEffect, useMemo, useState } from 'react';
+import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { PageHeading } from '@/shared/ui/page-heading/page-heading';
+import { nestBackend, useApi } from './live-staff';
+import { calendarCustomerPagePath, loadRemainingCustomerPages } from '../model/load-customer-pages';
+import './live-calendar.css';
+
+type Row = Record<string, unknown>;
+type Identity = { tenantId?: string | null; permissions?: string[]; roles?: string[] };
+type Page<T> = { items: T[]; totalCount?: number };
+const text = (value: unknown) => String(value ?? '');
+const pad = (value: number) => String(value).padStart(2, '0');
+function dateKey(date: Date) { return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`; }
+function localDate(value: string) { return new Date(`${value}T12:00:00`); }
+function dateAtNoonUtc(value: string) { return `${value}T12:00:00.000Z`; }
+function monthInput(date: Date) { return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`; }
+
+export function LiveCalendarPage() {
+  const me = useApi<Identity>('me');
+  const todayKey = dateKey(new Date());
+  const [month, setMonth] = useState(monthInput(new Date()));
+  const [selected, setSelected] = useState(todayKey);
+  const [rangeStart, setRangeStart] = useState(todayKey);
+  const [rangeEnd, setRangeEnd] = useState(todayKey);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [tenantId, setTenantId] = useState('');
+  const [tenantOverflow, setTenantOverflow] = useState<Row[] | null>(null);
+  const [tenantOverflowError, setTenantOverflowError] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [error, setError] = useState('');
+  const canCreate = Boolean(me.data?.permissions?.includes('Calendar.Create'));
+  const canRead = Boolean(me.data?.permissions?.includes('Event.Get') || me.data?.roles?.includes('admin'));
+  const hostUser = me.data?.tenantId == null;
+  const canLoadTenants = hostUser && canCreate;
+  const firstTenantPage = useApi<Page<Row>>(calendarCustomerPagePath(0), 'nest', canLoadTenants);
+  useEffect(() => {
+    const firstPage = firstTenantPage.data;
+    const total = firstPage?.totalCount ?? firstPage?.items.length ?? 0;
+    if (!canLoadTenants || !firstPage || firstPage.items.length >= total) return;
+    const first = firstPage;
+    const controller = new AbortController();
+    async function loadRemainingTenants() {
+      try {
+        const remaining = await loadRemainingCustomerPages(first, (skipCount) => {
+          return nestBackend<Page<Row>>(calendarCustomerPagePath(skipCount), 'GET', undefined, controller.signal);
+        }, controller.signal);
+        if (!controller.signal.aborted) setTenantOverflow(remaining);
+      } catch (cause) {
+        if (!controller.signal.aborted) {
+          setTenantOverflowError(cause instanceof Error ? cause.message : 'Не удалось загрузить организации.');
+        }
+      }
+    }
+    void loadRemainingTenants();
+    return () => controller.abort();
+  }, [canLoadTenants, firstTenantPage.data]);
+  const tenantOptions = [...(firstTenantPage.data?.items ?? []), ...(tenantOverflow ?? [])];
+  const tenantLoading = canLoadTenants && !firstTenantPage.error && (
+    !firstTenantPage.data || (firstTenantPage.data.totalCount ?? 0) > firstTenantPage.data.items.length && tenantOverflow === null
+  );
+  const tenantError = firstTenantPage.error || tenantOverflowError;
+  const firstOfMonth = useMemo(() => {
+    const [year, value] = month.split('-').map(Number);
+    return new Date(year, value - 1, 1);
+  }, [month]);
+  const visibleDays = useMemo(() => {
+    const offset = (firstOfMonth.getDay() + 6) % 7;
+    const count = new Date(firstOfMonth.getFullYear(), firstOfMonth.getMonth() + 1, 0).getDate();
+    const length = Math.ceil((offset + count) / 7) * 7;
+    return Array.from({ length }, (_, index) => new Date(firstOfMonth.getFullYear(), firstOfMonth.getMonth(), index - offset + 1));
+  }, [firstOfMonth]);
+  const listStart = new Date(visibleDays[0].getFullYear(), visibleDays[0].getMonth(), visibleDays[0].getDate());
+  const listEnd = new Date(visibleDays.at(-1)!.getFullYear(), visibleDays.at(-1)!.getMonth(), visibleDays.at(-1)!.getDate() + 1);
+  const eventQuery = new URLSearchParams({ start: listStart.toISOString(), end: listEnd.toISOString() });
+  const events = useApi<Row[]>(`events?${eventQuery}`, 'nest', canRead);
+  const summaryQuery = new URLSearchParams({
+    startDate: new Date(firstOfMonth.getFullYear(), firstOfMonth.getMonth(), 1).toISOString(),
+    endDate: new Date(firstOfMonth.getFullYear(), firstOfMonth.getMonth() + 1, 0).toISOString(),
+  });
+  const workdays = useApi<Row>(`calendars/count-days?${summaryQuery}`, 'nest', Boolean(me.data?.permissions?.includes('Calendar.Get')));
+  const grouped = useMemo(() => {
+    const map = new Map<string, Row[]>();
+    for (const event of events.data ?? []) {
+      const key = dateKey(new Date(text(event.EventDate)));
+      map.set(key, [...(map.get(key) ?? []), event]);
+    }
+    return map;
+  }, [events.data]);
+
+  function moveMonth(offset: number) {
+    const next = new Date(firstOfMonth.getFullYear(), firstOfMonth.getMonth() + offset, 1);
+    setMonth(monthInput(next));
+    setSelected(dateKey(next));
+  }
+
+  async function create(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const start = localDate(rangeStart);
+      const end = localDate(rangeEnd);
+      if (end < start) throw new Error('Дата окончания не может быть раньше даты начала.');
+      const days = (Date.UTC(end.getFullYear(), end.getMonth(), end.getDate()) - Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())) / 86_400_000 + 1;
+      if (days > 366) throw new Error('Период события не может превышать один год.');
+      await nestBackend('events/range', 'POST', {
+        title: title.trim(),
+        description: description.trim(),
+        startDate: dateAtNoonUtc(rangeStart),
+        endDate: dateAtNoonUtc(rangeEnd),
+        tenantId: tenantId || undefined,
+        type: 0,
+      });
+      setSelected(rangeStart);
+      setMonth(rangeStart.slice(0, 7));
+      setTitle(''); setDescription('');
+      setNotice(days > 1 ? `Создано событий: ${days}.` : 'Событие создано.');
+      setCreating(false);
+      events.reload();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Не удалось создать событие.');
+    } finally { setBusy(false); }
+  }
+
+  return <div className="live-calendar-page">
+    <PageHeading title="Календарь" breadcrumbs={[{ label: 'Администрирование' }, { label: 'Календарь' }]} />
+    <div className="live-calendar-toolbar">
+      <button className="secondary-button" onClick={() => { const key = dateKey(new Date()); setMonth(key.slice(0, 7)); setSelected(key); setRangeStart(key); setRangeEnd(key); }}>Сегодня</button>
+      <button className="calendar-month-step" aria-label="Предыдущий месяц" onClick={() => moveMonth(-1)}><ChevronLeft size={15}/></button>
+      <input aria-label="Месяц календаря" type="month" value={month} onChange={(event) => { if (!event.target.value) return; setMonth(event.target.value); setSelected(`${event.target.value}-01`); }} />
+      <button className="calendar-month-step" aria-label="Следующий месяц" onClick={() => moveMonth(1)}><ChevronRight size={15}/></button>
+      {canCreate && <button className="primary-button live-calendar-create-shortcut" onClick={() => { setRangeStart(selected); setRangeEnd(selected); setCreating(true); setTimeout(() => document.getElementById('live-calendar-title')?.focus(), 0); }}>Создать событие</button>}
+      <span className="live-calendar-current-month">{localDate(selected).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+      <CalendarDays size={17} aria-hidden="true" />
+    </div>
+    <div className="live-calendar-layout">
+      <section className="live-calendar-grid" aria-label="Дни месяца">
+        {['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'].map((day, index) => <div key={day} className={`live-calendar-weekday ${index > 4 ? 'is-weekend' : ''}`}>{day}</div>)}
+        {visibleDays.map((day) => {
+          const key = dateKey(day); const dayEvents = grouped.get(key) ?? []; const outside = day.getMonth() !== firstOfMonth.getMonth();
+          return <button key={key} className={`live-calendar-day ${outside ? 'is-outside' : ''} ${[0, 6].includes(day.getDay()) ? 'is-weekend' : ''} ${selected === key ? 'is-selected' : ''}`} aria-label={`${day.toLocaleDateString('ru-RU')}, событий: ${dayEvents.length}`} aria-pressed={selected === key} onClick={() => setSelected(key)}>
+            <span>{day.getDate()}</span><div>{dayEvents.slice(0, 5).map((item) => <i key={text(item.Id)} title={text(item.Title)}>{Number(item.EventType) === 1 ? '!' : '□'}</i>)}</div>
+          </button>;
+        })}
+      </section>
+      <section className="live-calendar-panel">
+        {creating ? <form onSubmit={(event) => void create(event)}>
+          <label className="live-calendar-date-range"><span>Дата события:</span><b>с</b><input type="date" aria-label="Дата начала события" value={rangeStart} onChange={(event) => setRangeStart(event.target.value)} required/><b>по</b><input type="date" aria-label="Дата окончания события" value={rangeEnd} onChange={(event) => setRangeEnd(event.target.value)} required/></label>
+          <label><span>Название события:</span><input id="live-calendar-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Введите название события" maxLength={500} required disabled={!canCreate}/></label>
+          <label><span>Текст события:</span><input value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Введите текст события" maxLength={10000} disabled={!canCreate}/></label>
+          {hostUser && canCreate && <label><span>Для кого:</span><select value={tenantId} onChange={(event) => setTenantId(event.target.value)}><option value="">Личное событие</option>{tenantLoading && <option disabled>Загружаем организации…</option>}{tenantOptions.map((customer) => <option key={text(customer.id)} value={text(customer.id)}>{text(customer.shortName || customer.longName)}</option>)}</select></label>}
+          {hostUser && tenantError && canCreate && <p className="live-calendar-hint">{tenantError} Событие можно создать в личном календаре.</p>}
+          <footer><button type="button" className="secondary-button" onClick={() => { setTitle(''); setDescription(''); setRangeStart(selected); setRangeEnd(selected); setNotice(''); setError(''); setCreating(false); }}>Отменить</button><button type="submit" className="primary-button" disabled={!canCreate || busy}>{busy ? 'Сохраняем…' : 'Создать'}</button></footer>
+          {notice && <p role="status" className="live-calendar-notice">{notice}</p>}{error && <p role="alert" className="live-calendar-error">{error}</p>}
+        </form> : <div className="live-calendar-events">
+          {notice && <p role="status" className="live-calendar-notice">{notice}</p>}
+          {workdays.data && <p className="live-calendar-workday-summary">Календарных дней — {text(workdays.data.countDays)}, Рабочих дней — {text(workdays.data.countWorkdays)}, Праздничных дней — {text(workdays.data.countHolidays)}</p>}
+          {events.error && <p role="alert">{events.error}</p>}
+          {!canRead && <p>Нет прав для просмотра событий календаря.</p>}
+          {events.error || !canRead ? null : (events.data ?? []).length ? [...grouped.entries()].sort(([left], [right]) => left.localeCompare(right)).map(([day, items]) => <section className="live-calendar-event-day" key={day}>
+            <header><strong>{localDate(day).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}</strong><span>Календарных дней — {text(workdays.data?.countDays ?? '—')} / Рабочих дней — {text(workdays.data?.countWorkdays ?? '—')} / Праздничных дней — {text(workdays.data?.countHolidays ?? '—')}</span></header>
+            {items.map((item) => <article key={text(item.Id)}><span className={Number(item.EventType) === 1 ? 'is-warning' : ''} aria-hidden="true">{Number(item.EventType) === 1 ? '!' : '□'}</span><div><strong>{text(item.Title)}</strong>{Boolean(item.Description) && <p>{text(item.Description)}</p>}</div>{Boolean(item.TicketId) && <a href={`/tickets/${text(item.TicketId)}`}>Событие по заявке {text(item.TicketId)}</a>}</article>)}
+          </section>) : <p>Событий нет.</p>}
+        </div>}
+      </section>
+    </div>
+  </div>;
+}

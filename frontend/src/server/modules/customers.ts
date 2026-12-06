@@ -31,7 +31,6 @@ export async function customers(s:Session,id:string|undefined,action:string|unde
         const items=await rows(`SELECT DISTINCT ON (p."Name") p.* FROM "ServicePackages" p ${assigned==='all'?'WHERE $1::uuid IS NOT NULL':'WHERE '+(assigned==='false'?'NOT ':'')+exists} ORDER BY p."Name",p."Id"`,[id]);
         return {items,totalCount:items.length};
       }
-      if(action==='statistics') return {constraints:await rows(`SELECT m.* FROM "ContractConstraintsByMonths" m JOIN "Contracts" c ON c."Id"=m."ContractId" WHERE c."TenantId"=$1 AND NOT c."IsDeleted" ORDER BY m."Year" DESC,m."Month" DESC`,[id]),tickets:await rows(`SELECT st."Name",count(*)::integer AS count FROM "Tickets" t JOIN "TicketStatuses" st ON st."Id"=t."TicketStatusId" WHERE t."TenantId"=$1 AND NOT t."IsDeleted" GROUP BY st."Name"`,[id])};
       if(action==='users') return rows(`SELECT p."Id",p."IdentityUserId",p."FirstName",p."LastName",p."MiddleName",p."JobPost",p."Email",p."DateOfBirthDay",u."UserName",u."PhoneNumber",u."IsActive" FROM "CustomerUserProfiles" p JOIN "AbpUsers" u ON u."Id"=p."IdentityUserId" WHERE p."TenantId"=$1 AND NOT u."IsDeleted" ORDER BY p."LastName"`,[id]);
       if(action==='events') {
         requireStaff(s);
@@ -42,7 +41,6 @@ export async function customers(s:Session,id:string|undefined,action:string|unde
         const items=events.map(event=>({...event,Action:event.Type===2?event.ResponsibleId?`Назначает ответственного на заявку № ${event.TicketId}`:`Закрывает заявку № ${event.TicketId}`:event.Type===4?event.Description:event.Type===5?`Отправляет скрытое для клиента сообщение: ${event.Description}`:`Оставляет комментарий к заявке № ${event.TicketId}`,Url:`/tickets/${event.TicketId}`}));
         return {items,totalCount:(await one(`SELECT count(*)::integer AS count ${from}`,[id,start,end]))!.count};
       }
-      if(action==='managers')requirePermission(s,'ManagerManagement.Get');
       const managers=(!s.tenantId && (s.roles.includes('admin')||s.permissions.includes('ManagerManagement.Get')))?await rows(`SELECT e."Id",e."FirstName",e."LastName",e."MiddleName",e."JobPost",e."Email" FROM "TenantProfileManagers" m JOIN "CustomerUserProfiles" e ON e."Id"=m."ManagerId" WHERE m."TenantProfileId"=$1`,[id]):[];
       return action==='managers'?managers:{...customer,managers};
     }
@@ -69,12 +67,6 @@ export async function customers(s:Session,id:string|undefined,action:string|unde
       return customer;
     }
     await scopeCustomer(s,id,db,true);
-    if(action==='manager') {
-      const input=z.object({managerId:z.string().uuid()}).strict().parse(body);requirePermission(s,method==='DELETE'?'ManagerManagement.Delete':'ManagerManagement.Create');
-      if(method==='DELETE') await db.query(`DELETE FROM "TenantProfileManagers" WHERE "TenantProfileId"=$1 AND "ManagerId"=$2`,[id,input.managerId]);
-      else {assert(await one(`SELECT p."Id" FROM "CustomerUserProfiles" p JOIN "AbpUsers" u ON u."Id"=p."IdentityUserId" WHERE p."Id"=$1 AND NOT u."IsDeleted"`,[input.managerId],db),400,'Менеджер не найден');await db.query(`INSERT INTO "TenantProfileManagers"("TenantProfileId","ManagerId") VALUES($1,$2) ON CONFLICT DO NOTHING`,[id,input.managerId]);}
-      return {ok:true};
-    }
     if(action==='contacts') {
       const input=z.object({responsibleManagerId:z.string().uuid().nullable().optional(),contactUserProfileId:z.string().uuid().nullable().optional()}).strict().parse(body);
       if(input.contactUserProfileId) assert(await one(`SELECT "Id" FROM "CustomerUserProfiles" WHERE "Id"=$1 AND "TenantId"=$2`,[input.contactUserProfileId,id],db),400,'Контакт не найден');

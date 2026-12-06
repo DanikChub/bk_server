@@ -1,5 +1,8 @@
 kv.server
 
+Новый backend на NestJS + TypeScript: [запуск и описание API](backend/README.md).
+SQL-схема PostgreSQL: [database/README.md](database/README.md).
+
 if you want to start project:
 1)start docker and check work postgres(bd) and rabbit
 2)Change directory project \kv.server\KV.Server\src\KV.Server.Web then input "dotnet run"

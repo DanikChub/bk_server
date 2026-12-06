@@ -13,3 +13,5 @@
 .ticket-action-readonly { margin-bottom:20px; display:flex; flex-direction:column; gap:8px; font-size:12px; }
 .ticket-action-readonly strong { font-weight:400; }
 .conversation-event .event-delete { border:0; padding:3px; background:transparent; color:#a7b1c2; }
+.ticket-constraint-form{min-height:110px}
+.conversation-download-all{display:inline-flex;align-items:center;gap:5px;border:1px solid #dde4e8;border-radius:3px;background:#fff;padding:5px 8px;color:#337ab7;font-size:12px;text-decoration:none}.conversation-download-all:hover,.client-history-download:hover{text-decoration:underline}.client-history-download{display:inline-block;margin-top:8px;color:#337ab7;font-size:12px;text-decoration:none}

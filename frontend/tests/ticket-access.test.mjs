@@ -15,6 +15,10 @@ test('Role names alone do not grant ticket access or mutation rights', () => {
  const access=model.ticketAccess({...session,roles:['admin'],grantedPolicies:[]});
  for(const value of Object.values(access))assert.equal(value,false);
 });
+test('History list follows ticket read access; TicketHistory.Get is reserved for a single row', () => {
+ const access=model.ticketAccess(withPolicies('Ticket','Ticket.Get'));
+ assert.equal(access.readHistory,true);
+});
 test('Deleting a ticket requires both the legacy manager role and Ticket.Delete', () => {
  const policies=[...session.grantedPolicies,'Ticket.Delete'];
  assert.equal(model.ticketAccess({...session,grantedPolicies:policies}).deleteTicket,false);
@@ -33,7 +37,11 @@ test('Original description needs the service Ticket.Edit grant as well as the Ra
  assert.equal(model.canEditTicketMessage(session,{id:'initial',kind:'client'}),true);
  const historyOnly=withPolicies('Ticket','Ticket.Get','TicketHistory.Edit');
  assert.equal(model.canEditTicketMessage(historyOnly,{id:'initial',kind:'client'}),false);
- assert.equal(model.canEditTicketMessage(historyOnly,{id:'reply',kind:'reply'}),true);
+ assert.equal(model.canEditTicketMessage(historyOnly,{id:'customer-reply',kind:'client'}),false);
+ assert.equal(model.canEditTicketMessage(historyOnly,{id:'reply',kind:'reply'}),false);
+ const historyReadEdit=withPolicies('Ticket','Ticket.Get','TicketHistory.Get','TicketHistory.Edit');
+ assert.equal(model.canEditTicketMessage(historyReadEdit,{id:'customer-reply',kind:'client'}),true);
+ assert.equal(model.canEditTicketMessage(historyReadEdit,{id:'reply',kind:'reply'}),true);
  assert.equal(model.canEditTicketMessage(historyOnly,{id:'system',kind:'event'}),false);
 });
 test('Being a message creator cannot bypass the service authorization', () => {
@@ -41,6 +49,12 @@ test('Being a message creator cannot bypass the service authorization', () => {
  assert.equal(model.canEditTicketMessage(readOnly,{id:'own',kind:'internal',creatorId:session.userId}),false);
  assert.equal(model.ticketAccess(readOnly).reply,false);
  assert.equal(model.ticketAccess(readOnly).edit,false);
+});
+test('The no-answer action follows TicketHistory.Create instead of Ticket.Edit', () => {
+ const historyCreator=withPolicies('Ticket','Ticket.Get','TicketHistory.Create');
+ assert.equal(model.ticketAccess(historyCreator).createNotPickUp,true);
+ assert.equal(model.ticketAccess(historyCreator).edit,false);
+ assert.equal(model.ticketAccess(withPolicies('Ticket','Ticket.Get','Ticket.Edit')).createNotPickUp,false);
 });
 test('Favorite and column keys follow the specialist identity, not the role or active page', () => {
  assert.equal(model.personalTicketKey(session,'favorites'),model.personalTicketKey({...session,roles:['admin']},'favorites'));

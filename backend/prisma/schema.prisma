@@ -1,0 +1,1323 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["backend", "public"]
+}
+
+model AuthSession {
+  tokenHash     String    @id @map("token_hash")
+  userId        String    @map("user_id") @db.Uuid
+  tenantId      String?   @map("tenant_id") @db.Uuid
+  securityStamp String    @map("security_stamp")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt     DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz(6)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([expiresAt])
+  @@index([userId])
+  @@map("auth_sessions")
+  @@schema("backend")
+}
+
+model LoginLimit {
+  keyHash     String   @id @map("key_hash")
+  windowStart DateTime @map("window_start") @db.Timestamptz(6)
+  attempts    Int
+
+  @@map("login_limits")
+  @@schema("backend")
+}
+
+model UserPresence {
+  userId         String   @id @map("user_id") @db.Uuid
+  tenantId       String?  @map("tenant_id") @db.Uuid
+  lastActivityAt DateTime @map("last_activity_at") @db.Timestamptz(6)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([tenantId, lastActivityAt])
+  @@map("user_presence")
+  @@schema("backend")
+}
+
+model OidcProviderModel {
+  model     String    @db.Text
+  id        String    @db.Text
+  payload   Json      @db.JsonB
+  expiresAt DateTime? @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([model, id])
+  @@index([expiresAt])
+  @@index([model])
+  @@map("oidc_provider_models")
+  @@schema("backend")
+}
+
+model SchemaMigration {
+  name      String   @id
+  sha256    String
+  appliedAt DateTime @default(now()) @map("applied_at") @db.Timestamptz(6)
+
+  @@map("schema_migrations")
+  @@schema("backend")
+}
+
+model AbpAuditLogActions {
+  id                String       @id(map: "PK_AbpAuditLogActions") @map("Id") @db.Uuid
+  tenantId          String?      @map("TenantId") @db.Uuid
+  auditLogId        String       @map("AuditLogId") @db.Uuid
+  serviceName       String?      @map("ServiceName") @db.VarChar(256)
+  methodName        String?      @map("MethodName") @db.VarChar(128)
+  parameters        String?      @map("Parameters") @db.VarChar(2000)
+  executionTime     DateTime     @map("ExecutionTime") @db.Timestamp(6)
+  executionDuration Int          @map("ExecutionDuration")
+  extraProperties   String?      @map("ExtraProperties")
+  abpAuditLogs      AbpAuditLogs @relation(fields: [auditLogId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AbpAuditLogActions_AbpAuditLogs_AuditLogId")
+
+  @@index([auditLogId], map: "IX_AbpAuditLogActions_AuditLogId")
+  @@index([tenantId, serviceName, methodName, executionTime], map: "IX_AbpAuditLogActions_TenantId_ServiceName_MethodName_Executio~")
+  @@schema("public")
+}
+
+model AbpAuditLogs {
+  id                     String               @id(map: "PK_AbpAuditLogs") @map("Id") @db.Uuid
+  applicationName        String?              @map("ApplicationName") @db.VarChar(96)
+  userId                 String?              @map("UserId") @db.Uuid
+  userName               String?              @map("UserName") @db.VarChar(256)
+  tenantId               String?              @map("TenantId") @db.Uuid
+  tenantName             String?              @map("TenantName") @db.VarChar(64)
+  impersonatorUserId     String?              @map("ImpersonatorUserId") @db.Uuid
+  impersonatorTenantId   String?              @map("ImpersonatorTenantId") @db.Uuid
+  executionTime          DateTime             @map("ExecutionTime") @db.Timestamp(6)
+  executionDuration      Int                  @map("ExecutionDuration")
+  clientIpAddress        String?              @map("ClientIpAddress") @db.VarChar(64)
+  clientName             String?              @map("ClientName") @db.VarChar(128)
+  clientId               String?              @map("ClientId") @db.VarChar(64)
+  correlationId          String?              @map("CorrelationId") @db.VarChar(64)
+  browserInfo            String?              @map("BrowserInfo") @db.VarChar(512)
+  httpMethod             String?              @map("HttpMethod") @db.VarChar(16)
+  url                    String?              @map("Url") @db.VarChar(256)
+  exceptions             String?              @map("Exceptions")
+  comments               String?              @map("Comments") @db.VarChar(256)
+  httpStatusCode         Int?                 @map("HttpStatusCode")
+  extraProperties        String               @default("") @map("ExtraProperties")
+  concurrencyStamp       String               @default("") @map("ConcurrencyStamp") @db.VarChar(40)
+  impersonatorTenantName String?              @map("ImpersonatorTenantName") @db.VarChar(64)
+  impersonatorUserName   String?              @map("ImpersonatorUserName") @db.VarChar(256)
+  abpAuditLogActions     AbpAuditLogActions[]
+  abpEntityChanges       AbpEntityChanges[]
+
+  @@index([tenantId, executionTime], map: "IX_AbpAuditLogs_TenantId_ExecutionTime")
+  @@index([tenantId, userId, executionTime], map: "IX_AbpAuditLogs_TenantId_UserId_ExecutionTime")
+  @@schema("public")
+}
+
+model AbpBackgroundJobs {
+  id               String    @id(map: "PK_AbpBackgroundJobs") @map("Id") @db.Uuid
+  jobName          String    @map("JobName") @db.VarChar(128)
+  jobArgs          String    @map("JobArgs") @db.VarChar(1048576)
+  tryCount         Int       @default(0) @map("TryCount") @db.SmallInt
+  creationTime     DateTime  @map("CreationTime") @db.Timestamp(6)
+  nextTryTime      DateTime  @map("NextTryTime") @db.Timestamp(6)
+  lastTryTime      DateTime? @map("LastTryTime") @db.Timestamp(6)
+  isAbandoned      Boolean   @default(false) @map("IsAbandoned")
+  priority         Int       @default(15) @map("Priority") @db.SmallInt
+  extraProperties  String    @default("") @map("ExtraProperties")
+  concurrencyStamp String    @default("") @map("ConcurrencyStamp") @db.VarChar(40)
+
+  @@index([isAbandoned, nextTryTime], map: "IX_AbpBackgroundJobs_IsAbandoned_NextTryTime")
+  @@schema("public")
+}
+
+model AbpClaimTypes {
+  id               String  @id(map: "PK_AbpClaimTypes") @map("Id") @db.Uuid
+  name             String  @map("Name") @db.VarChar(256)
+  required         Boolean @map("Required")
+  isStatic         Boolean @map("IsStatic")
+  regex            String? @map("Regex") @db.VarChar(512)
+  regexDescription String? @map("RegexDescription") @db.VarChar(128)
+  description      String? @map("Description") @db.VarChar(256)
+  valueType        Int     @map("ValueType")
+  extraProperties  String  @default("") @map("ExtraProperties")
+  concurrencyStamp String  @default("") @map("ConcurrencyStamp") @db.VarChar(40)
+
+  @@schema("public")
+}
+
+model AbpEntityChanges {
+  id                       String                     @id(map: "PK_AbpEntityChanges") @map("Id") @db.Uuid
+  auditLogId               String                     @map("AuditLogId") @db.Uuid
+  tenantId                 String?                    @map("TenantId") @db.Uuid
+  changeTime               DateTime                   @map("ChangeTime") @db.Timestamp(6)
+  changeType               Int                        @map("ChangeType") @db.SmallInt
+  entityTenantId           String?                    @map("EntityTenantId") @db.Uuid
+  entityId                 String?                    @map("EntityId") @db.VarChar(128)
+  entityTypeFullName       String                     @map("EntityTypeFullName") @db.VarChar(128)
+  extraProperties          String?                    @map("ExtraProperties")
+  abpAuditLogs             AbpAuditLogs               @relation(fields: [auditLogId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AbpEntityChanges_AbpAuditLogs_AuditLogId")
+  abpEntityPropertyChanges AbpEntityPropertyChanges[]
+
+  @@index([auditLogId], map: "IX_AbpEntityChanges_AuditLogId")
+  @@index([tenantId, entityTypeFullName, entityId], map: "IX_AbpEntityChanges_TenantId_EntityTypeFullName_EntityId")
+  @@schema("public")
+}
+
+model AbpEntityPropertyChanges {
+  id                   String           @id(map: "PK_AbpEntityPropertyChanges") @map("Id") @db.Uuid
+  tenantId             String?          @map("TenantId") @db.Uuid
+  entityChangeId       String           @map("EntityChangeId") @db.Uuid
+  newValue             String?          @map("NewValue") @db.VarChar(512)
+  originalValue        String?          @map("OriginalValue") @db.VarChar(512)
+  propertyName         String           @map("PropertyName") @db.VarChar(128)
+  propertyTypeFullName String           @map("PropertyTypeFullName") @db.VarChar(64)
+  abpEntityChanges     AbpEntityChanges @relation(fields: [entityChangeId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AbpEntityPropertyChanges_AbpEntityChanges_EntityChangeId")
+
+  @@index([entityChangeId], map: "IX_AbpEntityPropertyChanges_EntityChangeId")
+  @@schema("public")
+}
+
+model AbpFeatureGroups {
+  id              String  @id(map: "PK_AbpFeatureGroups") @map("Id") @db.Uuid
+  name            String  @unique(map: "IX_AbpFeatureGroups_Name") @map("Name") @db.VarChar(128)
+  displayName     String  @map("DisplayName") @db.VarChar(256)
+  extraProperties String? @map("ExtraProperties")
+
+  @@schema("public")
+}
+
+model AbpFeatureValues {
+  id           String  @id(map: "PK_AbpFeatureValues") @map("Id") @db.Uuid
+  name         String  @map("Name") @db.VarChar(128)
+  value        String  @map("Value") @db.VarChar(128)
+  providerName String? @map("ProviderName") @db.VarChar(64)
+  providerKey  String? @map("ProviderKey") @db.VarChar(64)
+
+  @@unique([name, providerName, providerKey], map: "IX_AbpFeatureValues_Name_ProviderName_ProviderKey")
+  @@schema("public")
+}
+
+model AbpFeatures {
+  id                 String  @id(map: "PK_AbpFeatures") @map("Id") @db.Uuid
+  groupName          String  @map("GroupName") @db.VarChar(128)
+  name               String  @unique(map: "IX_AbpFeatures_Name") @map("Name") @db.VarChar(128)
+  parentName         String? @map("ParentName") @db.VarChar(128)
+  displayName        String  @map("DisplayName") @db.VarChar(256)
+  description        String? @map("Description") @db.VarChar(256)
+  defaultValue       String? @map("DefaultValue") @db.VarChar(256)
+  isVisibleToClients Boolean @map("IsVisibleToClients")
+  isAvailableToHost  Boolean @map("IsAvailableToHost")
+  allowedProviders   String? @map("AllowedProviders") @db.VarChar(256)
+  valueType          String? @map("ValueType") @db.VarChar(2048)
+  extraProperties    String? @map("ExtraProperties")
+
+  @@index([groupName], map: "IX_AbpFeatures_GroupName")
+  @@schema("public")
+}
+
+model AbpLinkUsers {
+  id             String  @id(map: "PK_AbpLinkUsers") @map("Id") @db.Uuid
+  sourceUserId   String  @map("SourceUserId") @db.Uuid
+  sourceTenantId String? @map("SourceTenantId") @db.Uuid
+  targetUserId   String  @map("TargetUserId") @db.Uuid
+  targetTenantId String? @map("TargetTenantId") @db.Uuid
+
+  @@unique([sourceUserId, sourceTenantId, targetUserId, targetTenantId], map: "IX_AbpLinkUsers_SourceUserId_SourceTenantId_TargetUserId_Targe~")
+  @@schema("public")
+}
+
+model AbpOrganizationUnitRoles {
+  roleId               String               @map("RoleId") @db.Uuid
+  organizationUnitId   String               @map("OrganizationUnitId") @db.Uuid
+  tenantId             String?              @map("TenantId") @db.Uuid
+  creationTime         DateTime             @map("CreationTime") @db.Timestamp(6)
+  creatorId            String?              @map("CreatorId") @db.Uuid
+  abpOrganizationUnits AbpOrganizationUnits @relation(fields: [organizationUnitId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AbpOrganizationUnitRoles_AbpOrganizationUnits_OrganizationU~")
+  role                 Role                 @relation(fields: [roleId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AbpOrganizationUnitRoles_AbpRoles_RoleId")
+
+  @@id([organizationUnitId, roleId], map: "PK_AbpOrganizationUnitRoles")
+  @@index([roleId, organizationUnitId], map: "IX_AbpOrganizationUnitRoles_RoleId_OrganizationUnitId")
+  @@schema("public")
+}
+
+model AbpOrganizationUnits {
+  id                         String                     @id(map: "PK_AbpOrganizationUnits") @map("Id") @db.Uuid
+  tenantId                   String?                    @map("TenantId") @db.Uuid
+  parentId                   String?                    @map("ParentId") @db.Uuid
+  code                       String                     @map("Code") @db.VarChar(95)
+  displayName                String                     @map("DisplayName") @db.VarChar(128)
+  extraProperties            String                     @default("") @map("ExtraProperties")
+  concurrencyStamp           String                     @default("") @map("ConcurrencyStamp") @db.VarChar(40)
+  creationTime               DateTime                   @map("CreationTime") @db.Timestamp(6)
+  creatorId                  String?                    @map("CreatorId") @db.Uuid
+  lastModificationTime       DateTime?                  @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId             String?                    @map("LastModifierId") @db.Uuid
+  isDeleted                  Boolean                    @default(false) @map("IsDeleted")
+  deleterId                  String?                    @map("DeleterId") @db.Uuid
+  deletionTime               DateTime?                  @map("DeletionTime") @db.Timestamp(6)
+  entityVersion              Int                        @default(0) @map("EntityVersion")
+  abpOrganizationUnitRoles   AbpOrganizationUnitRoles[]
+  abpOrganizationUnits       AbpOrganizationUnits?      @relation("AbpOrganizationUnitsToAbpOrganizationUnits", fields: [parentId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "FK_AbpOrganizationUnits_AbpOrganizationUnits_ParentId")
+  other_AbpOrganizationUnits AbpOrganizationUnits[]     @relation("AbpOrganizationUnitsToAbpOrganizationUnits")
+  abpUserOrganizationUnits   AbpUserOrganizationUnits[]
+
+  @@index([code], map: "IX_AbpOrganizationUnits_Code")
+  @@index([parentId], map: "IX_AbpOrganizationUnits_ParentId")
+  @@schema("public")
+}
+
+model PermissionGrant {
+  id           String  @id(map: "PK_AbpPermissionGrants") @map("Id") @db.Uuid
+  tenantId     String? @map("TenantId") @db.Uuid
+  name         String  @map("Name") @db.VarChar(128)
+  providerName String  @map("ProviderName") @db.VarChar(64)
+  providerKey  String  @map("ProviderKey") @db.VarChar(64)
+
+  @@unique([tenantId, name, providerName, providerKey], map: "IX_AbpPermissionGrants_TenantId_Name_ProviderName_ProviderKey")
+  @@map("AbpPermissionGrants")
+  @@schema("public")
+}
+
+model AbpPermissionGroups {
+  id              String  @id(map: "PK_AbpPermissionGroups") @map("Id") @db.Uuid
+  name            String  @unique(map: "IX_AbpPermissionGroups_Name") @map("Name") @db.VarChar(128)
+  displayName     String  @map("DisplayName") @db.VarChar(256)
+  extraProperties String? @map("ExtraProperties")
+
+  @@schema("public")
+}
+
+model AbpPermissions {
+  id               String  @id(map: "PK_AbpPermissions") @map("Id") @db.Uuid
+  groupName        String  @map("GroupName") @db.VarChar(128)
+  name             String  @unique(map: "IX_AbpPermissions_Name") @map("Name") @db.VarChar(128)
+  parentName       String? @map("ParentName") @db.VarChar(128)
+  displayName      String  @map("DisplayName") @db.VarChar(256)
+  isEnabled        Boolean @map("IsEnabled")
+  multiTenancySide Int     @map("MultiTenancySide") @db.SmallInt
+  providers        String? @map("Providers") @db.VarChar(128)
+  stateCheckers    String? @map("StateCheckers") @db.VarChar(256)
+  extraProperties  String? @map("ExtraProperties")
+
+  @@index([groupName], map: "IX_AbpPermissions_GroupName")
+  @@schema("public")
+}
+
+model AbpRoleClaims {
+  id         String  @id(map: "PK_AbpRoleClaims") @map("Id") @db.Uuid
+  roleId     String  @map("RoleId") @db.Uuid
+  tenantId   String? @map("TenantId") @db.Uuid
+  claimType  String  @map("ClaimType") @db.VarChar(256)
+  claimValue String? @map("ClaimValue") @db.VarChar(1024)
+  role       Role    @relation(fields: [roleId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AbpRoleClaims_AbpRoles_RoleId")
+
+  @@index([roleId], map: "IX_AbpRoleClaims_RoleId")
+  @@schema("public")
+}
+
+model Role {
+  id                       String                     @id(map: "PK_AbpRoles") @map("Id") @db.Uuid
+  tenantId                 String?                    @map("TenantId") @db.Uuid
+  name                     String                     @map("Name") @db.VarChar(256)
+  normalizedName           String                     @map("NormalizedName") @db.VarChar(256)
+  isDefault                Boolean                    @map("IsDefault")
+  isStatic                 Boolean                    @map("IsStatic")
+  isPublic                 Boolean                    @map("IsPublic")
+  extraProperties          String                     @default("") @map("ExtraProperties")
+  concurrencyStamp         String                     @default("") @map("ConcurrencyStamp") @db.VarChar(40)
+  entityVersion            Int                        @default(0) @map("EntityVersion")
+  abpOrganizationUnitRoles AbpOrganizationUnitRoles[]
+  abpRoleClaims            AbpRoleClaims[]
+  abpUserRoles             UserRole[]
+
+  @@index([normalizedName], map: "IX_AbpRoles_NormalizedName")
+  @@map("AbpRoles")
+  @@schema("public")
+}
+
+model SecurityLog {
+  id               String   @id(map: "PK_AbpSecurityLogs") @map("Id") @db.Uuid
+  tenantId         String?  @map("TenantId") @db.Uuid
+  applicationName  String?  @map("ApplicationName") @db.VarChar(96)
+  identity         String?  @map("Identity") @db.VarChar(96)
+  action           String?  @map("Action") @db.VarChar(96)
+  userId           String?  @map("UserId") @db.Uuid
+  userName         String?  @map("UserName") @db.VarChar(256)
+  tenantName       String?  @map("TenantName") @db.VarChar(64)
+  clientId         String?  @map("ClientId") @db.VarChar(64)
+  correlationId    String?  @map("CorrelationId") @db.VarChar(64)
+  clientIpAddress  String?  @map("ClientIpAddress") @db.VarChar(64)
+  browserInfo      String?  @map("BrowserInfo") @db.VarChar(512)
+  creationTime     DateTime @map("CreationTime") @db.Timestamp(6)
+  extraProperties  String   @default("") @map("ExtraProperties")
+  concurrencyStamp String   @default("") @map("ConcurrencyStamp") @db.VarChar(40)
+
+  @@index([tenantId, action], map: "IX_AbpSecurityLogs_TenantId_Action")
+  @@index([tenantId, applicationName], map: "IX_AbpSecurityLogs_TenantId_ApplicationName")
+  @@index([tenantId, identity], map: "IX_AbpSecurityLogs_TenantId_Identity")
+  @@index([tenantId, userId], map: "IX_AbpSecurityLogs_TenantId_UserId")
+  @@map("AbpSecurityLogs")
+  @@schema("public")
+}
+
+model AbpSettingDefinitions {
+  id                 String  @id(map: "PK_AbpSettingDefinitions") @map("Id") @db.Uuid
+  name               String  @unique(map: "IX_AbpSettingDefinitions_Name") @map("Name") @db.VarChar(128)
+  displayName        String  @map("DisplayName") @db.VarChar(256)
+  description        String? @map("Description") @db.VarChar(512)
+  defaultValue       String? @map("DefaultValue") @db.VarChar(2048)
+  isVisibleToClients Boolean @map("IsVisibleToClients")
+  providers          String? @map("Providers") @db.VarChar(1024)
+  isInherited        Boolean @map("IsInherited")
+  isEncrypted        Boolean @map("IsEncrypted")
+  extraProperties    String? @map("ExtraProperties")
+
+  @@schema("public")
+}
+
+model Setting {
+  id           String  @id(map: "PK_AbpSettings") @map("Id") @db.Uuid
+  name         String  @map("Name") @db.VarChar(128)
+  value        String  @map("Value") @db.VarChar(2048)
+  providerName String? @map("ProviderName") @db.VarChar(64)
+  providerKey  String? @map("ProviderKey") @db.VarChar(64)
+
+  @@unique([name, providerName, providerKey], map: "IX_AbpSettings_Name_ProviderName_ProviderKey")
+  @@map("AbpSettings")
+  @@schema("public")
+}
+
+model AbpTenantConnectionStrings {
+  tenantId   String @map("TenantId") @db.Uuid
+  name       String @map("Name") @db.VarChar(64)
+  value      String @map("Value") @db.VarChar(1024)
+  abpTenants Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AbpTenantConnectionStrings_AbpTenants_TenantId")
+
+  @@id([tenantId, name], map: "PK_AbpTenantConnectionStrings")
+  @@schema("public")
+}
+
+model Tenant {
+  id                         String                       @id(map: "PK_AbpTenants") @map("Id") @db.Uuid
+  name                       String                       @map("Name") @db.VarChar(64)
+  extraProperties            String                       @default("") @map("ExtraProperties")
+  concurrencyStamp           String                       @default("") @map("ConcurrencyStamp") @db.VarChar(40)
+  creationTime               DateTime                     @map("CreationTime") @db.Timestamp(6)
+  creatorId                  String?                      @map("CreatorId") @db.Uuid
+  lastModificationTime       DateTime?                    @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId             String?                      @map("LastModifierId") @db.Uuid
+  isDeleted                  Boolean                      @default(false) @map("IsDeleted")
+  deleterId                  String?                      @map("DeleterId") @db.Uuid
+  deletionTime               DateTime?                    @map("DeletionTime") @db.Timestamp(6)
+  entityVersion              Int                          @default(0) @map("EntityVersion")
+  abpTenantConnectionStrings AbpTenantConnectionStrings[]
+
+  @@index([name], map: "IX_AbpTenants_Name")
+  @@map("AbpTenants")
+  @@schema("public")
+}
+
+model AbpUserClaims {
+  id         String  @id(map: "PK_AbpUserClaims") @map("Id") @db.Uuid
+  userId     String  @map("UserId") @db.Uuid
+  tenantId   String? @map("TenantId") @db.Uuid
+  claimType  String  @map("ClaimType") @db.VarChar(256)
+  claimValue String? @map("ClaimValue") @db.VarChar(1024)
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AbpUserClaims_AbpUsers_UserId")
+
+  @@index([userId], map: "IX_AbpUserClaims_UserId")
+  @@schema("public")
+}
+
+model AbpUserDelegations {
+  id           String   @id(map: "PK_AbpUserDelegations") @map("Id") @db.Uuid
+  tenantId     String?  @map("TenantId") @db.Uuid
+  sourceUserId String   @map("SourceUserId") @db.Uuid
+  targetUserId String   @map("TargetUserId") @db.Uuid
+  startTime    DateTime @map("StartTime") @db.Timestamp(6)
+  endTime      DateTime @map("EndTime") @db.Timestamp(6)
+
+  @@schema("public")
+}
+
+model AbpUserLogins {
+  userId              String  @map("UserId") @db.Uuid
+  loginProvider       String  @map("LoginProvider") @db.VarChar(64)
+  tenantId            String? @map("TenantId") @db.Uuid
+  providerKey         String  @map("ProviderKey") @db.VarChar(196)
+  providerDisplayName String? @map("ProviderDisplayName") @db.VarChar(128)
+  user                User    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AbpUserLogins_AbpUsers_UserId")
+
+  @@id([userId, loginProvider], map: "PK_AbpUserLogins")
+  @@index([loginProvider, providerKey], map: "IX_AbpUserLogins_LoginProvider_ProviderKey")
+  @@schema("public")
+}
+
+model AbpUserOrganizationUnits {
+  userId               String               @map("UserId") @db.Uuid
+  organizationUnitId   String               @map("OrganizationUnitId") @db.Uuid
+  tenantId             String?              @map("TenantId") @db.Uuid
+  creationTime         DateTime             @map("CreationTime") @db.Timestamp(6)
+  creatorId            String?              @map("CreatorId") @db.Uuid
+  abpOrganizationUnits AbpOrganizationUnits @relation(fields: [organizationUnitId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AbpUserOrganizationUnits_AbpOrganizationUnits_OrganizationU~")
+  user                 User                 @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AbpUserOrganizationUnits_AbpUsers_UserId")
+
+  @@id([organizationUnitId, userId], map: "PK_AbpUserOrganizationUnits")
+  @@index([userId, organizationUnitId], map: "IX_AbpUserOrganizationUnits_UserId_OrganizationUnitId")
+  @@schema("public")
+}
+
+model UserRole {
+  userId   String  @map("UserId") @db.Uuid
+  roleId   String  @map("RoleId") @db.Uuid
+  tenantId String? @map("TenantId") @db.Uuid
+  role     Role    @relation(fields: [roleId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AbpUserRoles_AbpRoles_RoleId")
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AbpUserRoles_AbpUsers_UserId")
+
+  @@id([userId, roleId], map: "PK_AbpUserRoles")
+  @@index([roleId, userId], map: "IX_AbpUserRoles_RoleId_UserId")
+  @@map("AbpUserRoles")
+  @@schema("public")
+}
+
+model AbpUserTokens {
+  userId        String  @map("UserId") @db.Uuid
+  loginProvider String  @map("LoginProvider") @db.VarChar(64)
+  name          String  @map("Name") @db.VarChar(128)
+  tenantId      String? @map("TenantId") @db.Uuid
+  value         String? @map("Value")
+  user          User    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AbpUserTokens_AbpUsers_UserId")
+
+  @@id([userId, loginProvider, name], map: "PK_AbpUserTokens")
+  @@schema("public")
+}
+
+model User {
+  id                              String                      @id(map: "PK_AbpUsers") @map("Id") @db.Uuid
+  tenantId                        String?                     @map("TenantId") @db.Uuid
+  userName                        String                      @map("UserName") @db.VarChar(256)
+  normalizedUserName              String                      @map("NormalizedUserName") @db.VarChar(256)
+  name                            String?                     @map("Name") @db.VarChar(64)
+  surname                         String?                     @map("Surname") @db.VarChar(64)
+  email                           String                      @map("Email") @db.VarChar(256)
+  normalizedEmail                 String                      @map("NormalizedEmail") @db.VarChar(256)
+  emailConfirmed                  Boolean                     @default(false) @map("EmailConfirmed")
+  passwordHash                    String?                     @map("PasswordHash") @db.VarChar(256)
+  securityStamp                   String                      @map("SecurityStamp") @db.VarChar(256)
+  isExternal                      Boolean                     @default(false) @map("IsExternal")
+  phoneNumber                     String?                     @map("PhoneNumber") @db.VarChar(16)
+  phoneNumberConfirmed            Boolean                     @default(false) @map("PhoneNumberConfirmed")
+  twoFactorEnabled                Boolean                     @default(false) @map("TwoFactorEnabled")
+  lockoutEnd                      DateTime?                   @map("LockoutEnd") @db.Timestamptz(6)
+  lockoutEnabled                  Boolean                     @default(false) @map("LockoutEnabled")
+  accessFailedCount               Int                         @default(0) @map("AccessFailedCount")
+  extraProperties                 String                      @default("") @map("ExtraProperties")
+  concurrencyStamp                String                      @default("") @map("ConcurrencyStamp") @db.VarChar(40)
+  creationTime                    DateTime                    @map("CreationTime") @db.Timestamp(6)
+  creatorId                       String?                     @map("CreatorId") @db.Uuid
+  lastModificationTime            DateTime?                   @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId                  String?                     @map("LastModifierId") @db.Uuid
+  isDeleted                       Boolean                     @default(false) @map("IsDeleted")
+  deleterId                       String?                     @map("DeleterId") @db.Uuid
+  deletionTime                    DateTime?                   @map("DeletionTime") @db.Timestamp(6)
+  isActive                        Boolean                     @default(false) @map("IsActive")
+  entityVersion                   Int                         @default(0) @map("EntityVersion")
+  lastPasswordChangeTime          DateTime?                   @map("LastPasswordChangeTime") @db.Timestamptz(6)
+  shouldChangePasswordOnNextLogin Boolean                     @default(false) @map("ShouldChangePasswordOnNextLogin")
+  authSessions                    AuthSession[]
+  presence                        UserPresence?
+  abpUserClaims                   AbpUserClaims[]
+  abpUserLogins                   AbpUserLogins[]
+  abpUserOrganizationUnits        AbpUserOrganizationUnits[]
+  abpUserRoles                    UserRole[]
+  abpUserTokens                   AbpUserTokens[]
+  customerUserProfiles            CustomerProfile[]
+  customerUserRatingsGiven         CustomerUserRatings[]      @relation("CustomerUserRatings_RaterIdToAbpUsers")
+  employeeProfiles                EmployeeProfile[]
+  createdEvents                   Events[]                    @relation("Events_CreatorIdToAbpUsers")
+  deletedEvents                   Events[]                    @relation("Events_DeleterIdToAbpUsers")
+  modifiedEvents                  Events[]                    @relation("Events_LastModifierIdToAbpUsers")
+  ticketHistory                   TicketHistory[]
+  ticketSpecialistFavorites       TicketSpecialistFavorites[]
+  tickets                         Tickets[]
+  createdNotifications            UserNotifications[]         @relation("UserNotifications_CreatorIdToAbpUsers")
+  receivedNotifications           UserNotifications[]         @relation("UserNotifications_IdentityUserIdToAbpUsers")
+
+  @@index([email], map: "IX_AbpUsers_Email")
+  @@index([normalizedEmail], map: "IX_AbpUsers_NormalizedEmail")
+  @@index([normalizedUserName], map: "IX_AbpUsers_NormalizedUserName")
+  @@index([userName], map: "IX_AbpUsers_UserName")
+  @@map("AbpUsers")
+  @@schema("public")
+}
+
+model AnswerTemplates {
+  id          String  @id(map: "PK_AnswerTemplates") @map("Id") @db.Uuid
+  title       String? @map("Title")
+  description String? @map("Description")
+
+  @@schema("public")
+}
+
+model AnswerTemplateMetadata {
+  id           String   @id @db.Uuid
+  isActive     Boolean  @default(true) @map("is_active")
+  creationTime DateTime @default(now()) @map("creation_time") @db.Timestamp(6)
+
+  @@map("answer_template_metadata")
+  @@schema("backend")
+}
+
+model ConstraintTypes {
+  id                          String                        @id(map: "PK_ConstraintTypes") @map("Id") @db.Uuid
+  name                        String?                       @map("Name")
+  contractConstraintsByMonths ContractConstraintsByMonths[]
+  contractSettings            ContractSettings[]
+  ticketHoursSpentHistories   TicketHoursSpentHistories[]
+
+  @@schema("public")
+}
+
+model ContractConstraintsByMonths {
+  contractId       String          @map("ContractId") @db.Uuid
+  constraintTypeId String          @map("ConstraintTypeId") @db.Uuid
+  year             Int             @map("Year")
+  month            Int             @map("Month")
+  maxCount         Int             @map("MaxCount")
+  sum              Int             @map("Sum")
+  id               BigInt          @id(map: "PK_ContractConstraintsByMonths") @default(autoincrement()) @map("Id")
+  constraintTypes  ConstraintTypes @relation(fields: [constraintTypeId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_ContractConstraintsByMonths_ConstraintTypes_ConstraintTypeId")
+  contracts        Contracts       @relation(fields: [contractId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_ContractConstraintsByMonths_Contracts_ContractId")
+
+  @@unique([year, month, constraintTypeId, contractId], map: "IX_ContractConstraintsByMonths_Year_Month_ConstraintTypeId")
+  @@unique([contractId, constraintTypeId, year, month], map: "uc_year_month_constrainttypeid")
+  @@index([constraintTypeId], map: "IX_ContractConstraintsByMonths_ConstraintTypeId")
+  @@index([contractId], map: "IX_ContractConstraintsByMonths_ContractId")
+  @@schema("public")
+}
+
+model ContractServicePackages {
+  contractId         String          @map("ContractId") @db.Uuid
+  servicePackageId   String          @map("ServicePackageId") @db.Uuid
+  contractStartDate  DateTime        @map("ContractStartDate") @db.Timestamp(6)
+  contractFinishDate DateTime        @map("ContractFinishDate") @db.Timestamp(6)
+  contracts          Contracts       @relation(fields: [contractId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_ContractServicePackages_Contracts_ContractId")
+  servicePackages    ServicePackages @relation(fields: [servicePackageId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_ContractServicePackages_ServicePackages_ServicePackageId")
+
+  @@id([contractId, servicePackageId], map: "PK_ContractServicePackages")
+  @@index([servicePackageId], map: "IX_ContractServicePackages_ServicePackageId")
+  @@schema("public")
+}
+
+model ContractSettings {
+  id                   String          @id(map: "PK_ContractSettings") @map("Id") @db.Uuid
+  max                  Int             @map("Max")
+  constraintTypeId     String          @map("ConstraintTypeId") @db.Uuid
+  contractId           String          @map("ContractId") @db.Uuid
+  creationTime         DateTime        @map("CreationTime") @db.Timestamp(6)
+  creatorId            String?         @map("CreatorId") @db.Uuid
+  lastModificationTime DateTime?       @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId       String?         @map("LastModifierId") @db.Uuid
+  constraintTypes      ConstraintTypes @relation(fields: [constraintTypeId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_ContractSettings_ConstraintTypes_ConstraintTypeId")
+  contracts            Contracts       @relation(fields: [contractId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_ContractSettings_Contracts_ContractId")
+
+  @@index([constraintTypeId], map: "IX_ContractSettings_ConstraintTypeId")
+  @@index([contractId], map: "IX_ContractSettings_ContractId")
+  @@schema("public")
+}
+
+model ContractStatuses {
+  id        String      @id(map: "PK_ContractStatuses") @map("Id") @db.Uuid
+  tenantId  String?     @map("TenantId") @db.Uuid
+  title     String?     @map("Title")
+  code      String?     @map("Code") @db.VarChar(256)
+  contracts Contracts[]
+
+  @@index([code], map: "IX_ContractStatuses_Code")
+  @@index([title], map: "IX_ContractStatuses_Title")
+  @@schema("public")
+}
+
+model ContractTags {
+  contractId String    @map("ContractId") @db.Uuid
+  tagId      String    @map("TagId") @db.Uuid
+  contracts  Contracts @relation(fields: [contractId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_ContractTags_Contracts_ContractId")
+  tags       Tags      @relation(fields: [tagId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_ContractTags_Tags_TagId")
+
+  @@id([contractId, tagId], map: "PK_ContractTags")
+  @@index([tagId], map: "IX_ContractTags_TagId")
+  @@schema("public")
+}
+
+model ContractTicketsByTicketSectionByMonths {
+  contractId      String         @map("ContractId") @db.Uuid
+  ticketSectionId String         @map("TicketSectionId") @db.Uuid
+  year            Int            @map("Year")
+  month           Int            @map("Month")
+  count           Int            @map("Count")
+  id              BigInt         @id(map: "PK_ContractTicketsByTicketSectionByMonths") @default(autoincrement()) @map("Id")
+  contracts       Contracts      @relation(fields: [contractId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_ContractTicketsByTicketSectionByMonths_Contracts_ContractId")
+  ticketSections  TicketSections @relation(fields: [ticketSectionId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_ContractTicketsByTicketSectionByMonths_TicketSections_Ticke~")
+
+  @@unique([contractId, ticketSectionId, year, month], map: "uc_year_month_ticketsectionid")
+  @@index([contractId], map: "IX_ContractTicketsByTicketSectionByMonths_ContractId")
+  @@index([ticketSectionId], map: "IX_ContractTicketsByTicketSectionByMonths_TicketSectionId")
+  @@schema("public")
+}
+
+model ContractTicketsByTicketTypeByMonths {
+  contractId   String      @map("ContractId") @db.Uuid
+  ticketTypeId String      @map("TicketTypeId") @db.Uuid
+  year         Int         @map("Year")
+  month        Int         @map("Month")
+  count        Int         @map("Count")
+  id           BigInt      @id(map: "PK_ContractTicketsByTicketTypeByMonths") @default(autoincrement()) @map("Id")
+  contracts    Contracts   @relation(fields: [contractId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_ContractTicketsByTicketTypeByMonths_Contracts_ContractId")
+  ticketTypes  TicketTypes @relation(fields: [ticketTypeId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_ContractTicketsByTicketTypeByMonths_TicketTypes_TicketTypeId")
+
+  @@unique([contractId, ticketTypeId, year, month], map: "uc_year_month_tickettypeid")
+  @@index([contractId], map: "IX_ContractTicketsByTicketTypeByMonths_ContractId")
+  @@index([ticketTypeId], map: "IX_ContractTicketsByTicketTypeByMonths_TicketTypeId")
+  @@schema("public")
+}
+
+model Contracts {
+  id                                     String                                   @id(map: "PK_Contracts") @map("Id") @db.Uuid
+  name                                   String?                                  @map("Name")
+  contractStartDate                      DateTime                                 @map("ContractStartDate") @db.Timestamp(6)
+  creationTime                           DateTime                                 @map("CreationTime") @db.Timestamp(6)
+  creatorId                              String?                                  @map("CreatorId") @db.Uuid
+  lastModificationTime                   DateTime?                                @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId                         String?                                  @map("LastModifierId") @db.Uuid
+  deleterId                              String?                                  @map("DeleterId") @db.Uuid
+  deletionTime                           DateTime?                                @map("DeletionTime") @db.Timestamp(6)
+  isDeleted                              Boolean                                  @default(false) @map("IsDeleted")
+  statusId                               String                                   @default(dbgenerated("'00000000-0000-0000-0000-000000000000'::uuid")) @map("StatusId") @db.Uuid
+  tenantId                               String?                                  @map("TenantId") @db.Uuid
+  contractFinishDate                     DateTime                                 @default(dbgenerated("'-infinity'::timestamp with time zone")) @map("ContractFinishDate") @db.Timestamp(6)
+  isArchive                              Boolean                                  @default(false) @map("IsArchive")
+  isDraft                                Boolean                                  @default(false) @map("IsDraft")
+  contractPayer                          String?                                  @map("ContractPayer")
+  servicePackagesData                    String?                                  @map("ServicePackagesData")
+  contractConstraintsByMonths            ContractConstraintsByMonths[]
+  contractServicePackages                ContractServicePackages[]
+  contractSettings                       ContractSettings[]
+  contractTags                           ContractTags[]
+  contractTicketsByTicketSectionByMonths ContractTicketsByTicketSectionByMonths[]
+  contractTicketsByTicketTypeByMonths    ContractTicketsByTicketTypeByMonths[]
+  contractStatuses                       ContractStatuses                         @relation(fields: [statusId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_Contracts_ContractStatuses_StatusId")
+  tenantProfiles                         Organization?                            @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Contracts_TenantProfiles_TenantId")
+  tickets                                Tickets[]
+
+  @@index([statusId], map: "IX_Contracts_StatusId")
+  @@index([tenantId], map: "IX_Contracts_TenantId")
+  @@schema("public")
+}
+
+model CustomerProfile {
+  id                        String                      @id(map: "PK_CustomerUserProfiles") @map("Id") @db.Uuid
+  identityUserId            String                      @map("IdentityUserId") @db.Uuid
+  firstName                 String?                     @map("FirstName") @db.VarChar(256)
+  lastName                  String?                     @map("LastName") @db.VarChar(256)
+  middleName                String?                     @map("MiddleName") @db.VarChar(256)
+  street                    String?                     @map("Street") @db.VarChar(512)
+  city                      String?                     @map("City") @db.VarChar(256)
+  country                   String?                     @map("Country") @db.VarChar(256)
+  userAvatarFileId          String?                     @map("UserAvatarFileId") @db.Uuid
+  tenantId                  String?                     @map("TenantId") @db.Uuid
+  extraProperties           String                      @default("") @map("ExtraProperties")
+  concurrencyStamp          String                      @default("") @map("ConcurrencyStamp") @db.VarChar(40)
+  creationTime              DateTime                    @map("CreationTime") @db.Timestamp(6)
+  creatorId                 String?                     @map("CreatorId") @db.Uuid
+  lastModificationTime      DateTime?                   @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId            String?                     @map("LastModifierId") @db.Uuid
+  dateOfBirthDay            DateTime?                   @map("DateOfBirthDay") @db.Timestamp(6)
+  jobPost                   String?                     @map("JobPost")
+  note                      String?                     @map("Note")
+  email                     String?                     @map("Email")
+  user                      User                        @relation(fields: [identityUserId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_CustomerUserProfiles_AbpUsers_IdentityUserId")
+  organization              Organization?               @relation("CustomerUserProfiles_TenantIdToTenantProfiles", fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_CustomerUserProfiles_TenantProfiles_TenantId")
+  uploadedFiles             UploadedFiles?              @relation(fields: [userAvatarFileId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_CustomerUserProfiles_UploadedFiles_UserAvatarFileId")
+  tenantProfileManagers     TenantProfileManagers[]
+  contactForOrganizations   Organization[]              @relation("TenantProfiles_ContactUserProfileIdToCustomerUserProfiles")
+  ticketClientFavorites     TicketClientFavorites[]
+  ticketMessages            TicketMessages[]
+  ticketSpecialistFavorites TicketSpecialistFavorites[]
+  tickets                   Tickets[]
+  ratings                   CustomerUserRatings[]
+
+  @@index([identityUserId], map: "IX_CustomerUserProfiles_IdentityUserId")
+  @@index([tenantId], map: "IX_CustomerUserProfiles_TenantId")
+  @@index([userAvatarFileId], map: "IX_CustomerUserProfiles_UserAvatarFileId")
+  @@map("CustomerUserProfiles")
+  @@schema("public")
+}
+
+model CustomerUserRatings {
+  id                     String          @id(map: "PK_CustomerUserRatings") @map("Id") @db.Uuid
+  customerUserProfileId  String          @map("CustomerUserProfileId") @db.Uuid
+  raterUserId            String          @map("RaterUserId") @db.Uuid
+  rating                 Int             @map("Rating") @db.SmallInt
+  comment                String          @default("") @map("Comment") @db.VarChar(2000)
+  creationTime           DateTime        @map("CreationTime") @db.Timestamp(6)
+  lastModificationTime   DateTime?       @map("LastModificationTime") @db.Timestamp(6)
+  customerUserProfile    CustomerProfile @relation(fields: [customerUserProfileId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_CustomerUserRatings_CustomerUserProfiles_ProfileId")
+  rater                   User            @relation("CustomerUserRatings_RaterIdToAbpUsers", fields: [raterUserId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_CustomerUserRatings_AbpUsers_RaterId")
+
+  @@unique([customerUserProfileId, raterUserId], map: "IX_CustomerUserRatings_ProfileId_RaterId")
+  @@index([customerUserProfileId, creationTime], map: "IX_CustomerUserRatings_ProfileId_CreationTime")
+  @@schema("backend")
+}
+
+model EmployeeProfile {
+  id                   String         @id(map: "PK_EmployeeProfiles") @map("Id") @db.Uuid
+  birthday             DateTime?      @map("Birthday") @db.Timestamp(6)
+  firstName            String?        @map("FirstName") @db.VarChar(256)
+  lastName             String?        @map("LastName") @db.VarChar(256)
+  middleName           String?        @map("MiddleName") @db.VarChar(256)
+  identityUserId       String         @map("IdentityUserId") @db.Uuid
+  userAvatarFileId     String?        @map("UserAvatarFileId") @db.Uuid
+  jobPost              String?        @map("JobPost")
+  extraProperties      String         @map("ExtraProperties")
+  concurrencyStamp     String         @map("ConcurrencyStamp") @db.VarChar(40)
+  creationTime         DateTime       @map("CreationTime") @db.Timestamp(6)
+  creatorId            String?        @map("CreatorId") @db.Uuid
+  lastModificationTime DateTime?      @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId       String?        @map("LastModifierId") @db.Uuid
+  phone                String?        @map("Phone")
+  email                String?        @map("Email")
+  user                 User           @relation(fields: [identityUserId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_EmployeeProfiles_AbpUsers_IdentityUserId")
+  uploadedFiles        UploadedFiles? @relation(fields: [userAvatarFileId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_EmployeeProfiles_UploadedFiles_UserAvatarFileId")
+  tenantProfiles       Organization[]
+  tickets              Tickets[]
+
+  @@index([identityUserId], map: "IX_EmployeeProfiles_IdentityUserId")
+  @@index([userAvatarFileId], map: "IX_EmployeeProfiles_UserAvatarFileId")
+  @@map("EmployeeProfiles")
+  @@schema("public")
+}
+
+model Events {
+  id                   String    @id(map: "PK_Events") @map("Id") @db.Uuid
+  title                String?   @map("Title")
+  description          String?   @map("Description")
+  eventType            Int       @map("EventType")
+  tenantId             String?   @map("TenantId") @db.Uuid
+  eventDate            DateTime  @map("EventDate") @db.Timestamp(6)
+  extraProperties      String?   @map("ExtraProperties")
+  creationTime         DateTime  @map("CreationTime") @db.Timestamp(6)
+  creatorId            String?   @map("CreatorId") @db.Uuid
+  lastModificationTime DateTime? @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId       String?   @map("LastModifierId") @db.Uuid
+  isDeleted            Boolean   @default(false) @map("IsDeleted")
+  deleterId            String?   @map("DeleterId") @db.Uuid
+  deletionTime         DateTime? @map("DeletionTime") @db.Timestamp(6)
+  ticketId             BigInt?   @map("TicketId")
+  createdBy            User?     @relation("Events_CreatorIdToAbpUsers", fields: [creatorId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Events_AbpUsers_CreatorId")
+  deletedBy            User?     @relation("Events_DeleterIdToAbpUsers", fields: [deleterId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Events_AbpUsers_DeleterId")
+  lastModifiedBy       User?     @relation("Events_LastModifierIdToAbpUsers", fields: [lastModifierId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Events_AbpUsers_LastModifierId")
+  tickets              Tickets?  @relation(fields: [ticketId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_Events_Tickets_TicketId")
+
+  @@index([creatorId], map: "IX_Events_CreatorId")
+  @@index([deleterId], map: "IX_Events_DeleterId")
+  @@index([lastModifierId], map: "IX_Events_LastModifierId")
+  @@index([ticketId], map: "IX_Events_TicketId")
+  @@schema("public")
+}
+
+model NotificationCategories {
+  id                String              @id(map: "PK_NotificationCategories") @map("Id") @db.Uuid
+  name              String?             @map("Name")
+  style             String?             @map("Style")
+  userNotifications UserNotifications[]
+
+  @@schema("public")
+}
+
+model NotificationStatuses {
+  id              String  @id(map: "PK_NotificationStatuses") @map("Id") @db.Uuid
+  name            String? @map("Name")
+  displayName     String? @map("DisplayName")
+  style           String? @map("Style")
+  displayNameMany String? @map("DisplayNameMany")
+  icon            String? @map("Icon")
+  status          Int     @default(0) @map("Status")
+
+  @@schema("public")
+}
+
+model OpenIddictApplications {
+  id                       String                     @id(map: "PK_OpenIddictApplications") @map("Id") @db.Uuid
+  clientId                 String?                    @map("ClientId") @db.VarChar(100)
+  clientSecret             String?                    @map("ClientSecret")
+  consentType              String?                    @map("ConsentType") @db.VarChar(50)
+  displayName              String?                    @map("DisplayName")
+  displayNames             String?                    @map("DisplayNames")
+  permissions              String?                    @map("Permissions")
+  postLogoutRedirectUris   String?                    @map("PostLogoutRedirectUris")
+  properties               String?                    @map("Properties")
+  redirectUris             String?                    @map("RedirectUris")
+  requirements             String?                    @map("Requirements")
+  clientType               String?                    @map("ClientType") @db.VarChar(50)
+  clientUri                String?                    @map("ClientUri")
+  logoUri                  String?                    @map("LogoUri")
+  extraProperties          String                     @default("") @map("ExtraProperties")
+  concurrencyStamp         String                     @default("") @map("ConcurrencyStamp") @db.VarChar(40)
+  creationTime             DateTime                   @map("CreationTime") @db.Timestamp(6)
+  creatorId                String?                    @map("CreatorId") @db.Uuid
+  lastModificationTime     DateTime?                  @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId           String?                    @map("LastModifierId") @db.Uuid
+  isDeleted                Boolean                    @default(false) @map("IsDeleted")
+  deleterId                String?                    @map("DeleterId") @db.Uuid
+  deletionTime             DateTime?                  @map("DeletionTime") @db.Timestamp(6)
+  applicationType          String?                    @map("ApplicationType") @db.VarChar(50)
+  jsonWebKeySet            String?                    @map("JsonWebKeySet")
+  settings                 String?                    @map("Settings")
+  openIddictAuthorizations OpenIddictAuthorizations[]
+  openIddictTokens         OpenIddictTokens[]
+
+  @@index([clientId], map: "IX_OpenIddictApplications_ClientId")
+  @@schema("public")
+}
+
+model OpenIddictAuthorizations {
+  id                     String                  @id(map: "PK_OpenIddictAuthorizations") @map("Id") @db.Uuid
+  applicationId          String?                 @map("ApplicationId") @db.Uuid
+  creationDate           DateTime?               @map("CreationDate") @db.Timestamp(6)
+  properties             String?                 @map("Properties")
+  scopes                 String?                 @map("Scopes")
+  status                 String?                 @map("Status") @db.VarChar(50)
+  subject                String?                 @map("Subject") @db.VarChar(400)
+  type                   String?                 @map("Type") @db.VarChar(50)
+  extraProperties        String                  @default("") @map("ExtraProperties")
+  concurrencyStamp       String                  @default("") @map("ConcurrencyStamp") @db.VarChar(40)
+  creationTime           DateTime                @map("CreationTime") @db.Timestamp(6)
+  creatorId              String?                 @map("CreatorId") @db.Uuid
+  lastModificationTime   DateTime?               @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId         String?                 @map("LastModifierId") @db.Uuid
+  isDeleted              Boolean                 @default(false) @map("IsDeleted")
+  deleterId              String?                 @map("DeleterId") @db.Uuid
+  deletionTime           DateTime?               @map("DeletionTime") @db.Timestamp(6)
+  openIddictApplications OpenIddictApplications? @relation(fields: [applicationId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_OpenIddictAuthorizations_OpenIddictApplications_Application~")
+  openIddictTokens       OpenIddictTokens[]
+
+  @@index([applicationId, status, subject, type], map: "IX_OpenIddictAuthorizations_ApplicationId_Status_Subject_Type")
+  @@schema("public")
+}
+
+model OpenIddictScopes {
+  id                   String    @id(map: "PK_OpenIddictScopes") @map("Id") @db.Uuid
+  description          String?   @map("Description")
+  descriptions         String?   @map("Descriptions")
+  displayName          String?   @map("DisplayName")
+  displayNames         String?   @map("DisplayNames")
+  name                 String?   @map("Name") @db.VarChar(200)
+  properties           String?   @map("Properties")
+  resources            String?   @map("Resources")
+  extraProperties      String    @default("") @map("ExtraProperties")
+  concurrencyStamp     String    @default("") @map("ConcurrencyStamp") @db.VarChar(40)
+  creationTime         DateTime  @map("CreationTime") @db.Timestamp(6)
+  creatorId            String?   @map("CreatorId") @db.Uuid
+  lastModificationTime DateTime? @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId       String?   @map("LastModifierId") @db.Uuid
+  isDeleted            Boolean   @default(false) @map("IsDeleted")
+  deleterId            String?   @map("DeleterId") @db.Uuid
+  deletionTime         DateTime? @map("DeletionTime") @db.Timestamp(6)
+
+  @@index([name], map: "IX_OpenIddictScopes_Name")
+  @@schema("public")
+}
+
+model OpenIddictTokens {
+  id                       String                    @id(map: "PK_OpenIddictTokens") @map("Id") @db.Uuid
+  applicationId            String?                   @map("ApplicationId") @db.Uuid
+  authorizationId          String?                   @map("AuthorizationId") @db.Uuid
+  creationDate             DateTime?                 @map("CreationDate") @db.Timestamp(6)
+  expirationDate           DateTime?                 @map("ExpirationDate") @db.Timestamp(6)
+  payload                  String?                   @map("Payload")
+  properties               String?                   @map("Properties")
+  redemptionDate           DateTime?                 @map("RedemptionDate") @db.Timestamp(6)
+  referenceId              String?                   @map("ReferenceId") @db.VarChar(100)
+  status                   String?                   @map("Status") @db.VarChar(50)
+  subject                  String?                   @map("Subject") @db.VarChar(400)
+  type                     String?                   @map("Type") @db.VarChar(50)
+  extraProperties          String                    @default("") @map("ExtraProperties")
+  concurrencyStamp         String                    @default("") @map("ConcurrencyStamp") @db.VarChar(40)
+  creationTime             DateTime                  @map("CreationTime") @db.Timestamp(6)
+  creatorId                String?                   @map("CreatorId") @db.Uuid
+  lastModificationTime     DateTime?                 @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId           String?                   @map("LastModifierId") @db.Uuid
+  isDeleted                Boolean                   @default(false) @map("IsDeleted")
+  deleterId                String?                   @map("DeleterId") @db.Uuid
+  deletionTime             DateTime?                 @map("DeletionTime") @db.Timestamp(6)
+  openIddictApplications   OpenIddictApplications?   @relation(fields: [applicationId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_OpenIddictTokens_OpenIddictApplications_ApplicationId")
+  openIddictAuthorizations OpenIddictAuthorizations? @relation(fields: [authorizationId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_OpenIddictTokens_OpenIddictAuthorizations_AuthorizationId")
+
+  @@index([applicationId, status, subject, type], map: "IX_OpenIddictTokens_ApplicationId_Status_Subject_Type")
+  @@index([authorizationId], map: "IX_OpenIddictTokens_AuthorizationId")
+  @@index([referenceId], map: "IX_OpenIddictTokens_ReferenceId")
+  @@schema("public")
+}
+
+model Regions {
+  id             String         @id(map: "PK_Regions") @map("Id") @db.Uuid
+  name           String         @map("Name")
+  code           String?        @map("Code") @db.VarChar(256)
+  tenantProfiles Organization[]
+
+  @@schema("public")
+}
+
+model ServicePackages {
+  id                      String                    @id(map: "PK_ServicePackages") @map("Id") @db.Uuid
+  name                    String?                   @map("Name")
+  style                   String?                   @map("Style")
+  contractServicePackages ContractServicePackages[]
+
+  @@schema("public")
+}
+
+model Slides {
+  id                   String    @id(map: "PK_Slides") @map("Id") @db.Uuid
+  storyId              String    @map("StoryId") @db.Uuid
+  imageUrl             String?   @map("ImageUrl")
+  orderIndex           Int       @map("OrderIndex")
+  creationTime         DateTime  @map("CreationTime") @db.Timestamp(6)
+  creatorId            String?   @map("CreatorId") @db.Uuid
+  lastModificationTime DateTime? @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId       String?   @map("LastModifierId") @db.Uuid
+  stories              Stories   @relation(fields: [storyId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_Slides_Stories_StoryId")
+
+  @@index([storyId], map: "IX_Slides_StoryId")
+  @@schema("public")
+}
+
+model Stories {
+  id                   String    @id(map: "PK_Stories") @map("Id") @db.Uuid
+  coverImageUrl        String?   @map("CoverImageUrl")
+  orderIndex           Int       @map("OrderIndex")
+  name                 String?   @map("Name")
+  status               Int       @map("Status")
+  creationTime         DateTime  @map("CreationTime") @db.Timestamp(6)
+  creatorId            String?   @map("CreatorId") @db.Uuid
+  lastModificationTime DateTime? @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId       String?   @map("LastModifierId") @db.Uuid
+  groupName            String?   @map("GroupName")
+  slides               Slides[]
+
+  @@schema("public")
+}
+
+model Tags {
+  id           String         @id(map: "PK_Tags") @map("Id") @db.Uuid
+  name         String?        @map("Name")
+  contractTags ContractTags[]
+  ticketTags   TicketTags[]
+
+  @@schema("public")
+}
+
+model TenantProfileManagers {
+  tenantProfileId      String          @map("TenantProfileId") @db.Uuid
+  managerId            String          @map("ManagerId") @db.Uuid
+  customerUserProfiles CustomerProfile @relation(fields: [managerId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TenantProfileManagers_CustomerUserProfiles_ManagerId")
+  tenantProfiles       Organization    @relation(fields: [tenantProfileId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TenantProfileManagers_TenantProfiles_TenantProfileId")
+
+  @@id([tenantProfileId, managerId], map: "PK_TenantProfileManagers")
+  @@index([managerId], map: "IX_TenantProfileManagers_ManagerId")
+  @@schema("public")
+}
+
+model Organization {
+  id                    String                  @id(map: "PK_TenantProfiles") @map("Id") @db.Uuid
+  shortName             String                  @map("ShortName") @db.VarChar(1000)
+  longName              String                  @map("LongName") @db.VarChar(2000)
+  address               String?                 @map("Address") @db.VarChar(2000)
+  commentNotes          String?                 @map("CommentNotes")
+  description           String?                 @map("Description")
+  displayName           String?                 @map("DisplayName")
+  innNumber             String?                 @map("INNNumber")
+  isActive              Boolean                 @default(false) @map("IsActive")
+  kppNumber             String?                 @map("KPPNumber")
+  regionId              String?                 @map("RegionId") @db.Uuid
+  siteUrl               String?                 @map("SiteUrl")
+  responsibleManagerId  String?                 @map("ResponsibleManagerId") @db.Uuid
+  concurrencyStamp      String                  @default("") @map("ConcurrencyStamp") @db.VarChar(40)
+  creationTime          DateTime                @default(dbgenerated("'2021-01-01 03:00:00+03'::timestamp with time zone")) @map("CreationTime") @db.Timestamp(6)
+  creatorId             String?                 @map("CreatorId") @db.Uuid
+  deleterId             String?                 @map("DeleterId") @db.Uuid
+  deletionTime          DateTime?               @map("DeletionTime") @db.Timestamp(6)
+  extraProperties       String                  @default("") @map("ExtraProperties")
+  isDeleted             Boolean                 @default(false) @map("IsDeleted")
+  lastModificationTime  DateTime?               @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId        String?                 @map("LastModifierId") @db.Uuid
+  servicePackagesData   String?                 @map("ServicePackagesData")
+  contactUserProfileId  String?                 @map("ContactUserProfileId") @db.Uuid
+  email                 String?                 @map("Email")
+  phoneNumber           String?                 @map("PhoneNumber")
+  contracts             Contracts[]
+  customerProfiles      CustomerProfile[]       @relation("CustomerUserProfiles_TenantIdToTenantProfiles")
+  tenantProfileManagers TenantProfileManagers[]
+  contactProfile        CustomerProfile?        @relation("TenantProfiles_ContactUserProfileIdToCustomerUserProfiles", fields: [contactUserProfileId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_TenantProfiles_CustomerUserProfiles_ContactUserProfileId")
+  employeeProfiles      EmployeeProfile?        @relation(fields: [responsibleManagerId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_TenantProfiles_EmployeeProfiles_ResponsibleManagerId")
+  regions               Regions?                @relation(fields: [regionId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TenantProfiles_Regions_RegionId")
+  tickets               Tickets[]
+
+  @@index([contactUserProfileId], map: "IX_TenantProfiles_ContactUserProfileId")
+  @@index([regionId], map: "IX_TenantProfiles_RegionId")
+  @@index([responsibleManagerId], map: "IX_TenantProfiles_ResponsibleManagerId")
+  @@map("TenantProfiles")
+  @@schema("public")
+}
+
+model TicketAttachments {
+  uploadedFileId String        @map("UploadedFileId") @db.Uuid
+  ticketId       BigInt        @map("TicketId")
+  tickets        Tickets       @relation(fields: [ticketId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TicketAttachments_Tickets_TicketId")
+  uploadedFiles  UploadedFiles @relation(fields: [uploadedFileId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TicketAttachments_UploadedFiles_UploadedFileId")
+
+  @@id([ticketId, uploadedFileId], map: "PK_TicketAttachments")
+  @@index([uploadedFileId], map: "IX_TicketAttachments_UploadedFileId")
+  @@schema("public")
+}
+
+model TicketClientFavorites {
+  clientId             String          @map("ClientId") @db.Uuid
+  ticketId             BigInt          @map("TicketId")
+  customerUserProfiles CustomerProfile @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TicketClientFavorites_CustomerUserProfiles_ClientId")
+  tickets              Tickets         @relation(fields: [ticketId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TicketClientFavorites_Tickets_TicketId")
+
+  @@id([clientId, ticketId], map: "PK_TicketClientFavorites")
+  @@index([ticketId], map: "IX_TicketClientFavorites_TicketId")
+  @@schema("public")
+}
+
+model TicketHistory {
+  id                        String                     @id(map: "PK_TicketHistory") @map("Id") @db.Uuid
+  description               String?                    @map("Description")
+  ticketId                  BigInt                     @map("TicketId")
+  creationTime              DateTime                   @map("CreationTime") @db.Timestamptz(6)
+  creatorId                 String?                    @map("CreatorId") @db.Uuid
+  lastModificationTime      DateTime?                  @map("LastModificationTime") @db.Timestamptz(6)
+  lastModifierId            String?                    @map("LastModifierId") @db.Uuid
+  isDeleted                 Boolean                    @default(false) @map("IsDeleted")
+  deleterId                 String?                    @map("DeleterId") @db.Uuid
+  deletionTime              DateTime?                  @map("DeletionTime") @db.Timestamptz(6)
+  ticketStatusId            String                     @default(dbgenerated("'00000000-0000-0000-0000-000000000000'::uuid")) @map("TicketStatusId") @db.Uuid
+  readByClientDate          DateTime?                  @map("ReadByClientDate") @db.Timestamptz(6)
+  readBySpecialistDate      DateTime?                  @map("ReadBySpecialistDate") @db.Timestamptz(6)
+  ticketHoursSpentHistoryId String?                    @map("TicketHoursSpentHistoryId") @db.Uuid
+  type                      Int                        @default(0) @map("Type")
+  isInternal                Boolean                    @default(false) @map("IsInternal")
+  user                      User?                      @relation(fields: [creatorId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_TicketHistory_AbpUsers_CreatorId")
+  ticketStatuses            TicketStatuses             @relation(fields: [ticketStatusId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TicketHistory_TicketStatuses_TicketStatusId")
+  tickets                   Tickets                    @relation(fields: [ticketId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TicketHistory_Tickets_TicketId")
+  ticketHistoryAttachments  TicketHistoryAttachments[]
+  ticketHoursSpentHistories TicketHoursSpentHistories?
+
+  @@index([creatorId], map: "IX_TicketHistory_CreatorId")
+  @@index([ticketId], map: "IX_TicketHistory_TicketId")
+  @@index([ticketStatusId], map: "IX_TicketHistory_TicketStatusId")
+  @@schema("public")
+}
+
+model TicketHistoryAttachments {
+  uploadedFileId  String        @map("UploadedFileId") @db.Uuid
+  ticketHistoryId String        @map("TicketHistoryId") @db.Uuid
+  ticketHistory   TicketHistory @relation(fields: [ticketHistoryId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TicketHistoryAttachments_TicketHistory_TicketHistoryId")
+  uploadedFiles   UploadedFiles @relation(fields: [uploadedFileId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TicketHistoryAttachments_UploadedFiles_UploadedFileId")
+
+  @@id([ticketHistoryId, uploadedFileId], map: "PK_TicketHistoryAttachments")
+  @@index([uploadedFileId], map: "IX_TicketHistoryAttachments_UploadedFileId")
+  @@schema("public")
+}
+
+model TicketHoursSpentHistories {
+  id                   String          @id(map: "PK_TicketHoursSpentHistories") @map("Id") @db.Uuid
+  spent                Int             @map("Spent")
+  constraintTypeId     String          @map("ConstraintTypeId") @db.Uuid
+  ticketHistoryId      String          @unique(map: "IX_TicketHoursSpentHistories_TicketHistoryId") @map("TicketHistoryId") @db.Uuid
+  creationTime         DateTime        @map("CreationTime") @db.Timestamp(6)
+  creatorId            String?         @map("CreatorId") @db.Uuid
+  lastModificationTime DateTime?       @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId       String?         @map("LastModifierId") @db.Uuid
+  constraintTypes      ConstraintTypes @relation(fields: [constraintTypeId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TicketHoursSpentHistories_ConstraintTypes_ConstraintTypeId")
+  ticketHistory        TicketHistory   @relation(fields: [ticketHistoryId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TicketHoursSpentHistories_TicketHistory_TicketHistoryId")
+
+  @@index([constraintTypeId], map: "IX_TicketHoursSpentHistories_ConstraintTypeId")
+  @@schema("public")
+}
+
+model TicketMessages {
+  id                           String          @id(map: "PK_TicketMessages") @map("Id") @db.Uuid
+  comment                      String?         @map("Comment")
+  creationTime                 DateTime        @map("CreationTime") @db.Timestamp(6)
+  ticketId                     BigInt          @map("TicketId")
+  creatorCustomerUserProfileId String          @default(dbgenerated("'00000000-0000-0000-0000-000000000000'::uuid")) @map("CreatorCustomerUserProfileId") @db.Uuid
+  customerUserProfiles         CustomerProfile @relation(fields: [creatorCustomerUserProfileId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TicketMessages_CustomerUserProfiles_CreatorCustomerUserProf~")
+  tickets                      Tickets         @relation(fields: [ticketId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TicketMessages_Tickets_TicketId")
+
+  @@index([creatorCustomerUserProfileId], map: "IX_TicketMessages_CreatorCustomerUserProfileId")
+  @@index([ticketId], map: "IX_TicketMessages_TicketId")
+  @@schema("public")
+}
+
+model TicketSections {
+  id                                     String                                   @id(map: "PK_TicketSections") @map("Id") @db.Uuid
+  name                                   String?                                  @map("Name")
+  contractTicketsByTicketSectionByMonths ContractTicketsByTicketSectionByMonths[]
+  tickets                                Tickets[]
+
+  @@schema("public")
+}
+
+model TicketSpecialistFavorites {
+  specialistId          String           @map("SpecialistId") @db.Uuid
+  ticketId              BigInt           @map("TicketId")
+  customerUserProfileId String?          @map("CustomerUserProfileId") @db.Uuid
+  user                  User             @relation(fields: [specialistId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TicketSpecialistFavorites_AbpUsers_SpecialistId")
+  customerUserProfiles  CustomerProfile? @relation(fields: [customerUserProfileId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_TicketSpecialistFavorites_CustomerUserProfiles_CustomerUser~")
+  tickets               Tickets          @relation(fields: [ticketId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TicketSpecialistFavorites_Tickets_TicketId")
+
+  @@id([specialistId, ticketId], map: "PK_TicketSpecialistFavorites")
+  @@index([customerUserProfileId], map: "IX_TicketSpecialistFavorites_CustomerUserProfileId")
+  @@index([ticketId], map: "IX_TicketSpecialistFavorites_TicketId")
+  @@schema("public")
+}
+
+model TicketStatuses {
+  id              String          @id(map: "PK_TicketStatuses") @map("Id") @db.Uuid
+  name            String          @map("Name")
+  displayName     String?         @map("DisplayName")
+  isPublic        Boolean         @default(false) @map("IsPublic")
+  displayNameMany String?         @map("DisplayNameMany")
+  style           String?         @map("Style")
+  icon            String?         @map("Icon")
+  ticketHistory   TicketHistory[]
+  tickets         Tickets[]
+
+  @@schema("public")
+}
+
+model TicketTags {
+  ticketId BigInt  @map("TicketId")
+  tagId    String  @map("TagId") @db.Uuid
+  tags     Tags    @relation(fields: [tagId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TicketTags_Tags_TagId")
+  tickets  Tickets @relation(fields: [ticketId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TicketTags_Tickets_TicketId")
+
+  @@id([ticketId, tagId], map: "PK_TicketTags")
+  @@index([tagId], map: "IX_TicketTags_TagId")
+  @@schema("public")
+}
+
+model TicketTypes {
+  id                                  String                                @id(map: "PK_TicketTypes") @map("Id") @db.Uuid
+  name                                String                                @map("Name")
+  slaTime                             Unsupported("interval")               @default(dbgenerated("'00:00:00'::interval")) @map("SLATime")
+  contractTicketsByTicketTypeByMonths ContractTicketsByTicketTypeByMonths[]
+  tickets                             Tickets[]
+
+  @@schema("public")
+}
+
+model Tickets {
+  id                        BigInt                      @id(map: "PK_Tickets") @default(autoincrement()) @map("Id")
+  subject                   String                      @map("Subject")
+  description               String                      @map("Description")
+  attachmentsCount          Int                         @map("AttachmentsCount")
+  responsibleId             String?                     @map("ResponsibleId") @db.Uuid
+  ticketTypeId              String                      @map("TicketTypeId") @db.Uuid
+  ticketStatusId            String                      @map("TicketStatusId") @db.Uuid
+  tenantId                  String?                     @map("TenantId") @db.Uuid
+  extraProperties           String                      @default("") @map("ExtraProperties")
+  concurrencyStamp          String                      @default("") @map("ConcurrencyStamp") @db.VarChar(40)
+  creationTime              DateTime                    @map("CreationTime") @db.Timestamp(6)
+  creatorId                 String?                     @map("CreatorId") @db.Uuid
+  lastModificationTime      DateTime?                   @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId            String?                     @map("LastModifierId") @db.Uuid
+  isDeleted                 Boolean                     @default(false) @map("IsDeleted")
+  deleterId                 String?                     @map("DeleterId") @db.Uuid
+  deletionTime              DateTime?                   @map("DeletionTime") @db.Timestamp(6)
+  dueDate                   DateTime                    @default(dbgenerated("'-infinity'::timestamp with time zone")) @map("DueDate") @db.Timestamp(6)
+  rating                    Float                       @default(0.0) @map("Rating")
+  ratingComment             String?                     @map("RatingComment") @db.Text
+  contractId                String?                     @map("ContractId") @db.Uuid
+  readByClientDate          DateTime?                   @map("ReadByClientDate") @db.Timestamp(6)
+  readBySpecialistDate      DateTime?                   @map("ReadBySpecialistDate") @db.Timestamp(6)
+  ticketSectionId           String?                     @map("TicketSectionId") @db.Uuid
+  servicePackages           String?                     @map("ServicePackages")
+  customerUserProfileId     String?                     @map("CustomerUserProfileId") @db.Uuid
+  events                    Events[]
+  ticketAttachments         TicketAttachments[]
+  ticketClientFavorites     TicketClientFavorites[]
+  ticketHistory             TicketHistory[]
+  ticketMessages            TicketMessages[]
+  ticketSpecialistFavorites TicketSpecialistFavorites[]
+  ticketTags                TicketTags[]
+  user                      User?                       @relation(fields: [creatorId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Tickets_AbpUsers_CreatorId")
+  contracts                 Contracts?                  @relation(fields: [contractId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Tickets_Contracts_ContractId")
+  customerUserProfiles      CustomerProfile?            @relation(fields: [customerUserProfileId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Tickets_CustomerUserProfiles_CustomerUserProfileId")
+  employeeProfiles          EmployeeProfile?            @relation(fields: [responsibleId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Tickets_EmployeeProfiles_ResponsibleId")
+  tenantProfiles            Organization?               @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Tickets_TenantProfiles_TenantId")
+  ticketSections            TicketSections?             @relation(fields: [ticketSectionId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Tickets_TicketSections_TicketSectionId")
+  ticketStatuses            TicketStatuses              @relation(fields: [ticketStatusId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_Tickets_TicketStatuses_TicketStatusId")
+  ticketTypes               TicketTypes                 @relation(fields: [ticketTypeId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_Tickets_TicketTypes_TicketTypeId")
+
+  @@index([contractId], map: "IX_Tickets_ContractId")
+  @@index([creatorId], map: "IX_Tickets_CreatorId")
+  @@index([customerUserProfileId], map: "IX_Tickets_CustomerUserProfileId")
+  @@index([responsibleId], map: "IX_Tickets_ResponsibleId")
+  @@index([tenantId], map: "IX_Tickets_TenantId")
+  @@index([ticketSectionId], map: "IX_Tickets_TicketSectionId")
+  @@index([ticketStatusId], map: "IX_Tickets_TicketStatusId")
+  @@index([ticketTypeId], map: "IX_Tickets_TicketTypeId")
+  @@schema("public")
+}
+
+model UploadedFiles {
+  id                       String                     @id(map: "PK_UploadedFiles") @map("Id") @db.Uuid
+  title                    String?                    @map("Title")
+  fileName                 String?                    @map("FileName") @db.VarChar(1024)
+  contentType              String?                    @map("ContentType") @db.VarChar(1024)
+  sizeInBytes              BigInt                     @map("SizeInBytes")
+  creationTime             DateTime                   @default(dbgenerated("'-infinity'::timestamp with time zone")) @map("CreationTime") @db.Timestamp(6)
+  creatorId                String?                    @map("CreatorId") @db.Uuid
+  lastModificationTime     DateTime?                  @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId           String?                    @map("LastModifierId") @db.Uuid
+  storageProvider          String?                    @map("StorageProvider") @db.VarChar(100)
+  originalFileName         String?                    @map("OriginalFileName") @db.VarChar(1024)
+  customerUserProfiles     CustomerProfile[]
+  employeeProfiles         EmployeeProfile[]
+  ticketAttachments        TicketAttachments[]
+  ticketHistoryAttachments TicketHistoryAttachments[]
+
+  @@schema("public")
+}
+
+model UserNotifications {
+  id                     String                  @id(map: "PK_UserNotifications") @map("Id") @db.Uuid
+  title                  String?                 @map("Title")
+  seen                   DateTime?               @map("Seen") @db.Timestamp(6)
+  identityUserId         String                  @map("IdentityUserId") @db.Uuid
+  notificationCategoryId String?                 @map("NotificationCategoryId") @db.Uuid
+  creationTime           DateTime                @map("CreationTime") @db.Timestamp(6)
+  creatorId              String?                 @map("CreatorId") @db.Uuid
+  lastModificationTime   DateTime?               @map("LastModificationTime") @db.Timestamp(6)
+  lastModifierId         String?                 @map("LastModifierId") @db.Uuid
+  url                    String?                 @map("Url")
+  rating                 Float?                  @map("Rating")
+  ratingComment          String?                 @map("RatingComment") @db.Text
+  createdBy              User?                   @relation("UserNotifications_CreatorIdToAbpUsers", fields: [creatorId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_UserNotifications_AbpUsers_CreatorId")
+  recipient              User                    @relation("UserNotifications_IdentityUserIdToAbpUsers", fields: [identityUserId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_UserNotifications_AbpUsers_IdentityUserId")
+  notificationCategories NotificationCategories? @relation(fields: [notificationCategoryId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_UserNotifications_NotificationCategories_NotificationCatego~")
+
+  @@index([creatorId], map: "IX_UserNotifications_CreatorId")
+  @@index([identityUserId], map: "IX_UserNotifications_IdentityUserId")
+  @@index([notificationCategoryId], map: "IX_UserNotifications_NotificationCategoryId")
+  @@schema("public")
+}

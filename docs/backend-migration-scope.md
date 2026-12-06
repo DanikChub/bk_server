@@ -87,10 +87,22 @@ Cookie-сессия покрывает вход в собственный инт
   последующий маршрут в зависимости от IsPublic статуса.
 - CreateAdminTicketHistoryAsync объединяет ответ, шаблон, внутреннюю видимость,
   изменение статуса и списание; эти эффекты требуют согласованной транзакции.
-- UpdateCustomerStatusJob проверяет ContractFinishDate, а его выборка клиентов
-  применяет Take до Skip: правильность обработки после первой сотни надо проверить.
-- WorkCalendarAppService запрашивает год startDate: периоды через границу года
-  требуют отдельной проверки ожидаемого поведения.
+- UpdateCustomerStatusJob считает организацию активной по наличию неудалённого
+  договора с `ContractFinishDate >= now`; начало действия и код статуса не влияют.
+  Next.js background worker (`frontend/src/server/jobs/worker.ts`) запускает
+  set-based пересчёт при старте и по `UPDATE_CUSTOMER_STATUS_CRON` (по умолчанию
+  ежедневно в 00:00 `BUSINESS_TIMEZONE`). Интеграция проверяет будущую дату начала,
+  статус `complete`, просроченный и soft-deleted договоры, завершение job и 105
+  дополнительных организаций сверх старого batch-размера. Это намеренно обновляет
+  все организации: legacy job вызывает `Take(100).Skip(skip)`, поэтому после первой
+  сотни `Skip` применяется к уже ограниченной последовательности и последующие
+  страницы пусты. Старое поведение фактически оставляло остальные организации без
+  пересчёта; новая реализация сохраняет правило активности, но исправляет batch-дефект.
+- WorkCalendarAppService запрашивает календарь только за год `startDate`, даже
+  если конец периода уже в следующем году. Nest и Next compatibility adapter
+  сохраняют это поведение и C#-формулу cache expiration; unit и disposable
+  PostgreSQL integration покрывают year boundary, повторное использование кэша
+  и срок истечения.
 - GetEmployeePasswordAsync/GetUserPasswordAsync расшифровывают сохранённый пароль.
   Эта функция должна быть явно учтена; замена на выдачу временного пароля/сброс
   является изменением поведения, которое нельзя скрыть при переносе.
@@ -132,3 +144,65 @@ Zod, Next.js для интерфейса/HTTP, S3-совместимое хра�
 cshtml/JS, контракты API и используемые функции ABP; проверить рабочие данные,
 конфигурацию внешних систем и поведение на тестовой базе. Текущее обследование
 создало карту, но не закрывает эти проверки.
+
+## Перенос исторических данных: текущий этап
+
+Старый `MigrationHostedService` запускает импорт автоматически при старте отдельного
+процесса и читает SQL Server через `hdContentContext`; старое приложение затем
+пишет в PostgreSQL. В новом стеке эта работа отделена от web startup и вызывается
+оператором через `backend/src/cli.ts import-legacy`. Фазы `regions`, `tenants`,
+`customer-profiles`, `ticket-statuses`, `ticket-type`, `contract-statuses`,
+`service-packages`, `tickets`, `contracts`, `files`, `ticket-attachments`,
+`ticket-history` и `ticket-history-attachments` по умолчанию работают как
+dry-run; реальные записи требуют `--execute`. Подключение source для фаз,
+читающих старую базу, задаётся через `LEGACY_SQLSERVER_CONNECTION_STRING`,
+target — обычный `DATABASE_URL`. Код подключения берётся из окружения/secret store, не из старого
+закоммиченного sample `appsettings.json`.
+
+Перенесены `MigrateRegionAsync`, `MigrateTenantsAsync`,
+`MigrateCustomerUserProfileAsync`, `MigrateTicketStatusAsync`, фаза фиксированного типа `New`,
+`MigrateTicketsAsync`, `MigrateAutoIncrementFixAsync`, `MigrateContractStatusAsync`,
+`MigrateServicePackageAsync`, `MigrateContractAndContractServiceAsync`,
+`MigrateFileAsync`, `MigrateTicketAttachmentAsync`, `MigrateTicketHistoryAsync` и
+`MigrateTicketHistoryAttachmentAsync` — все 14 из 14 шагов
+`KvMigrationService.MigrateAsync`.
+CLI phases can be previewed individually with dry-run. `--phase=all` runs the full
+sequence in source order and requires `--execute` because dependent phases need
+rows from earlier phases; the phase operations are rerun-safe after interruption.
+История переносит comment, creation time, author, ticket, статус и тип сообщения;
+history attachments сопоставляют source MediaFiles к UploadedFiles по Size и
+минуте Created, а историю — по TicketId+Comment. Новый обработчик читает весь
+source диапазон и опирается на rerun skip; старый цикл начинался с offset 80 000.
+TicketAttachment phase сопоставляет source media
+с UploadedFiles по CreationTime+FileName, создаёт связь и увеличивает
+AttachmentsCount атомарно; файлы без загруженных метаданных учитываются как
+`missingFiles`. File phase переносит
+метаданные `MediaFiles` в `UploadedFiles`, включая автора и восстановленное
+OriginalFileName; исходная `MigrateFileAsync` также не копировала байты объектов.
+Импорт заявок
+читает `HDTickets` keyset-пакетами по возрастанию ID, переносит старый AssignedTo
+в текущий FK `CustomerUserProfileId` и восстанавливает `Tickets_Id_seq` на
+`MAX(HDTickets.Id) + 1` (в dry-run только сообщает значение). Tenant
+phase переносит связанный набор AbpTenant, TenantProfile, директорскую учётную
+запись и роль admin. Для исходного Contact
+profile она связывает запись с созданным директором: старая реализация задавала
+случайный IdentityUserId без создания соответствующего AbpUser, что нарушает
+target FK. Customer profiles match existing rows by identity username, resolve
+tenant by exact address and INN, preserve the special vendor 87 skip, password,
+phone confirmation, date/job/email fields, and use the old `@kv.system` identity
+email convention. Источник SQL Server в текущем окружении недоступен; его чтение нужно
+проверить на подключённой старой базе.
+
+Уточнение проверок импорта: source часть теста пока заменена фейковыми строками,
+а target PostgreSQL проверяется на реальной disposable схеме через adapter.
+Dry-run/insert/rerun skip покрыты на disposable PostgreSQL для регионов,
+организаций и связанных Identity/profile/role rows, дополнительных клиентских
+профилей, статусов договоров и заявок, пакетов, фиксированного типа заявки,
+импорта заявок, исправления identity sequence, contract/package связи, file metadata,
+TicketAttachment, TicketHistory и TicketHistoryAttachment.
+Подключение к рабочему SQL Server и чтение
+legacy-таблиц ещё не проверены.
+
+Проверка после переноса customer profiles: backend unit 48/48 и disposable
+PostgreSQL integration 41/41; typecheck, format:check и build успешны. Live SQL
+Server остаётся непроверенным.

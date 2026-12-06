@@ -8,11 +8,8 @@ import { requirePermission, requireStaff, type Session } from '../auth/session';
 const resources: Record<string,{table:string;policy:string;fields:string[];client?:boolean;tenant?:string;readOnly?:boolean}> = {
   'ticket-types':{table:'TicketTypes',policy:'Ticket',fields:[],client:true,readOnly:true},
   'ticket-statuses':{table:'TicketStatuses',policy:'Ticket',fields:[],client:true,readOnly:true},
-  'ticket-sections':{table:'TicketSections',policy:'TicketSection',fields:['Name'],client:true},
   'constraint-types':{table:'ConstraintTypes',policy:'Contract',fields:[],client:true,readOnly:true},
   'contract-statuses':{table:'ContractStatuses',policy:'ContractStatus',fields:['Title','Code'],tenant:'TenantId',client:true},
-  'service-packages':{table:'ServicePackages',policy:'Contract',fields:['Name','Style'],client:true},
-  'answer-templates':{table:'AnswerTemplates',policy:'AnswerTemplate',fields:['Title','Description']},
   'tags':{table:'Tags',policy:'Ticket',fields:['Name']},
   'regions':{table:'Regions',policy:'CustomerManagement',fields:['Name'],client:true},
 };

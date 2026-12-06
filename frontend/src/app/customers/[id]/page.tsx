@@ -7,9 +7,16 @@ export function generateStaticParams() {
   return process.env.NEXT_PUBLIC_DATA_MODE==='demo'?customers.map(({ id }) => ({ id })):[];
 }
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string }>;
+}) {
   const { id } = await params;
-  if(process.env.NEXT_PUBLIC_DATA_MODE!=='demo')return <LiveCustomerDetails id={id}/>;
+  const { tab } = await searchParams;
+  if(process.env.NEXT_PUBLIC_DATA_MODE!=='demo')return <LiveCustomerDetails id={id} initialTab={tab}/>;
   const customer = customers.find((item) => item.id === id);
   if (!customer) notFound();
   return <CustomerDetailsPage customer={customer} />;

@@ -1,2 +1,5 @@
-import { LiveCatalog } from '@/views/backend/ui/live-catalog';
-export default function Page(){return <LiveCatalog catalog="answer-templates"/>;}
+import { LiveAnswerTemplates } from "@/views/backend/ui/live-answer-templates";
+
+export default function Page() {
+  return <LiveAnswerTemplates />;
+}

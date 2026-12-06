@@ -1,0 +1,7 @@
+.employee-profile-form fieldset {
+  border: 0;
+  display: contents;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}

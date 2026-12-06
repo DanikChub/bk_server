@@ -1,0 +1,643 @@
+{
+  "sources": [
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Calendars/CalendarPermissionDefinitionProvider.cs",
+      "sha256": "71494a5afe546faca3dc0d07229d86b2a279c6150e64359555b50afba33cab1d"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Calendars/CalendarPermissions.cs",
+      "sha256": "f6b04a1e9ec6be949dfd09f00baddaf1061c428d231e4e536293d928022b830b"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Contracts/ContractPermissionDefinitionProvider.cs",
+      "sha256": "c36447d8bfa4fe835270ca3259958124bb4d1f471c125ec238661742fb567de0"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Contracts/ContractPermissions.cs",
+      "sha256": "f404f2fa9ff09846949255724bf0960b22240f32b9cc88b109f80964701c9217"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Contracts/ContractStatusesPermissions.cs",
+      "sha256": "64e93a248dc8aa59cc69894bd361a0f94bf121e234c86e52da6ac4b679674f15"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Customers/CustomerPermissionDefinitionProvider.cs",
+      "sha256": "8a1d847ab1d67243476ea1bd69c9ea7712b4168514292a3d79c4ea5f2a553a65"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Customers/CustomerPermissions.cs",
+      "sha256": "82e2f8745836fb0842b767521b4638fc4747fb93c89cf0f29bc6a01558fb76e0"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Customers/CustomerUserPermissionDefinitionProvider.cs",
+      "sha256": "8ac4f2a5e601584035edd472854b8e43e66123e002f4702af2530334da3ea006"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Customers/CustomerUserPermissions.cs",
+      "sha256": "40e4c6be085404f40b5054f96c05888d190f3a43804cf915a87db0fd24e951c9"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/EmployeeProfilePermissionDefinitionProvider.cs",
+      "sha256": "efd2fb958be440a547514ca4605a718c54d2a3fb602aefe8d8f724680fb817ea"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/EmployeeProfilePermissions.cs",
+      "sha256": "359f8772b7b4900cb7cfb515606e10d8c9c41b14ff064a38296635f4f6c34ae0"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/ManagerPermissionDefinitionProvider.cs",
+      "sha256": "3af237a99d33c00fa1b53d3600bcba1f1d2d1d8f0a528a444c800ba987e3bd59"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/ManagerPermissions.cs",
+      "sha256": "9312c85a7782a0d92c476dfc782228b401612abcbf69cbd507d3829684447b6b"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/SpecialistPermissionDefinitionProvider.cs",
+      "sha256": "3fa567b6c7bab3dc790d070f6b1765f56092002f37395f8baf8a8246d83aca32"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/SpecialistPermissions.cs",
+      "sha256": "2461720850d31c4cac30cd94f2484e710bc7edf300e7eca89007521e4229c46d"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Events/EventPermissionDefinitionProvider.cs",
+      "sha256": "395bad63e093095e74dce2746963984f02ac4b46d226c0ea6b6906c7454b2b0b"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Events/EventPermissions.cs",
+      "sha256": "633ae920576bbc5e457f02db15fedb4526b322e720d6a191028e905685fe72ed"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/ServerPermissionDefinitionProvider.cs",
+      "sha256": "5f61e7ccc96854397358b518fe4b3ca4d9264fa5dd95aced9b14e0c54db0bd73"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/ServerPermissions.cs",
+      "sha256": "cb31ee12e564690e8995fe52432604210a8335391cc95a7f9c5eaa7c9d35a9fc"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Stories/StoriesPermissionDefinitionProvider.cs",
+      "sha256": "879445e3fa6e458c33410973f9a3257cca9dfe7908888d9214e3f7f1835fb964"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Stories/StoriesPermissions.cs",
+      "sha256": "55040614543daf43a211ad50e2788d1b054897b0b051bf8b7f87901042b5cfcd"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Template/AnswerTemplatePermissionDefinitionProvider.cs",
+      "sha256": "0e1afeac86ca73865bdf4b1d4e71beab54b367d3f30f36cefb8084ca2ee4a800"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Template/AnswerTemplatePermissions.cs",
+      "sha256": "0b34171091e4a0798e81891a9bde915c198d3cfc6680e9420ca3828ae59859f3"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TenantManagement/TenantProfilePermissionDefinitionProvider.cs",
+      "sha256": "a8dc1de15a7df11a30ad7a42f4dda11bd6d64c5b65abefef6588dd159baf6bea"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TenantManagement/TenantProfilePermissions.cs",
+      "sha256": "be56f2e438e323843673e163b2d6d7e4cca3afb3de164a893b81d465c4990e1b"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketHistory/TicketHistoryPermissionDefinitionProvider.cs",
+      "sha256": "2bdd69d9399f9bbdd004c8d1be2623c788570211b57e91bc1b59f94eb5466b43"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketHistory/TicketHistoryPermissions.cs",
+      "sha256": "0fa1568b238490ac8744ce46213adbf82e8ce767d4a11ab45acbe16d89519ccb"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketHoursSpentHistory/TicketHoursSpentHistoryPermissionDefinitionProvider.cs",
+      "sha256": "d513757cff7a24a6aaa772d1c6791f3fef57b8dbd93f99c36f202f853134085a"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketHoursSpentHistory/TicketHoursSpentHistoryPermissions.cs",
+      "sha256": "7bcf7c40eb933fe7a3664bfe35de63a464ab9ab3da3a4f2e24ff9142e6609156"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketMessages/TicketMessagePermissionDefinitionProvider.cs",
+      "sha256": "32388f2962ad0fe567722687ad47542e6a2c7b776acc8deaacd97ba23acd7810"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketMessages/TicketMessagePermissions.cs",
+      "sha256": "73f3f471e2ecd7fab622b978a471405e4f28c284310a526761e0283aac1702ca"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketSections/TicketSectionPermissionDefinitionProvider.cs",
+      "sha256": "20f31b74757f984f2b70b095cbe2e8287bb1a06d36a90e6b101d54fc65f9f1a1"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketSections/TicketSectionPermissions.cs",
+      "sha256": "0b00c426a0456d77f3300a2ca620495d23cd5bf19eefacfd0394612505e59b1b"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Tickets/TicketAttachmentsPermissions.cs",
+      "sha256": "1e294b778412037a4dfb539ee9efe4f6c94d3e608762e16d705498f6b5173d1b"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Tickets/TicketAttachmentsPermissionsDefinitionProvider.cs",
+      "sha256": "927beb938fc9ea00ca4bd2da2670fcc9fa5f5ad3fbe3d78ca71d755138d0aa3c"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Tickets/TicketPermissionDefinitionProvider.cs",
+      "sha256": "31e71e2a8c13f7905b9eb61a937394d7500d4d77503e2cf4caa1d709f26b2f02"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Tickets/TicketPermissions.cs",
+      "sha256": "b9e87cb08e6d37ff37c9a59fec1a10996bfc1abb60e4974d8d9cc5eeafa1c1dd"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/UserRoleConstants.cs",
+      "sha256": "f3ebf9ae00f2c9e386fd95f3e28ee1a7751f0edcc0515633bd9b92459a459b72"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Users/UserPermissionDefinitionProvider.cs",
+      "sha256": "b484e4a2b9834f7109050e1cbca3d1b5460ceb588afb4cc38e7e47156e23f0fc"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Users/UserPermissions.cs",
+      "sha256": "f80396aedcc18c89198f03150367184b336079d591937fcfdc650ce78803a0fd"
+    },
+    {
+      "file": "KV.Server/src/KV.Server.Application/Customers/CrudCustomerAppService.cs",
+      "sha256": "55dd12773dd8772a4340cd30da4538da3e060979c0544fbc5b96cf41c3618d8d"
+    }
+  ],
+  "permissions": [
+    {
+      "name": "AnswerTemplate",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Template/AnswerTemplatePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "AnswerTemplate.Create",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Template/AnswerTemplatePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "AnswerTemplate.Delete",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Template/AnswerTemplatePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "AnswerTemplate.Edit",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Template/AnswerTemplatePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "AnswerTemplate.Get",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Template/AnswerTemplatePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Calendar",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Calendars/CalendarPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Calendar.Create",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Calendars/CalendarPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Calendar.Delete",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Calendars/CalendarPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Calendar.Edit",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Calendars/CalendarPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Calendar.Get",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Calendars/CalendarPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Contract",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Contracts/ContractPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Contract.Create",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Contracts/ContractPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Contract.Delete",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Contracts/ContractPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Contract.Edit",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Contracts/ContractPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Contract.Get",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Contracts/ContractPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "ContractStatus",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Contracts/ContractPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "ContractStatus.Create",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Contracts/ContractPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "ContractStatus.Delete",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Contracts/ContractPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "ContractStatus.Edit",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Contracts/ContractPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "ContractStatus.Get",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Contracts/ContractPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "CustomerManagement",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Customers/CustomerPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "CustomerManagement.Create",
+      "side": "host",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Customers/CustomerPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "CustomerManagement.Delete",
+      "side": "host",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Customers/CustomerPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "CustomerManagement.Edit",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Customers/CustomerPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "CustomerManagement.Get",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Customers/CustomerPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "EmployeeManagement",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Customers/CustomerUserPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "EmployeeManagement.Create",
+      "side": "host",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Customers/CustomerUserPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "EmployeeManagement.Delete",
+      "side": "host",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Customers/CustomerUserPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "EmployeeManagement.Edit",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Customers/CustomerUserPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "EmployeeManagement.Get",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Customers/CustomerUserPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "EmployeeProfileManagement",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/EmployeeProfilePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "EmployeeProfileManagement.Create",
+      "side": "host",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/EmployeeProfilePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "EmployeeProfileManagement.Delete",
+      "side": "host",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/EmployeeProfilePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "EmployeeProfileManagement.Edit",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/EmployeeProfilePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "EmployeeProfileManagement.Get",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/EmployeeProfilePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Event",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Events/EventPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Event.Create",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Events/EventPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Event.Delete",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Events/EventPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Event.Edit",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Events/EventPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Event.Get",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Events/EventPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "ManagerManagement",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/ManagerPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "ManagerManagement.Create",
+      "side": "host",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/ManagerPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "ManagerManagement.Delete",
+      "side": "host",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/ManagerPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "ManagerManagement.Edit",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/ManagerPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "ManagerManagement.Get",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/ManagerPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "SpecialistManagement",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/SpecialistPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "SpecialistManagement.Create",
+      "side": "host",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/SpecialistPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "SpecialistManagement.Delete",
+      "side": "host",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/SpecialistPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "SpecialistManagement.Edit",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/SpecialistPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "SpecialistManagement.Get",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Employees/SpecialistPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "StoriesManagement",
+      "side": "host",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Stories/StoriesPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "StoriesManagement.Create",
+      "side": "host",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Stories/StoriesPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "StoriesManagement.Delete",
+      "side": "host",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Stories/StoriesPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "StoriesManagement.Edit",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Stories/StoriesPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "StoriesManagement.Get",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Stories/StoriesPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TenantProfileManagement",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TenantManagement/TenantProfilePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TenantProfileManagement.Create",
+      "side": "host",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TenantManagement/TenantProfilePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TenantProfileManagement.Delete",
+      "side": "host",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TenantManagement/TenantProfilePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TenantProfileManagement.Edit",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TenantManagement/TenantProfilePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TenantProfileManagement.Get",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TenantManagement/TenantProfilePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Ticket",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Tickets/TicketPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Ticket.Create",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Tickets/TicketPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Ticket.Delete",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Tickets/TicketPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Ticket.Edit",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Tickets/TicketPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "Ticket.Get",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Tickets/TicketPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketAttachments",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Tickets/TicketAttachmentsPermissionsDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketAttachments.Create",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Tickets/TicketAttachmentsPermissionsDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketAttachments.Delete",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Tickets/TicketAttachmentsPermissionsDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketAttachments.Edit",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Tickets/TicketAttachmentsPermissionsDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketAttachments.Get",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Tickets/TicketAttachmentsPermissionsDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketHistory",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketHistory/TicketHistoryPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketHistory.Create",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketHistory/TicketHistoryPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketHistory.Delete",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketHistory/TicketHistoryPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketHistory.Edit",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketHistory/TicketHistoryPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketHistory.Get",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketHistory/TicketHistoryPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketHoursSpentHistory",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketHoursSpentHistory/TicketHoursSpentHistoryPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketHoursSpentHistory.Create",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketHoursSpentHistory/TicketHoursSpentHistoryPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketMessage",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketMessages/TicketMessagePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketMessage.Create",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketMessages/TicketMessagePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketMessage.Delete",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketMessages/TicketMessagePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketMessage.Edit",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketMessages/TicketMessagePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketMessage.Get",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketMessages/TicketMessagePermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketSection",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketSections/TicketSectionPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketSection.Create",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketSections/TicketSectionPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketSection.Delete",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketSections/TicketSectionPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketSection.Edit",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketSections/TicketSectionPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "TicketSection.Get",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/TicketSections/TicketSectionPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "UserManagement",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Users/UserPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "UserManagement.Create",
+      "side": "host",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Users/UserPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "UserManagement.Delete",
+      "side": "host",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Users/UserPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "UserManagement.Edit",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Users/UserPermissionDefinitionProvider.cs"
+    },
+    {
+      "name": "UserManagement.Get",
+      "side": "both",
+      "source": "KV.Server/src/KV.Server.Application.Contracts/Permissions/Users/UserPermissionDefinitionProvider.cs"
+    }
+  ],
+  "clientPermissions": [
+    "Contract.Get",
+    "Ticket.Edit",
+    "Ticket.Create",
+    "StoriesManagement.Get",
+    "Event.Get",
+    "Calendar.Get",
+    "Calendar.Create",
+    "Calendar.Edit",
+    "Calendar.Delete",
+    "TicketAttachments.Create",
+    "TicketAttachments.Get"
+  ]
+}

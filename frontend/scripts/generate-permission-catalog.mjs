@@ -12,5 +12,33 @@ for(const file of files(directory)){
   }
   if(constants.GroupName)groups.push({group:constants.GroupName,permissions:[...new Set(Object.entries(constants).filter(([name])=>name!=='GroupName').map(([,value])=>value))],source:path.relative(root,file).replaceAll('\\','/')});
 }
+groups.push({
+  group:'AbpIdentity',
+  permissions:[
+    'AbpIdentity.Roles',
+    'AbpIdentity.Roles.Create',
+    'AbpIdentity.Roles.Update',
+    'AbpIdentity.Roles.Delete',
+    'AbpIdentity.Roles.ManagePermissions',
+    'AbpIdentity.Users',
+    'AbpIdentity.Users.Create',
+    'AbpIdentity.Users.Update',
+    'AbpIdentity.Users.Delete',
+    'AbpIdentity.Users.ManagePermissions',
+    'AbpIdentity.UserLookup',
+  ],
+  source:'ABP Framework 8.0.4 IdentityPermissionDefinitionProvider',
+});
+groups.push({
+  group:'AbpTenantManagement',
+  permissions:[
+    'AbpTenantManagement.Tenants',
+    'AbpTenantManagement.Tenants.Create',
+    'AbpTenantManagement.Tenants.Update',
+    'AbpTenantManagement.Tenants.Delete',
+    'AbpTenantManagement.Tenants.ManageConnectionStrings',
+  ],
+  source:'ABP Framework 8.0.4 TenantManagementPermissions',
+});
 writeFileSync(path.join(root,'frontend/src/server/auth/permission-catalog.json'),JSON.stringify(groups.sort((a,b)=>a.group.localeCompare(b.group)),null,2)+'\n');
 console.log(`Generated ${groups.length} groups and ${groups.reduce((n,g)=>n+g.permissions.length,0)} permission names`);

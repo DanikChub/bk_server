@@ -20,7 +20,11 @@ try{
   assert.equal((await request('/api/auth/login',{method:'POST',source:'https://foreign.example',body:{userName:'integration-admin',password:'Integration-Admin-Password!'}})).status,403);
   const login=await request('/api/auth/login',{method:'POST',body:{userName:'integration-admin',password:'Integration-Admin-Password!'}});assert.equal(login.status,200,await login.text());
   const adminCookie=login.headers.get('set-cookie')?.split(';')[0];assert.ok(adminCookie);
-  const session=await request('/api/auth/session',{cookie:adminCookie});assert.equal(session.status,200);assert.ok((await session.json()).roles.includes('admin'));
+  const session=await request('/api/auth/session',{cookie:adminCookie});assert.equal(session.status,200);const adminIdentity=await session.json();assert.ok(adminIdentity.roles.includes('admin'));
+  const userPermissionsPath=`/api/v1/users/${adminIdentity.userId}/permissions`;
+  assert.deepEqual((await (await request(userPermissionsPath,{cookie:adminCookie})).json()).permissions,[]);
+  assert.equal((await request(userPermissionsPath,{cookie:adminCookie,method:'PUT',body:{permissions:['Ticket.Get']}})).status,200);
+  assert.deepEqual((await (await request(userPermissionsPath,{cookie:adminCookie})).json()).permissions,[{Name:'Ticket.Get'}]);
   const list=await request('/api/v1/tickets',{cookie:adminCookie});assert.equal(list.status,200);const data=await list.json();assert.ok(data.items.length);
   const id=String(data.items.find(t=>t.Subject==='Вопрос').Id);
   assert.equal((await request(`/api/v1/tickets/${id}/description`,{cookie:adminCookie,method:'POST',source:'https://foreign.example',body:{description:'forged'}})).status,403);
@@ -28,6 +32,7 @@ try{
   assert.equal((await request('/api/v1/tickets?sort=Id%3BDROP%20TABLE%20Tickets',{cookie:adminCookie})).status,400);
   const clientLogin=await request('/api/auth/login',{method:'POST',body:{userName:'client',password:'Client-Password!',tenant:'Тест'}});assert.equal(clientLogin.status,200,await clientLogin.text());
   const clientCookie=clientLogin.headers.get('set-cookie').split(';')[0];
+  assert.equal((await request(userPermissionsPath,{cookie:clientCookie})).status,403);
   assert.equal((await request('/api/v1/permissions',{cookie:adminCookie})).status,200);
   assert.equal((await request('/api/v1/permissions',{cookie:clientCookie})).status,403);
   assert.equal((await request('/client/forgot-password')).status,200);
@@ -45,7 +50,7 @@ try{
   assert.equal((await request('/api/auth/logout',{cookie:clientCookie,method:'POST'})).status,200);
   assert.equal((await request('/api/auth/session',{cookie:clientCookie})).status,401);
   assert.equal((await request('/api/auth/session',{cookie:adminCookie})).status,200);
-  console.log('HTTP verification passed: login, sessions, CSRF, validation, tenant permissions, hidden history, PDF, logout');
+  console.log('HTTP verification passed: login, sessions, CSRF, user permissions, tenant isolation, hidden history, PDF, logout');
 }finally{
   if(child.exitCode===null){child.kill();await new Promise(resolve=>child.once('exit',resolve));}
 }

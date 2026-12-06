@@ -41,6 +41,7 @@ KV.Server/modules/Abp.AspNetCore.Mvc.UI.Theme.KvInternal/wwwroot/
 *.pdb
 
 # Local/secrets
+**/.local/
 **/.env
 **/.env.*
 !.env.example

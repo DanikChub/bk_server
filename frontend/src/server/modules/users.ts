@@ -149,15 +149,6 @@ export async function profile(s:Session,method:string,body:unknown) {
     if(result)delete result.ExtraProperties;return result;
   });
 }
-export async function birthdays(s:Session,query:URLSearchParams) {
-  requireStaff(s);requirePermission(s,'CustomerManagement.Get');
-  const start=z.coerce.date().parse(query.get('start')),end=z.coerce.date().parse(query.get('end'));assert(end>=start,400,'Проверьте период');
-  return rows(`SELECT p."Id",p."IdentityUserId",p."FirstName",p."LastName",p."MiddleName",p."JobPost",p."Email",p."DateOfBirthDay",t."ShortName" AS "CustomerName"
-    FROM "CustomerUserProfiles" p JOIN "AbpUsers" u ON u."Id"=p."IdentityUserId" LEFT JOIN "TenantProfiles" t ON t."Id"=p."TenantId"
-    WHERE p."DateOfBirthDay" IS NOT NULL AND NOT u."IsDeleted" AND make_date(extract(year FROM now())::integer,extract(month FROM p."DateOfBirthDay")::integer,
-    least(extract(day FROM p."DateOfBirthDay")::integer,extract(day FROM (make_date(extract(year FROM now())::integer,extract(month FROM p."DateOfBirthDay")::integer,1)+interval '1 month - 1 day'))::integer)) BETWEEN $1::date AND $2::date
-    ORDER BY extract(month FROM p."DateOfBirthDay"),extract(day FROM p."DateOfBirthDay"),p."LastName"`,[start,end]);
-}
 export async function changeOwnPassword(s:Session,body:unknown){
   const data=z.object({currentPassword:z.string().min(1).max(1024),newPassword:z.string().min(8).max(1024)}).strict().parse(body);
   await transaction(async db=>{

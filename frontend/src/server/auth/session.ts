@@ -69,6 +69,24 @@ export async function login(userName: string, password: string, tenantName: stri
     return { token };
   }).then(result=>{ if (result.error) throw result.error; return result.token!; });
 }
+/** Create a first-party session only after a trusted OIDC client has validated the subject. */
+export async function createSessionFromOidcSubjectInTransaction(subject: string, db: Executor): Promise<{ token: string; tenantId: string | null }> {
+  assert(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(subject), 401, 'Некорректная учётная запись');
+  const user = await one(`SELECT u."Id",u."TenantId",u."UserName",u."SecurityStamp",u."IsActive",u."LockoutEnabled",u."LockoutEnd",u."IsDeleted"
+    FROM "AbpUsers" u WHERE u."Id"=$1 FOR UPDATE`, [subject], db);
+  assert(user && !user.IsDeleted && user.IsActive && (!user.LockoutEnabled || !user.LockoutEnd || new Date(String(user.LockoutEnd)) <= new Date()), 401, 'Учётная запись недоступна');
+  if (user.TenantId) {
+    const tenant = await one(`SELECT t."Id" FROM "AbpTenants" t LEFT JOIN "TenantProfiles" p ON p."Id"=t."Id"
+      WHERE t."Id"=$1 AND NOT t."IsDeleted" AND (p."Id" IS NULL OR NOT p."IsDeleted")`, [user.TenantId], db);
+    assert(tenant, 401, 'Организация недоступна');
+  }
+  const token = randomBytes(32).toString('hex');
+  await db.query(`INSERT INTO "NextSessions"("TokenHash","UserId","TenantId","SecurityStamp","ExpiresAt") VALUES($1,$2,$3,$4,now()+interval '12 hours')`, [tokenHash(token), user.Id, user.TenantId, user.SecurityStamp]);
+  return { token, tenantId: user.TenantId ? String(user.TenantId) : null };
+}
+export async function createSessionFromOidcSubject(subject: string): Promise<{ token: string; tenantId: string | null }> {
+  return transaction(db => createSessionFromOidcSubjectInTransaction(subject, db));
+}
 export async function logout() {
   const jar = await cookies(); const token = jar.get(sessionCookie)?.value;
   if (token) await rows(`DELETE FROM "NextSessions" WHERE "TokenHash"=$1`,[tokenHash(token)]);

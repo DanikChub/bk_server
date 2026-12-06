@@ -1,0 +1,43 @@
+.portal-calendar{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.portal-calendar-controls{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-top:14px;padding:12px 18px;background:#fff}
+.portal-calendar-controls>.portal-calendar-create{margin-left:auto}
+.portal-calendar-date-control{position:relative;display:flex;min-width:220px;height:32px;align-items:center;justify-content:center;padding:0 28px 0 10px;border:1px solid #dde4e8;border-radius:3px;background:#fff;color:#828282;font-size:12px;cursor:pointer}
+.portal-calendar-date-control:after{position:absolute;right:9px;content:"▾";font-size:12px}
+.portal-calendar-date-control>input{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0}
+.portal-calendar-month-control{display:flex;align-items:center;gap:8px}
+.portal-calendar-month-control>button{display:inline-flex;width:32px;height:30px;align-items:center;justify-content:center;border:1px solid #dde4e8;border-radius:3px;background:#fff;color:#828282;cursor:pointer}
+.portal-calendar-month-control>label{position:relative;display:flex;min-width:190px;height:30px;align-items:center;justify-content:center;color:#334557;font-size:20px;font-weight:600;white-space:nowrap}
+.portal-calendar-month-control>label>input{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0}
+.portal-calendar-page .portal-calendar-grid{gap:8px}
+.portal-calendar-weekday{height:28px;display:flex;align-items:center;justify-content:center;padding:4px;background:#fff;color:#253340;font-size:12px;font-weight:400;text-transform:lowercase}
+.portal-calendar-grid .portal-calendar-weekday.is-weekend{background:#fff;color:#253340}
+.portal-calendar-page .portal-calendar-day{height:54px;min-height:0;gap:0;padding:7px;background:#fff;text-align:right;color:#253340}
+.portal-calendar-page .portal-calendar-day:disabled{cursor:default;opacity:1}
+.portal-calendar-day>div{align-self:flex-start;gap:5px;margin-top:auto}
+.portal-calendar-day>div>.portal-calendar-marker{position:relative;display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;border:1px solid #c7d0d7;border-radius:3px;background:#fff;color:#fff;font-size:13px;font-weight:700;line-height:1}
+.portal-calendar-day>div>.portal-calendar-marker.is-completed{border-color:#1ab394;background:#1ab394}
+.portal-calendar-day>div>.portal-calendar-marker.is-completed::after{width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;content:"";transform:translateY(-1px) rotate(45deg)}
+.portal-calendar-day>div>.portal-calendar-marker.is-important{border-color:#f8ac59;background:#f8ac59;border-radius:3px;color:#fff}
+.portal-calendar-grid .portal-calendar-day.is-weekend{background:#fff;color:#334557}
+.portal-calendar-grid .portal-calendar-day.is-outside{background:#f3f3f4;color:#a7b1c2}
+.portal-calendar-grid .portal-calendar-day.is-selected{position:relative;z-index:1;border:1px solid #1ab394;background:#fff;color:#1ab394}
+.portal-calendar-events{min-height:calc(100vh - 190px);padding:16px 20px;background:#fff}
+.portal-calendar-selected{display:flex;min-height:42px;align-items:center;justify-content:space-between;gap:12px;color:#253340}
+.portal-calendar-selected>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px}
+.portal-calendar-selected>div>strong{font-size:12px;font-weight:600;line-height:1.4}
+.portal-calendar-selected>div>small{display:flex;flex-wrap:wrap;gap:10px;color:#828282;font-size:10px}
+.portal-calendar-date-badge{padding:5px 8px;border:1px solid #dde4e8;border-radius:3px;background:#f8f8f8;color:#828282;font-size:12px;white-space:nowrap}
+.portal-calendar-events>hr{height:1px;margin:16px 0;border:0;background:#dde4e8}
+.portal-calendar-event-list{min-height:0;padding:0;background:#fff}
+.portal-calendar-event-list label{gap:10px;margin-bottom:12px;color:#334557;font-size:13px;line-height:20px}
+.portal-calendar-event-list input[type=checkbox]{width:20px;height:20px;flex-shrink:0}
+@media(max-width:1300px){.portal-calendar-page .portal-calendar-day{height:54px;min-height:0}.portal-calendar-events{padding:16px}}
+@media(max-width:1000px){.portal-calendar-events{min-height:380px}}
+@media(max-width:700px){.portal-calendar-controls{gap:8px}.portal-calendar-month-control{gap:4px}.portal-calendar-month-control>label{min-width:140px;font-size:16px}.portal-calendar-month-control>button{width:30px;height:28px}.portal-calendar-page .portal-calendar-grid{gap:0}.portal-calendar-page .portal-calendar-day{height:70px;min-height:0;padding:6px}.portal-calendar-day>div{gap:3px}.portal-calendar-day>div>.portal-calendar-marker{width:16px;height:16px}.portal-calendar-events{min-height:260px;padding:16px}.portal-calendar-event-list{padding:0}}
+.portal-create-event-dialog{width:min(560px,calc(100vw - 32px));padding:0;border:0;border-radius:4px;box-shadow:0 10px 40px #0003}
+.portal-create-event-dialog form{display:grid;gap:14px;padding:20px}
+.portal-create-event-dialog form>label{display:grid;gap:6px;color:#676a6c;font-size:13px}
+.portal-create-event-dialog input,.portal-create-event-dialog textarea{width:100%;min-height:36px;padding:8px 10px;border:1px solid #dde4e8;border-radius:3px;background:#fff;color:#334557;font:inherit}
+.portal-create-event-dialog textarea{min-height:100px;resize:vertical}
+.portal-create-event-dialog form>footer{display:flex;justify-content:flex-end;gap:8px;padding-top:4px}
+@media(max-width:700px){.portal-calendar-controls{flex-wrap:wrap;padding:10px}.portal-calendar-date-control{min-width:160px;flex:1}.portal-calendar-controls>.portal-calendar-create{width:100%;margin-left:0}.portal-calendar-page .portal-calendar-grid{gap:5px}.portal-calendar-selected{align-items:flex-start}.portal-calendar-selected>div{display:grid;gap:5px}.portal-calendar-selected>div>small{display:grid;gap:3px}.portal-calendar-date-badge{font-size:10px}}

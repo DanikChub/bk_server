@@ -1,0 +1,437 @@
+.employee-create-page {
+  padding: 28px;
+}
+
+.employee-create-page-form {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: 152px minmax(0, 1fr);
+}
+
+.employee-create-page-photo {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.employee-create-page-avatar {
+  align-items: center;
+  background: #f5f6f7;
+  border: 1px solid #e7eaec;
+  border-radius: 50%;
+  display: flex;
+  height: 112px;
+  justify-content: center;
+  overflow: hidden;
+  width: 112px;
+}
+
+.employee-create-page-avatar img {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.employee-create-page-photo label {
+  cursor: pointer;
+}
+
+.employee-create-page-photo input[type="file"] {
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
+}
+
+.employee-create-page-photo span {
+  color: #828282;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.employee-create-page-fields {
+  display: grid;
+  gap: 18px 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.employee-create-page-fields label {
+  color: #676a6c;
+  display: flex;
+  flex-direction: column;
+  font: 400 13px/18px "Open Sans", Arial, sans-serif;
+  gap: 6px;
+  min-width: 0;
+  position: relative;
+}
+
+.employee-create-page-fields input,
+.employee-create-page-fields select {
+  background: #fff;
+  border: 1px solid #d2d6d8;
+  border-radius: 3px;
+  color: #676a6c;
+  font: 400 14px/20px "Open Sans", Arial, sans-serif;
+  min-height: 38px;
+  padding: 8px 10px;
+  width: 100%;
+}
+
+.employee-create-page-fields input:focus,
+.employee-create-page-fields select:focus {
+  border-color: #1ab394;
+  outline: 2px solid #1ab39433;
+}
+
+.employee-password-toggle,
+.employee-password-generate {
+  align-self: flex-start;
+  background: transparent;
+  border: 0;
+  color: #1ab394;
+  cursor: pointer;
+  font: 400 12px/18px "Open Sans", Arial, sans-serif;
+  padding: 0;
+}
+
+.employee-create-page-notice,
+.employee-create-page > form > [role="alert"] {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.employee-create-page-notice a {
+  margin-left: 8px;
+}
+
+.employee-create-page-actions {
+  display: flex;
+  gap: 12px;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
+@media (max-width: 760px) {
+  .employee-create-page {
+    padding: 16px;
+  }
+
+  .employee-create-page-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .employee-create-page-photo {
+    align-items: flex-start;
+  }
+
+  .employee-create-page-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* NEW employee screen follows the legacy admin shell and horizontal form rows. */
+.employee-create-page {
+  padding: 18px 12px 16px;
+}
+
+.employee-create-page-form {
+  display: block;
+}
+
+.employee-create-page-heading {
+  color: #333;
+  font: 600 13px/18px "Open Sans", Arial, sans-serif;
+  margin: 0 0 8px;
+}
+
+.employee-create-page-photo {
+  align-items: center;
+  flex-direction: row;
+  gap: 16px;
+  margin-left: 152px;
+  min-height: 108px;
+}
+
+.employee-create-page-avatar {
+  background: #fff;
+  border: 0;
+  border-radius: 48px;
+  height: 100px;
+  overflow: hidden;
+  position: relative;
+  width: 100px;
+}
+
+.employee-create-page-avatar::before {
+  content: none;
+}
+
+.employee-create-page-avatar img {
+  height: auto;
+  left: 12.5%;
+  object-fit: contain;
+  position: absolute;
+  top: 16.67%;
+  width: 75%;
+}
+
+.employee-create-page-photo label {
+  color: #a7b1c2;
+  cursor: pointer;
+  font: 400 12px/18px "Open Sans", Arial, sans-serif;
+}
+
+.employee-create-page-photo span:not(.employee-create-page-avatar span) {
+  max-width: 180px;
+}
+
+.employee-create-page-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  grid-template-columns: none;
+}
+
+.employee-create-page-fields label.employee-create-row {
+  align-items: center;
+  border-bottom: 1px solid #e7eaec;
+  display: grid;
+  font: 400 11px/18px "Open Sans", Arial, sans-serif;
+  gap: 14px;
+  grid-template-columns: 138px minmax(0, 1fr);
+  min-height: 35px;
+  padding: 6px 4px 6px 0;
+  text-align: right;
+}
+
+.employee-create-page-fields > div.employee-create-row {
+  align-items: center;
+  border-bottom: 1px solid #e7eaec;
+  display: grid;
+  font: 400 11px/18px "Open Sans", Arial, sans-serif;
+  gap: 14px;
+  grid-template-columns: 138px minmax(0, 1fr);
+  min-height: 35px;
+  padding: 6px 4px 6px 0;
+  text-align: right;
+}
+
+.employee-create-page-fields label.employee-create-row > span:first-child {
+  color: #293846;
+}
+
+.employee-create-page-fields > div.employee-create-row > span:first-child {
+  color: #293846;
+}
+
+.employee-create-page-fields input,
+.employee-create-page-fields select {
+  background: #f3f3f4;
+  border: 0;
+  border-radius: 0;
+  color: #676a6c;
+  font: 400 12px/18px "Open Sans", Arial, sans-serif;
+  height: 14px;
+  min-height: 14px;
+  padding: 0 6px;
+}
+
+.employee-create-page-fields input::placeholder {
+  color: #a7b1c2;
+}
+
+.employee-create-page-fields label.employee-create-row-short > input,
+.employee-create-page-fields label.employee-create-row-short > select {
+  max-width: 160px;
+}
+
+.employee-role-picker {
+  max-width: 160px;
+  min-width: 0;
+  position: relative;
+  text-align: left;
+  width: 100%;
+}
+
+.employee-role-picker-trigger {
+  align-items: center;
+  background: #f3f3f4;
+  border: 0;
+  color: #676a6c;
+  cursor: pointer;
+  display: flex;
+  font: 400 12px/18px "Open Sans", Arial, sans-serif;
+  height: 24px;
+  justify-content: space-between;
+  min-height: 24px;
+  padding: 3px 6px;
+  text-align: left;
+  width: 100%;
+}
+
+.employee-role-picker-trigger:focus-visible {
+  outline: 2px solid #1ab394;
+}
+
+.employee-role-picker-trigger > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.employee-role-picker-caret {
+  border-bottom: 1px solid #828282;
+  border-right: 1px solid #828282;
+  flex: 0 0 7px;
+  height: 7px;
+  margin: 0 2px 3px 8px;
+  transform: rotate(45deg);
+}
+
+.employee-role-picker-options {
+  background: #fff;
+  border: 1px solid #d2d6d8;
+  box-shadow: 0 3px 8px #0000001a;
+  left: 0;
+  max-height: 220px;
+  min-width: 100%;
+  overflow-y: auto;
+  padding: 4px 0;
+  position: absolute;
+  top: calc(100% + 2px);
+  z-index: 20;
+}
+
+.employee-create-page-fields label.employee-role-picker-option {
+  align-items: center;
+  color: #676a6c;
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  font: 400 12px/18px "Open Sans", Arial, sans-serif;
+  gap: 8px;
+  padding: 4px 8px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.employee-create-page-fields label.employee-role-picker-option:hover {
+  background: #f3f3f4;
+}
+
+.employee-create-page-fields .employee-role-picker-option input[type="checkbox"] {
+  accent-color: #1ab394;
+  flex: 0 0 14px;
+  height: 14px;
+  margin: 0;
+  min-height: 14px;
+  padding: 0;
+  width: 14px;
+}
+
+.employee-create-page-fields .employee-role-picker-option input[type="checkbox"]:focus-visible {
+  outline: 2px solid #1ab394;
+  outline-offset: 2px;
+}
+
+.employee-password-control {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  text-align: left;
+}
+
+.employee-password-control input {
+  flex: 1;
+  min-width: 0;
+}
+
+.employee-password-toggle,
+.employee-password-generate {
+  color: #828282;
+  flex: 0 0 auto;
+  font: 400 10px/14px "Open Sans", Arial, sans-serif;
+  white-space: nowrap;
+}
+
+.employee-create-page-notice,
+.employee-create-page > form > [role="alert"] {
+  margin: 8px 0 0 12px;
+}
+
+.employee-create-page-actions {
+  gap: 13px;
+  justify-content: flex-start;
+  margin: 14px 0 0 12px;
+}
+
+.employee-create-page-actions .secondary-button,
+.employee-create-page-actions .primary-button {
+  border-radius: 3px;
+  font: 400 12.8px/19.2px "Open Sans", Arial, sans-serif;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+}
+
+.employee-create-page-actions .secondary-button {
+  align-items: center;
+  color: #828282;
+  display: inline-flex;
+  gap: 4px;
+  width: 96px;
+}
+
+.employee-create-page-actions .primary-button {
+  width: 106px;
+}
+
+.employee-create-cancel-icon {
+  height: 16px;
+  overflow: hidden;
+  position: relative;
+  width: 16px;
+}
+
+.employee-create-cancel-icon img {
+  height: auto;
+  left: 0;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 25px;
+}
+
+@media (max-width: 760px) {
+  .employee-create-page-photo {
+    margin-left: 0;
+  }
+
+  .employee-create-page-fields label.employee-create-row {
+    gap: 8px;
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+
+  .employee-create-page-fields > div.employee-create-row {
+    gap: 8px;
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+
+  .employee-create-page-fields label.employee-create-row-short > input,
+  .employee-create-page-fields label.employee-create-row-short > select {
+    max-width: 100%;
+  }
+
+  .employee-role-picker {
+    max-width: 100%;
+  }
+
+  .employee-password-control {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -8,7 +8,7 @@ export function RecoveryPage({reset=false}:{reset?:boolean}){
     try{
       const body=reset?{token:new URLSearchParams(window.location.hash.slice(1)).get('token')??'',newPassword:form.get('newPassword')}:{userName:form.get('userName'),tenant:String(form.get('tenant')??'').trim()||null};
       const response=await fetch('/api/auth/'+(reset?'reset-password':'forgot-password'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-      const result=await response.json();if(!response.ok)throw new Error(result.error?.message??'Не удалось выполнить запрос');
+      const result=await response.json();if(!response.ok){const detail=result.error?.message??result.message;throw new Error(Array.isArray(detail)?detail.join('. '):detail??'Не удалось выполнить запрос');}
       setDone(true);setMessage(reset?'Пароль изменён. Войдите с новым паролем.':result.message);if(reset)window.history.replaceState(null,'',window.location.pathname);
     }catch(error){setMessage(error instanceof Error?error.message:'Не удалось выполнить запрос');}finally{setBusy(false);}
   }

@@ -32,10 +32,11 @@ button { cursor:pointer; }
 .sidebar-submenu a,.sidebar-submenu button { display:block; width:100%; padding:8px 24px 8px 52px; border:0; background:none; color:inherit; font-size:13px; text-align:left; }
 .sidebar-submenu [aria-current=page] { color:#fff; font-weight:600; }
 .sidebar-submenu button { cursor:default; }
-.sidebar-footer { margin-top:80px; padding:16px 24px 24px; font-size:14px; }
+.sidebar-footer { margin-top:85px; padding:16px 24px 24px; font-size:14px; }
 .sidebar-hotline { align-items:center; display:flex; gap:8px; line-height:18px; font-weight:600; }
 .sidebar-hotline>.design-icon { width:29px; height:29px; }
-.sidebar-website { display:block; margin-top:32px; white-space:nowrap; }
+.sidebar-website { display:block; margin-top:35px; white-space:nowrap; }
+.sidebar-nav>a.sidebar-link[href="https://bk.kv34.ru/"] { line-height:16px; padding-top:9px; padding-bottom:9px; }
 .app-main { margin-left:var(--sidebar-width); min-width:0; min-height:100vh; }
 .topbar { align-items:center; background:var(--canvas); display:flex; height:var(--header-height); justify-content:space-between; padding:0 20px 0 10px; }
 .sidebar-toggle { align-items:center; background:none; border:0; color:#999c9e; display:flex; justify-content:center; width:35px; height:40px; padding:0; }
@@ -97,6 +98,7 @@ button { cursor:pointer; }
 .table-footer div { display:flex; }
 .table-footer button { background:#fff; border:1px solid var(--line); color:#676a6c; height:30px; min-width:30px; }
 .table-footer button.active { background:#334557; color:#fff; }
+.story-actions{display:flex;flex-wrap:wrap;gap:6px}.story-actions .secondary-button{min-height:28px;cursor:pointer}.story-dialog-backdrop{position:fixed;inset:0;z-index:80;background:#17232dcc;display:grid;place-items:center;padding:20px}.story-dialog{width:min(540px,100%);max-height:90vh;overflow:auto;display:grid;gap:14px}.story-dialog h2{margin:0;color:#334557;font-size:20px;font-weight:500}.story-dialog label{display:grid;gap:6px;color:#334557;font-weight:600}.story-dialog input,.story-dialog select{width:100%;min-height:36px;border:1px solid var(--line);border-radius:3px;padding:6px 9px;color:#334557;background:white}.story-image-upload input[type=file]{padding:5px}.story-image-upload img{max-width:180px;max-height:120px;object-fit:contain}.story-image-upload small{color:#ed5565}.story-dialog footer{display:flex;justify-content:flex-end;gap:8px}
 
 .hero-grid { display:grid; gap:18px; grid-template-columns:2fr 1fr; }
 .hero-card { background:#334557; color:#fff; min-height:220px; padding:32px; }
@@ -168,7 +170,19 @@ button { cursor:pointer; }
 
 .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 
-.demo-view-switch { font-size:12px; color:#159b80; margin-right:18px; }
 .sidebar-demo-avatar { display:flex; align-items:center; justify-content:center; width:48px; height:48px; border-radius:50%; color:#fff; background:#526777; }
-@media(max-width:700px) { .demo-view-switch { max-width:105px; margin-right:10px; font-size:11px; } }
+
+.staff-home-columns { align-items:start; display:grid; gap:20px; grid-template-columns:minmax(0,1fr) minmax(280px,340px); }
+.staff-home-primary,.staff-home-secondary { min-width:0; }
+.staff-home-apps { display:grid; gap:10px; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0 0 18px; }
+.staff-home-apps>* { align-items:center; background:#fff; border:1px solid var(--line); border-radius:3px; color:#536271; display:flex; justify-content:center; min-height:54px; padding:10px; text-align:center; }
+.staff-home-apps a { color:#337ab7; }
+.staff-home-section h2 { color:#334557; font-size:17px; margin:0 0 12px; }
+.staff-home-section ul { list-style:none; margin:0; padding:0; }
+.staff-home-section li { border-bottom:1px solid #edf0f2; padding:9px 0; }
+.staff-home-section li:last-child { border-bottom:0; }
+.staff-home-section a { color:#536271; }
+.staff-home-section .staff-home-muted-link { color:#676a6c; display:inline-block; font-size:13px; margin-top:10px; }
+@media(max-width:900px) { .staff-home-columns { grid-template-columns:1fr; } .staff-home-secondary { display:grid; gap:16px; grid-template-columns:1fr 1fr; } }
+@media(max-width:600px) { .staff-home-apps { grid-template-columns:repeat(2,minmax(0,1fr)); } .staff-home-secondary { grid-template-columns:1fr; } }
 .live-staff-sidebar .new-design-icon,.topbar .new-design-icon{transform:scaleY(-1)}

@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { insert, one, rows, transaction, update, pool, type Executor, type Row } from '../db';
 import { assert } from '../errors';
 import { requirePermission, requireStaff, scopeTicket, type Session } from '../auth/session';
-import { enqueue } from '../jobs/queue';
 import { productionCalendar } from '../integrations/calendar';
 import { legacyDeadline } from './deadline';
 import { managerIds, managedTenantSql } from './manager-scope';
@@ -118,6 +117,13 @@ export async function createTicket(s:Session,body:unknown,options:{allowExpiredC
 export async function mutateTicket(s:Session,id:string,action:string,body:unknown) {
   return transaction(async db=> {
     let ticket=await scopeTicket(s,id,db,true);
+    if(action==='read') {
+      assert(s.tenantId,403,'Отметка прочтения доступна клиенту');
+      const readAt=new Date();
+      await db.query(`UPDATE "Tickets" SET "ReadByClientDate"=COALESCE("ReadByClientDate",$2),"LastModificationTime"=now(),"LastModifierId"=$3 WHERE "Id"=$1`,[id,readAt,s.userId]);
+      await db.query(`UPDATE "TicketHistory" SET "ReadByClientDate"=COALESCE("ReadByClientDate",$2),"LastModificationTime"=now(),"LastModifierId"=$3 WHERE "TicketId"=$1 AND NOT "IsDeleted" AND NOT "IsInternal" AND "Type"<>5`,[id,readAt,s.userId]);
+      return one(`SELECT * FROM "Tickets" WHERE "Id"=$1`,[id],db);
+    }
     if(action==='reply') {
       const input=z.object({description:z.string().max(1_000_000),statusId:uuid.optional(),internal:z.boolean().default(false),templateId:uuid.optional(),constraintTypeId:uuid.optional(),spent:z.number().int().min(0).max(1_000_000).default(0)}).strict().parse(body);
       if(!s.tenantId) requirePermission(s,'TicketHistory.Create');
@@ -152,36 +158,10 @@ export async function mutateTicket(s:Session,id:string,action:string,body:unknow
       else await db.query(`DELETE FROM "${table}" WHERE "TicketId"=$1 AND "${column}"=$2`,[id,owner]);
       return {favorite};
     }
-    if(action==='read') {
-      const column=s.tenantId?'ReadByClientDate':'ReadBySpecialistDate';
-      await db.query(`UPDATE "TicketHistory" SET "${column}"=COALESCE("${column}",NOW()) WHERE "TicketId"=$1 AND NOT "IsDeleted" ${s.tenantId?'AND NOT "IsInternal" AND "Type"<>5':''}`,[id]);
-      return (await db.query(`UPDATE "Tickets" SET "${column}"=COALESCE("${column}",NOW()) WHERE "Id"=$1 RETURNING *`,[id])).rows[0];
-    }
     if(action==='rating') {
       assert(s.tenantId,403,'Оценка доступна клиенту');
       const {rating}=z.object({rating:z.number().min(0).max(5)}).strict().parse(body);
       return update('Tickets',id,{Rating:rating},db,s.userId);
-    }
-    if(action==='draft') {
-      const input=createInput.omit({tenantId:true}).extend({retainedAttachmentIds:z.array(uuid).max(100).optional()}).parse(body);
-      assert(!input.statusId&&!input.onBehalfOfUserId,400,'Нельзя менять автора и произвольный статус черновика');
-      const st=await status(db,'Draft'); assert(ticket.CreatorId===s.userId && ticket.TicketStatusId===st.Id,403,'Можно изменять только собственный черновик');
-      // Reuse contract/type validation; preserve the existing ticket rather than inserting a second one.
-      const type=await one(`SELECT extract(epoch FROM "SLATime") AS seconds FROM "TicketTypes" WHERE "Id"=$1`,[input.ticketTypeId],db); assert(type,400,'Неизвестный тип');
-      const contractId=input.contractId??ticket.ContractId;
-      if(contractId) assert(await one(`SELECT "Id" FROM "Contracts" WHERE "Id"=$1 AND "TenantId" IS NOT DISTINCT FROM $2::uuid AND NOT "IsDeleted" AND "ContractFinishDate">=now()`,[contractId,ticket.TenantId],db),409,'Нет действующего договора');
-      else assert(!s.tenantId,409,'Нет действующего договора');
-      if(input.retainedAttachmentIds) {
-        const existing=await rows(`SELECT "UploadedFileId" FROM "TicketAttachments" WHERE "TicketId"=$1`,[id],db);
-        assert(input.retainedAttachmentIds.every(fileId=>existing.some(f=>f.UploadedFileId===fileId)),400,'Недопустимое вложение');
-        const removed=existing.filter(f=>!input.retainedAttachmentIds!.includes(String(f.UploadedFileId)));
-        await db.query(`DELETE FROM "TicketAttachments" WHERE "TicketId"=$1 AND NOT ("UploadedFileId"=ANY($2::uuid[]))`,[id,input.retainedAttachmentIds]);
-        for(const file of removed)await enqueue(db,'file.delete-if-unreferenced',{id:file.UploadedFileId,tenantId:ticket.TenantId});
-        await update('Tickets',id,{AttachmentsCount:input.retainedAttachmentIds.length},db,s.userId);
-      }
-      ticket=(await update('Tickets',id,{Subject:input.subject,Description:input.description,TicketTypeId:input.ticketTypeId,TicketSectionId:input.ticketSectionId,ContractId:contractId,DueDate:new Date(Date.now()+Number(type.seconds)*1000)},db,s.userId))!;
-      if(!input.draft) ticket=await changeStatus(db,s,ticket,String((await status(db,'New')).Id));
-      return ticket;
     }
     requireStaff(s);
     if(action==='assign') {
@@ -194,16 +174,16 @@ export async function mutateTicket(s:Session,id:string,action:string,body:unknow
       return update('Tickets',id,{ResponsibleId:specialistId},db,s.userId);
     }
     requirePermission(s,'Ticket.Edit');
-    if(action==='update'){
-      const input=z.object({subject:z.string().trim().min(1).max(10000).optional(),description:z.string().max(1_000_000).optional(),ticketTypeId:uuid.optional(),ticketSectionId:uuid.nullable().optional(),contractId:uuid.nullable().optional(),statusId:uuid.optional()}).strict().refine(v=>Object.keys(v).length>0,'Нет изменений').parse(body);
-      if(input.contractId)assert(await one(`SELECT "Id" FROM "Contracts" WHERE "Id"=$1 AND "TenantId" IS NOT DISTINCT FROM $2::uuid AND NOT "IsDeleted"`,[input.contractId,ticket.TenantId],db),400,'Договор не найден');
-      if(input.ticketSectionId)assert(await one(`SELECT "Id" FROM "TicketSections" WHERE "Id"=$1`,[input.ticketSectionId],db),400,'Раздел не найден');
-      if(input.ticketTypeId)await mutateTicket(s,id,'type',{typeId:input.ticketTypeId});
-      const mapping:Record<string,string>={subject:'Subject',description:'Description',ticketSectionId:'TicketSectionId',contractId:'ContractId'};
-      const fields=Object.fromEntries(Object.entries(input).filter(([key])=>key in mapping).map(([key,value])=>[mapping[key],value]));
-      if(Object.keys(fields).length)await update('Tickets',id,fields,db,s.userId);
-      if(input.statusId)await changeStatus(db,s,(await one(`SELECT * FROM "Tickets" WHERE "Id"=$1`,[id],db))!,input.statusId);
-      return one(`SELECT * FROM "Tickets" WHERE "Id"=$1`,[id],db);
+    if(action==='update') {
+      const input=z.object({subject:z.string().min(1).max(10000).optional(),description:z.string().max(1_000_000).optional(),ticketTypeId:uuid.optional(),ticketSectionId:uuid.nullable().optional(),statusId:uuid.optional(),contractId:uuid.nullable().optional()}).strict().refine(value=>Object.keys(value).length>0,'Нет изменений').parse(body);
+      const values:Record<string,unknown>={};
+      if(input.subject!==undefined)values.Subject=input.subject;
+      if(input.description!==undefined)values.Description=input.description;
+      if(input.ticketSectionId!==undefined){if(input.ticketSectionId)assert(await one(`SELECT "Id" FROM "TicketSections" WHERE "Id"=$1`,[input.ticketSectionId],db),400,'Неизвестный раздел');values.TicketSectionId=input.ticketSectionId;}
+      if(input.statusId!==undefined){assert(await one(`SELECT "Id" FROM "TicketStatuses" WHERE "Id"=$1`,[input.statusId],db),400,'Неизвестный статус');values.TicketStatusId=input.statusId;}
+      if(input.contractId!==undefined){if(input.contractId)assert(await one(`SELECT "Id" FROM "Contracts" WHERE "Id"=$1 AND "TenantId" IS NOT DISTINCT FROM $2 AND NOT "IsDeleted"`,[input.contractId,ticket.TenantId],db),400,'Неизвестный договор');values.ContractId=input.contractId;}
+      if(input.ticketTypeId!==undefined){const type=await one(`SELECT extract(epoch FROM "SLATime") AS seconds FROM "TicketTypes" WHERE "Id"=$1`,[input.ticketTypeId],db);assert(type,400,'Неизвестный тип');const now=new Date(),calendar=await productionCalendar(now.toISOString(),new Date(now.getTime()+30*86400_000).toISOString());values.TicketTypeId=input.ticketTypeId;values.DueDate=legacyDeadline(now,Number(type.seconds),calendar.holidays,process.env.BUSINESS_TIMEZONE??'Europe/Moscow');}
+      return update('Tickets',id,values,db,s.userId);
     }
     if(action==='panel'){
       const input=z.object({statusId:uuid.optional(),sectionId:uuid.nullable().optional(),specialistId:uuid.nullable().optional(),typeId:uuid.optional(),constraint:z.object({constraintTypeId:uuid,value:z.number().int().min(0).max(1_000_000)}).strict().optional(),event:z.object({title:z.string().trim().min(1).max(500),date:z.string().datetime({offset:true})}).strict().optional()}).strict().refine(v=>Object.keys(v).length>0,'Нет изменений').parse(body);
@@ -240,25 +220,4 @@ export async function deleteTicket(s:Session,id:string) {
   requireStaff(s); requirePermission(s,'Ticket.Delete');
   assert(s.roles.some(r=>r==='admin'||r==='Руководитель отдела продаж'),403,'Удаление недоступно');
   return transaction(async db=>{await scopeTicket(s,id,db,true);return update('Tickets',id,{IsDeleted:true,DeletionTime:new Date(),DeleterId:s.userId},db,s.userId);});
-}
-export async function editHistory(s:Session,id:string,historyId:string,method:string,body:unknown) {
-  uuid.parse(historyId); requireStaff(s); requirePermission(s,method==='DELETE'?'TicketHistory.Delete':'TicketHistory.Edit');
-  if(method==='DELETE') requirePermission(s,'Ticket.Delete');
-  return transaction(async db=> {
-    await scopeTicket(s,id,db,true);
-    assert(await one(`SELECT "Id" FROM "TicketHistory" WHERE "Id"=$1 AND "TicketId"=$2 AND NOT "IsDeleted"`,[historyId,id],db),404,'Запись не найдена');
-    return update('TicketHistory',historyId,method==='DELETE'?{IsDeleted:true,DeletionTime:new Date(),DeleterId:s.userId}:{Description:z.object({description:z.string().max(1_000_000)}).strict().parse(body).description},db,s.userId);
-  });
-}
-export async function historyPage(s:Session,id:string,query:URLSearchParams,historyId?:string){
-  await scopeTicket(s,id,pool());if(!s.tenantId)requirePermission(s,'TicketHistory.Get');
-  const values:unknown[]=[id],where=['h."TicketId"=$1','NOT h."IsDeleted"'];
-  if(s.tenantId)where.push('NOT h."IsInternal" AND h."Type"<>5');
-  if(historyId){uuid.parse(historyId);values.push(historyId);where.push(`h."Id"=$${values.length}`);}
-  if(query.get('type')){values.push(z.coerce.number().int().min(0).max(6).parse(query.get('type')));where.push(`h."Type"=$${values.length}`);}
-  const skip=z.coerce.number().int().min(0).parse(query.get('skip')??0),take=z.coerce.number().int().min(1).max(200).parse(query.get('take')??30);
-  const from=`FROM "TicketHistory" h LEFT JOIN "AbpUsers" u ON u."Id"=h."CreatorId" WHERE ${where.join(' AND ')}`;
-  const items=await rows(`SELECT h.*,u."Name" AS "CreatorName",u."Surname" AS "CreatorSurname" ${from} ORDER BY h."CreationTime" ${query.get('direction')==='desc'?'DESC':'ASC'},h."Id" LIMIT $${values.length+1} OFFSET $${values.length+2}`,[...values,historyId?1:take,historyId?0:skip]);
-  if(historyId){assert(items[0],404,'Запись не найдена');return items[0];}
-  return {items,totalCount:(await one(`SELECT count(*)::integer AS count ${from}`,values))!.count};
 }

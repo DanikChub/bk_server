@@ -16,9 +16,10 @@ export function AppSidebar({ collapsed, hidden, onNavigate }: { collapsed: boole
 }
 function DemoAppSidebar({ collapsed, hidden, onNavigate }: { collapsed: boolean; hidden: boolean; onNavigate: () => void }) {
   const { session, employee, ticketsHref } = useDemoTicketSession();
-  const showAdministration = hasPolicy(session, "TicketSection") || hasPolicy(session, "ContractStatuses");
+  const showAdministration = hasPolicy(session, "TicketSection") || hasPolicy(session, "ContractStatuses") || hasPolicy(session, "UserManagement");
   const pathname = usePathname() ?? "/";
   const adminActive = administrationNavigation.some(item => pathname.startsWith(item.href));
+  const primaryNavigation = navigation.filter(item => item.href !== "/notifications" && item.href !== "/users");
   return (
     <aside className="sidebar" aria-label="Основная навигация" id="app-sidebar" inert={hidden}>
       <div className="sidebar-profile">
@@ -26,9 +27,9 @@ function DemoAppSidebar({ collapsed, hidden, onNavigate }: { collapsed: boolean;
         <strong>{employee ? <>Макаровский<br />Вадим</> : <>{demoUser.lastName}<br />{demoUser.firstName} {demoUser.patronymic}</>}</strong>
       </div>
       <nav className="sidebar-nav">
-        {navigation.map(({ title, href, asset, available }) => {
-          if (employee && href !== "/tickets" && href !== "/notifications") return null;
-          const target = href === "/tickets" ? ticketsHref : href === "/notifications" && employee ? "/employee/notifications" : href;
+        {primaryNavigation.map(({ title, href, asset, available }) => {
+          if (employee && href !== "/tickets") return null;
+          const target = href === "/tickets" ? ticketsHref : href;
           const active = target === "/" ? pathname === "/" : pathname.startsWith(target);
           const content = <><DesignIcon name={asset} /><span>{title}</span></>;
           return available ? <Link key={href} href={target} title={collapsed ? title : undefined} aria-current={active ? "page" : undefined} onClick={onNavigate} className={`sidebar-link ${active ? "sidebar-link--active" : ""}`}>{content}</Link>
@@ -39,7 +40,7 @@ function DemoAppSidebar({ collapsed, hidden, onNavigate }: { collapsed: boolean;
           <div className="sidebar-submenu">{administrationNavigation.map(item => item.available ? <Link key={item.href} href={item.href} onClick={onNavigate} aria-current={pathname.startsWith(item.href) ? "page" : undefined}>{item.title}</Link> : <button key={item.href} disabled title="Раздел ещё не перенесён">{item.title}</button>)}</div>
         </details>}
         <a className="sidebar-link" href="https://bk.kv34.ru/" target="_blank" rel="noreferrer" title={collapsed ? "Библиотека консультаций" : undefined}><DesignIcon name="library" /><span>Библиотека<br />консультаций</span></a>
-        <button className="sidebar-link" disabled title="Раздел ещё не перенесён"><DesignIcon name="about" /><span>О программе</span></button>
+        <Link className="sidebar-link" href="/about" onClick={onNavigate}><DesignIcon name="about" /><span>О программе</span></Link>
       </nav>
       <div className="sidebar-footer"><a className="sidebar-hotline" href="tel:88005505690"><DesignIcon name="hotline" /><span>Горячая линия<br />8 800 550 5690</span></a><a className="sidebar-website" href="https://консалтинг-волга.рф" target="_blank" rel="noreferrer">консалтинг-волга.рф</a></div>
     </aside>

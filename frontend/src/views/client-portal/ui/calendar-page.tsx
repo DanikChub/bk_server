@@ -1,15 +1,346 @@
 "use client";
-import { useState } from "react";
-import { PortalState, usePortal } from "@/entities/client-portal/model/portal-provider";
-import { PortalTitle } from "./portal-common";
 
-export function ClientCalendarPage() { return <PortalState><Calendar /></PortalState>; }
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  PortalState,
+  usePortal,
+} from "@/entities/client-portal/model/portal-provider";
+import type {
+  PortalCalendarData,
+  PortalEvent,
+} from "@/entities/client-portal/model/types";
+import { PortalDialog } from "./portal-dialog";
+import { PortalTitle } from "./portal-common";
+import "./calendar-page.css";
+
+function localDate(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
 function Calendar() {
-  const { data, repository, reload } = usePortal(); const [selected, setSelected] = useState("2026-11-02"); const [month, setMonth] = useState("2026-11"); const [error, setError] = useState("");
-  const [year, monthNumber] = month.split("-").map(Number); const first = new Date(year, monthNumber - 1, 1); const dayOffset = (first.getDay() + 6) % 7; const dayCount = new Date(year, monthNumber, 0).getDate(); const days = Array.from({ length: Math.ceil((dayOffset + dayCount) / 7) * 7 }, (_, index) => new Date(year, monthNumber - 1, index - dayOffset + 1));
-  const localDate = (day: Date) => `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
-  const weekends = Array.from({ length: dayCount }, (_, i) => new Date(year, monthNumber - 1, i + 1)).filter(day => [0, 6].includes(day.getDay())).length;
-  const events = data?.events.filter(e => e.date === selected) ?? [];
-  async function complete(id: string, completed: boolean) { try { await repository.setEventCompleted(id, completed); await reload(); setError(""); } catch (e) { setError(e instanceof Error ? e.message : "Не удалось обновить событие."); } }
-  return <div className="portal-calendar-page"><PortalTitle>Мой календарь</PortalTitle><div className="portal-calendar"><section><div className="portal-calendar-controls"><button className="secondary-button" onClick={() => { const today = localDate(new Date()); setSelected(today); setMonth(today.slice(0, 7)); }}>Сегодня</button><input type="month" aria-label="Месяц календаря" value={month} onChange={e => { if (/^\d{4}-\d{2}$/.test(e.target.value)) { setMonth(e.target.value); setSelected(`${e.target.value}-01`); } }} /></div><div className="portal-calendar-grid">{["пн", "вт", "ср", "чт", "пт", "сб", "вс"].map((day, i) => <div className={`portal-calendar-weekday ${i > 4 ? "is-weekend" : ""}`} key={day}>{day}</div>)}{days.map(day => { const key = localDate(day); const dayEvents = data?.events.filter(e => e.date === key) ?? []; return <button key={key} className={`portal-calendar-day ${day.getMonth() !== monthNumber - 1 ? "is-outside" : ""} ${[0, 6].includes(day.getDay()) ? "is-weekend" : ""} ${selected === key ? "is-selected" : ""}`} aria-label={`${day.toLocaleDateString("ru-RU")}, событий: ${dayEvents.length}`} aria-pressed={selected === key} onClick={() => setSelected(key)}><span>{day.getDate()}</span><div>{dayEvents.map(event => <span key={event.id} title={event.title} className={event.important ? "is-important" : ""}>{event.completed ? "☑" : event.important ? "!" : "□"}</span>)}</div></button>; })}</div></section><section className="portal-calendar-events"><div className="portal-calendar-summary"><div><span>{first.toLocaleDateString("ru-RU", { month: "long", year: "numeric" })}</span><strong>{Number(selected.slice(-2))}</strong></div><div>Календарных дней - {dayCount}<br />Будних дней - {dayCount - weekends}<br />Выходных дней - {weekends}</div><div>Праздничные дни:<br /><span>Будут загружены из API календаря</span></div></div><div className="portal-calendar-event-list">{events.length ? events.map(event => <label key={event.id}><input type="checkbox" checked={event.completed} onChange={e => complete(event.id, e.target.checked)} /><span>{event.title}</span></label>) : <p className="portal-empty">На этот день событий нет.</p>}{error && <p role="alert" className="portal-error">{error}</p>}</div></section></div></div>;
+  const { data, repository, reload } = usePortal();
+  const today = localDate(new Date());
+  const [selected, setSelected] = useState(today);
+  const [month, setMonth] = useState(today.slice(0, 7));
+  const [calendar, setCalendar] = useState<PortalCalendarData | null>(null);
+  const [loadedMonth, setLoadedMonth] = useState<string | null>(null);
+  const loading = loadedMonth !== month;
+  const [error, setError] = useState("");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [draftTitle, setDraftTitle] = useState("");
+  const [draftDescription, setDraftDescription] = useState("");
+  const [savingEvent, setSavingEvent] = useState(false);
+  const [yearText, monthText] = month.split("-");
+  const year = Number(yearText);
+  const monthNumber = Number(monthText);
+  const first = new Date(year, monthNumber - 1, 1);
+  const dayOffset = (first.getDay() + 6) % 7;
+  const dayCount = new Date(year, monthNumber, 0).getDate();
+  const monthCalendar = loadedMonth === month ? calendar : null;
+  const days = Array.from(
+    { length: Math.ceil((dayOffset + dayCount) / 7) * 7 },
+    (_, index) => new Date(year, monthNumber - 1, index - dayOffset + 1),
+  );
+  const ownEventIds = useMemo(
+    () => new Set(data?.events.map((event) => event.id) ?? []),
+    [data?.events],
+  );
+  const selectedDate = new Date(`${selected}T12:00:00`);
+  const events =
+    monthCalendar?.events.filter((event) => event.date === selected) ?? [];
+
+  useEffect(() => {
+    const controller = new AbortController();
+    repository
+      .loadCalendar(month, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setCalendar(result);
+          setError("");
+        }
+      })
+      .catch((cause) => {
+        if (!controller.signal.aborted) {
+          setCalendar(null);
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : "Не удалось загрузить календарь.",
+          );
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadedMonth(month);
+      });
+    return () => controller.abort();
+  }, [month, repository]);
+
+  async function complete(event: PortalEvent, completed: boolean) {
+    try {
+      await repository.setEventCompleted(event.id, completed);
+      setCalendar(
+        (current) =>
+          current && {
+            ...current,
+            events: current.events.map((item) =>
+              item.id === event.id ? { ...item, completed } : item,
+            ),
+          },
+      );
+      await reload();
+      setError("");
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : "Не удалось обновить событие.",
+      );
+    }
+  }
+
+  function showToday() {
+    const current = localDate(new Date());
+    setSelected(current);
+    setMonth(current.slice(0, 7));
+  }
+
+  function showDate(value: string) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
+    setSelected(value);
+    setMonth(value.slice(0, 7));
+  }
+
+  async function createEvent(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!draftTitle.trim()) {
+      setError("Укажите название события.");
+      return;
+    }
+    setSavingEvent(true);
+    try {
+      const created = await repository.createEvent({
+        title: draftTitle.trim(),
+        description: draftDescription.trim(),
+        eventDate: new Date(`${selected}T00:00:00`).toISOString(),
+      });
+      setCalendar(
+        (current) =>
+          current && {
+            ...current,
+            events: [...current.events, created],
+          },
+      );
+      setDraftTitle("");
+      setDraftDescription("");
+      setCreateOpen(false);
+      setError("");
+      await reload();
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : "Не удалось создать событие.",
+      );
+    } finally {
+      setSavingEvent(false);
+    }
+  }
+
+  return (
+    <div className="portal-calendar-page">
+      <PortalTitle>Мой календарь</PortalTitle>
+      <div className="portal-calendar-controls">
+        <button className="secondary-button" onClick={showToday}>
+          Сегодня
+        </button>
+        <label className="portal-calendar-date-control">
+          <span>
+            {selectedDate.toLocaleDateString("ru-RU", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+          </span>
+          <input
+            type="date"
+            aria-label="Дата календаря"
+            value={selected}
+            onChange={(event) => showDate(event.target.value)}
+          />
+        </label>
+        <button
+          type="button"
+          className="primary-button portal-calendar-create"
+          onClick={() => setCreateOpen(true)}
+        >
+          Создать событие
+        </button>
+      </div>
+      <div className="portal-calendar">
+        <section>
+          <div className="portal-calendar-grid">
+            {["пн", "вт", "ср", "чт", "пт", "сб", "вс"].map((day, index) => (
+              <div
+                className={`portal-calendar-weekday ${index > 4 ? "is-weekend" : ""}`}
+                key={day}
+              >
+                {day}
+              </div>
+            ))}
+            {days.map((day) => {
+              const key = localDate(day);
+              const dayEvents =
+                monthCalendar?.events.filter((event) => event.date === key) ??
+                [];
+              const outsideMonth = day.getMonth() !== monthNumber - 1;
+              return (
+                <button
+                  key={key}
+                  className={`portal-calendar-day ${outsideMonth ? "is-outside" : ""} ${[0, 6].includes(day.getDay()) ? "is-weekend" : ""} ${selected === key ? "is-selected" : ""}`}
+                  aria-label={`${day.toLocaleDateString("ru-RU")}, событий: ${dayEvents.length}`}
+                  aria-pressed={selected === key}
+                  disabled={outsideMonth}
+                  onClick={() => setSelected(key)}
+                >
+                  <span>{day.getDate()}</span>
+                  <div>
+                    {dayEvents.slice(0, 4).map((event) => (
+                      <span
+                        key={event.id}
+                        title={event.title}
+                        aria-hidden="true"
+                        className={`portal-calendar-marker ${event.completed ? "is-completed" : ""} ${event.important ? "is-important" : ""}`}
+                      >
+                        {event.important ? "!" : ""}
+                      </span>
+                    ))}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+        <section className="portal-calendar-events">
+          <header className="portal-calendar-selected">
+            <div>
+              <strong>
+                {selectedDate.toLocaleDateString("ru-RU", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </strong>
+              <small>
+                Календарных дней · {monthCalendar?.summary.countDays ?? "—"}
+                <span>
+                  Рабочих дней · {monthCalendar?.summary.countWorkdays ?? "—"}
+                </span>
+                <span>
+                  Праздничных дней ·{" "}
+                  {monthCalendar?.summary.countHolidays ?? "—"}
+                </span>
+              </small>
+            </div>
+            <span className="portal-calendar-date-badge">
+              {selectedDate.toLocaleDateString("ru-RU", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+            </span>
+          </header>
+          <hr />
+          {loading && <p role="status">Загрузка календаря…</p>}
+          <div className="portal-calendar-event-list">
+            {events.length
+              ? events.map((event) => {
+                  const canComplete = ownEventIds.has(event.id);
+                  return (
+                    <label key={event.id}>
+                      <input
+                        type="checkbox"
+                        checked={event.completed}
+                        disabled={!canComplete}
+                        onChange={(change) =>
+                          complete(event, change.target.checked)
+                        }
+                      />
+                      <span>{event.title}</span>
+                    </label>
+                  );
+                })
+              : !loading && (
+                  <p className="portal-empty">На этот день событий нет.</p>
+                )}
+          </div>
+          {error && (
+            <p role="alert" className="portal-error">
+              {error}
+            </p>
+          )}
+        </section>
+      </div>
+      <PortalDialog
+        open={createOpen}
+        title="Добавить событие"
+        onClose={() => setCreateOpen(false)}
+        className="portal-create-event-dialog"
+      >
+        <form onSubmit={createEvent}>
+          <label>
+            Заголовок
+            <input
+              autoFocus
+              required
+              maxLength={500}
+              value={draftTitle}
+              onChange={(event) => setDraftTitle(event.target.value)}
+            />
+          </label>
+          <label>
+            Описание
+            <textarea
+              maxLength={10_000}
+              value={draftDescription}
+              onChange={(event) => setDraftDescription(event.target.value)}
+            />
+          </label>
+          <label>
+            Дата события
+            <input
+              type="date"
+              required
+              value={selected}
+              onChange={(event) => showDate(event.target.value)}
+            />
+          </label>
+          {error && (
+            <p role="alert" className="portal-error">
+              {error}
+            </p>
+          )}
+          <footer>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => setCreateOpen(false)}
+            >
+              Отмена
+            </button>
+            <button
+              type="submit"
+              className="primary-button"
+              disabled={savingEvent}
+            >
+              {savingEvent ? "Сохранение…" : "Сохранить"}
+            </button>
+          </footer>
+        </form>
+      </PortalDialog>
+    </div>
+  );
+}
+
+export function ClientCalendarPage() {
+  return (
+    <PortalState>
+      <Calendar />
+    </PortalState>
+  );
 }

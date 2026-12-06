@@ -8,6 +8,7 @@ export const navigation = [
 ] as const;
 
 export const administrationNavigation = [
+  { title: "Пользователи", href: "/users", available: true },
   { title: "Сотрудники", href: "/employees", available: true },
   { title: "Шаблоны ответов", href: "/answer-templates", available: true },
   { title: "Разделы заявок", href: "/ticket-sections", available: true },
