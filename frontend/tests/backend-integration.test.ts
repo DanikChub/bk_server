@@ -56,7 +56,7 @@ test('public avatar storage defaults to the legacy bucket and honors an explicit
 before(async()=>{
   if(!enabled)return;
   assert.match(process.env.DATABASE_URL!,/backend_test/,'Integration tests must use a dedicated backend_test database');
-  const adminUserName=`integration-${randomUUID().slice(0,8)}`;
+  const adminUserName=process.env.HTTP_SMOKE_ADMIN ?? `integration-${randomUUID().slice(0,8)}`;
   const result=await bootstrap({userName:adminUserName,email:`${adminUserName}@example.test`,password:'Integration-Admin-Password!'});
   admin={userId:String((result as {id:string}).id),tenantId:null,userName:adminUserName,roles:['admin'],permissions:[],specialistId:null};
   s3Server=createServer(async(req,res)=>{
