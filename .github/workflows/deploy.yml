@@ -45,8 +45,14 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
       - run: npm ci
+      - run: npm ci
+        working-directory: backend
+      - run: npm test
+        working-directory: backend
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
@@ -54,7 +60,11 @@ jobs:
         run: |
           psql -X -h 127.0.0.1 -U backend_test -d backend_test -v ON_ERROR_STOP=1 -f ../database/init.sql > /tmp/consulting-schema.log
           npm run db:migrate
+      - run: npm run db:migrate
+        working-directory: backend
       - run: npm run test:backend
+        env:
+          HTTP_SMOKE_ADMIN: integration-admin
       - run: npm run build
       - run: node scripts/verify-http.mjs
 
@@ -84,4 +94,4 @@ jobs:
             -o ConnectTimeout=20 -o ServerAliveInterval=30 -o ServerAliveCountMax=10 \
             -i ~/.ssh/consulting_deploy root@103.74.92.127 "deploy $REVISION"
       - name: Verify public HTTPS
-        run: curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-all-errors https://consulting-lk.103-74-92-127.sslip.io/api/ready
+        run: curl --fail --silent --show-error --connect-timeout 5 --max-time 10 --retry 5 --retry-delay 3 --retry-all-errors https://consulting-lk.103-74-92-127.sslip.io/api/ready

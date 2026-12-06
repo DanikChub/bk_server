@@ -106,3 +106,38 @@ test('work calendar cache expiration adds the start-date to next-year interval t
     else process.env.WORK_CALENDAR_TOKEN = previousToken;
   }
 });
+
+test('isdayoff supplies working dates without a subscription and caches by provider', async (context) => {
+  const provider = process.env.WORK_CALENDAR_PROVIDER;
+  process.env.WORK_CALENDAR_PROVIDER = 'isdayoff';
+  context.after(() => {
+    if (provider === undefined) delete process.env.WORK_CALENDAR_PROVIDER;
+    else process.env.WORK_CALENDAR_PROVIDER = provider;
+  });
+
+  const requestedKeys: string[] = [];
+  const database = {
+    query: async (_statement: string, parameters: unknown[]) => {
+      requestedKeys.push(String(parameters[0]));
+      return { rows: [] };
+    },
+  } as unknown as DatabaseService;
+  const fetch = context.mock.method(
+    globalThis,
+    'fetch',
+    async (_request: string | URL | Request) => new Response('100' + '0'.repeat(363)),
+  );
+  const service = new WorkCalendarService(database);
+  const firstDay = new Date('2024-01-01T00:00:00Z');
+  const thirdDay = new Date('2024-01-03T00:00:00Z');
+
+  assert.deepEqual(await service.holidays(firstDay, thirdDay), ['2024-01-01']);
+  assert.deepEqual(requestedKeys, [
+    'WorkCalendar_isdayoff_2024',
+    'WorkCalendar_isdayoff_2024',
+  ]);
+  assert.equal(
+    fetch.mock.calls[0]?.arguments[0],
+    'https://isdayoff.ru/api/getdata?year=2024&cc=ru',
+  );
+});
