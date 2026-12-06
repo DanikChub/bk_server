@@ -59,6 +59,8 @@ for directory in frontend backend database deploy; do
   mkdir -p "/opt/consulting-lk/$directory"
   rsync -a --delete --exclude='.env*' --exclude=node_modules --exclude=.next --exclude=.local --exclude=dist "$source_dir/$directory/" "/opt/consulting-lk/$directory/"
 done
+# The checkout uses umask 077. These public files are bind-mounted into services.
+chmod 644 database/init.sql database/migrations/00{4,5,6}_*.sql deploy/Caddyfile
 cp "$source_dir/compose.yaml" compose.yaml
 cp "$source_dir/.dockerignore" .dockerignore
 docker image load
