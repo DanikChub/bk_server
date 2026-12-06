@@ -4,7 +4,7 @@ COPY --chown=node:node frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY --chown=node:node frontend/ ./
 COPY --chown=node:node database/ /app/database/
-RUN npm run build
+RUN NODE_OPTIONS=--max-old-space-size=1024 NEXT_TELEMETRY_DISABLED=1 npm run build
 
 FROM node:24-bookworm-slim AS app
 WORKDIR /app/frontend

@@ -1,22 +1,26 @@
-FROM node:24-bookworm-slim AS build
+FROM node:24-bookworm-slim AS base
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+
+FROM base AS build
 WORKDIR /app/backend
 COPY backend/package.json backend/package-lock.json ./
 RUN npm ci
 COPY backend/ ./
 COPY database/ /app/database/
-RUN npm run build
+RUN NODE_OPTIONS=--max-old-space-size=1024 npm run build
 
 # This image carries the migration CLI and sources needed to validate and
 # upgrade both the legacy public schema and the Nest-owned backend schema.
 FROM build AS migrate
 CMD ["node", "dist/cli.js", "migrate-and-seed-ticket-statuses"]
 
-FROM node:24-bookworm-slim AS production-deps
+FROM base AS production-deps
 WORKDIR /app/backend
 COPY backend/package.json backend/package-lock.json ./
 RUN npm ci --omit=dev
 
-FROM node:24-bookworm-slim AS app
+FROM base AS app
 WORKDIR /app/backend
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3002
 COPY --from=production-deps --chown=node:node /app/backend/node_modules ./node_modules
