@@ -75,6 +75,15 @@ jobs:
     timeout-minutes: 30
     environment: showcase
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build release images on the runner
+        env:
+          POSTGRES_PASSWORD: build-placeholder
+          RABBITMQ_PASSWORD: build-placeholder
+          APP_ENV_FILE: .env.example
+        run: docker compose -p consulting-lk -f compose.yaml build app worker backend backend-migrate
       - name: Deploy the verified commit
         env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -91,6 +100,13 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/consulting_deploy ~/.ssh/known_hosts
           trap 'rm -f ~/.ssh/consulting_deploy' EXIT
+          images=()
+          for service in app worker backend backend-migrate; do
+            image="consulting-lk-$service:$REVISION"
+            docker tag "consulting-lk-$service:latest" "$image"
+            images+=("$image")
+          done
+          docker image save "${images[@]}" | gzip -1 | \
           ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
             -o ConnectTimeout=20 -o ServerAliveInterval=30 -o ServerAliveCountMax=10 \
             -i ~/.ssh/consulting_deploy "root@$DEPLOY_HOST" "deploy $REVISION"

@@ -13,7 +13,7 @@ existing=false
 if [[ -f compose.yaml && -f deploy/compose.showcase.yaml ]]; then
   existing=true
   dc up -d --wait --wait-timeout 180 postgres
-  dc exec -T postgres pg_dump -U consulting -d consulting_lk > "$backup/database.sql"
+  dc exec -T --interactive=false postgres pg_dump -U consulting -d consulting_lk > "$backup/database.sql"
   cp compose.yaml "$backup/compose.yaml"
   cp deploy/compose.showcase.yaml "$backup/compose.showcase.yaml"
 fi
@@ -61,7 +61,15 @@ for directory in frontend backend database deploy; do
 done
 cp "$source_dir/compose.yaml" compose.yaml
 cp "$source_dir/.dockerignore" .dockerignore
-COMPOSE_PARALLEL_LIMIT=1 dc build "${services[@]}"
+docker image load
+for service in "${services[@]}"; do
+  docker image inspect "consulting-lk-$service:$revision" >/dev/null
+done
+for service in "${services[@]}"; do
+  image="consulting-lk-$service:$revision"
+  docker tag "$image" "consulting-lk-$service:latest"
+  docker image rm "$image"
+done
 dc up -d --wait --wait-timeout 180 postgres rabbitmq
 if [[ $existing == true ]]; then dc stop worker; fi
 switched=true

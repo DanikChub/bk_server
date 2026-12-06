@@ -11,9 +11,9 @@ production build и HTTP-сценарии. Pull request запускает то�
 GitHub `showcase` `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS` и `DEPLOY_URL`.
 
 Сервер получает этот commit из фиксированного публичного репозитория
-DanikChub/bk_server, проверяет принадлежность истории main и собирает Next.js,
-worker, NestJS и образ миграций
-через Docker Compose. Последовательные деплои блокируются flock; текущий деплой
+DanikChub/bk_server и проверяет принадлежность истории main. GitHub Actions
+собирает образы Next.js, worker, NestJS и миграций и передаёт их по тому же
+SSH-соединению. Последовательные деплои блокируются flock; текущий деплой
 не прерывается новым push. Окружение GitHub `showcase` допускает только main.
 
 Для уже развёрнутой БД выполняется `pg_dump` в закрытый каталог `backups`. После сборки
