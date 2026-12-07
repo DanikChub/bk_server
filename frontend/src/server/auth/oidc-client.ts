@@ -9,6 +9,11 @@ export type OidcState = { state: string; nonce: string; verifier: string; return
 
 let cached: { key: string; config: oidc.Configuration } | undefined;
 
+export function isOidcConfigured() {
+  return Boolean(process.env.OIDC_ISSUER && process.env.OIDC_SERVER_PUBLICWEB_CLIENT_SECRET &&
+    process.env.OIDC_SERVER_PUBLICWEB_ROOT_URL && Buffer.byteLength(process.env.OIDC_COOKIE_KEY ?? '') >= 32);
+}
+
 function settings() {
   const issuer = process.env.OIDC_ISSUER;
   const secret = process.env.OIDC_SERVER_PUBLICWEB_CLIENT_SECRET;
@@ -81,7 +86,7 @@ export function safeReturnTo(value: string | null | undefined) {
   if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\') || /[\u0000-\u001f]/.test(value)) return '/client';
   try {
     const url = new URL(value, 'https://local.invalid');
-    return url.origin === 'https://local.invalid' ? `${url.pathname}${url.search}${url.hash}` : '/client';
+    return url.origin === 'https://local.invalid' && !url.pathname.startsWith('//') ? `${url.pathname}${url.search}${url.hash}` : '/client';
   } catch { return '/client'; }
 }
 

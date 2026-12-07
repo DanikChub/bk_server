@@ -11,8 +11,6 @@ export async function GET(request: NextRequest) {
     response.headers.set('Cache-Control', 'no-store');
     return response;
   } catch {
-    const response = NextResponse.redirect(new URL('/client/login?error=oidc', request.url), 302);
-    response.headers.set('Cache-Control', 'no-store');
-    return response;
+    return new NextResponse(null, { status: 302, headers: { Location: '/client/login?error=oidc', 'Cache-Control': 'no-store' } });
   }
 }

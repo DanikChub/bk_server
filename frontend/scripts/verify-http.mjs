@@ -44,6 +44,12 @@ try{
     await new Promise(resolve=>setTimeout(resolve,250));
   }
   assert.ok(ready,`Both servers must be ready.\nNext.js: ${log}\nNestJS: ${nestLog}`);
+  const loginPage = await request('/client/login');
+  assert.equal(loginPage.status, 200);
+  assert.match(await loginPage.text(), /name="password"/);
+  const oidcStart = await request('/api/auth/oidc/start');
+  assert.equal(oidcStart.status, 302);
+  assert.equal(oidcStart.headers.get('location'), '/client/login?error=oidc');
   assert.equal((await request('/api/v1/tickets')).status,401);
   assert.equal((await request('/api/auth/login',{method:'POST',source:'https://foreign.example',body:{userName:'integration-admin',password:'Integration-Admin-Password!'}})).status,403);
   const login=await request('/api/auth/login',{method:'POST',body:{userName:'integration-admin',password:'Integration-Admin-Password!'}});assert.equal(login.status,200,await login.text());
