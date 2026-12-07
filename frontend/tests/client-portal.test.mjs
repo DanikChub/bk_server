@@ -389,13 +389,13 @@ test("Client ticket list uses legacy date-only format and the exact Figma naviga
   }
 });
 
-test("NEW Figma client ticket list has a dedicated preview variant", () => {
+test("the client ticket list defaults to the NEW Figma design", () => {
   const designPath = fileURLToPath(
     new URL("../src/shared/lib/client-design.tsx", import.meta.url),
   );
   const design = readFileSync(designPath, "utf8");
   assert.match(design, /"original" \| "adapted" \| "new"/);
-  assert.match(design, /design === "new"/);
+  assert.match(design, /design === "adapted" \|\| design === "original" \? design : "new"/);
 
   const shellPath = fileURLToPath(
     new URL("../src/widgets/client-shell/client-shell.tsx", import.meta.url),
