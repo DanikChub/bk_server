@@ -57,6 +57,7 @@ function PasswordLoginPage({ returnTo }: { returnTo: string }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [passwordChange, setPasswordChange] = useState(false);
+  const [mfaRequired, setMfaRequired] = useState(false);
   const adapted = usePortalDesign() === "adapted";
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -70,7 +71,6 @@ function PasswordLoginPage({ returnTo }: { returnTo: string }) {
         body: JSON.stringify({
           userName: form.get("username"),
           password: form.get("password"),
-          tenant: String(form.get("tenant") ?? "").trim() || null,
           ...(form.get("authenticatorCode")
             ? { authenticatorCode: form.get("authenticatorCode") }
             : {}),
@@ -81,6 +81,7 @@ function PasswordLoginPage({ returnTo }: { returnTo: string }) {
       });
       const result = await response.json();
       if (!response.ok) {
+        if (result.error?.code === "mfa_required") setMfaRequired(true);
         if (result.error?.code === "password_change_required")
           setPasswordChange(true);
         throw new Error(result.error?.message ?? "Не удалось войти");
@@ -134,21 +135,16 @@ function PasswordLoginPage({ returnTo }: { returnTo: string }) {
           autoComplete="current-password"
           required
         />
-        <label className="sr-only" htmlFor="client-tenant">
-          Организация
-        </label>
-        <input
-          id="client-tenant"
-          name="tenant"
-          placeholder="Организация (для клиента)"
-        />
-        <input
-          name="authenticatorCode"
-          aria-label="Код аутентификатора"
-          placeholder="Код подтверждения (если включён)"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-        />
+        {mfaRequired && (
+          <input
+            name="authenticatorCode"
+            aria-label="Код аутентификатора"
+            placeholder="Код подтверждения"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            required
+          />
+        )}
         {passwordChange && (
           <input
             name="newPassword"

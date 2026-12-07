@@ -46,7 +46,10 @@ try{
   assert.ok(ready,`Both servers must be ready.\nNext.js: ${log}\nNestJS: ${nestLog}`);
   const loginPage = await request('/client/login');
   assert.equal(loginPage.status, 200);
-  assert.match(await loginPage.text(), /name="password"/);
+  const loginHtml = await loginPage.text();
+  assert.match(loginHtml, /name="username"/);
+  assert.match(loginHtml, /name="password"/);
+  assert.doesNotMatch(loginHtml, /name="(?:tenant|authenticatorCode|newPassword)"/);
   const oidcStart = await request('/api/auth/oidc/start');
   assert.equal(oidcStart.status, 302);
   assert.equal(oidcStart.headers.get('location'), '/client/login?error=oidc');
@@ -64,7 +67,7 @@ try{
   assert.equal((await request(`/api/v1/tickets/${id}/description`,{cookie:adminCookie,method:'POST',source:'https://foreign.example',body:{description:'forged'}})).status,403);
   assert.equal((await request(`/api/v1/tickets/${id}/description`,{cookie:adminCookie,method:'POST',body:{description:'forged',CreatorId:'spoof'}})).status,400);
   assert.equal((await request('/api/v1/tickets?sort=Id%3BDROP%20TABLE%20Tickets',{cookie:adminCookie})).status,400);
-  const clientLogin=await request('/api/auth/login',{method:'POST',body:{userName:'client',password:'Client-Password!',tenant:'Тест'}});assert.equal(clientLogin.status,200,await clientLogin.text());
+  const clientLogin=await request('/api/auth/login',{method:'POST',body:{userName:'client',password:'Client-Password!'}});assert.equal(clientLogin.status,200,await clientLogin.text());
   const clientCookie=clientLogin.headers.get('set-cookie').split(';')[0];
   assert.equal((await request(userPermissionsPath,{cookie:clientCookie})).status,403);
   assert.equal((await request('/api/v1/permissions',{cookie:adminCookie})).status,200);

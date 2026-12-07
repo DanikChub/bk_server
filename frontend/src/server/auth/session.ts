@@ -32,7 +32,7 @@ export function requirePermission(s: Session, ...permissions: string[]) {
   assert(isHostAdmin(s) || permissions.every(p=>s.permissions.includes(p)),403,'Недостаточно прав');
 }
 export function requireStaff(s: Session) { assert(s.tenantId === null && !s.roles.includes('Клиент'),403,'Доступно сотрудникам'); }
-export async function login(userName: string, password: string, tenantName: string | null, clientKey: string, authenticatorCode?:string,newPassword?:string): Promise<string> {
+export async function login(userName: string, password: string, tenantName: string | null | undefined, clientKey: string, authenticatorCode?:string,newPassword?:string): Promise<string> {
   return transaction(async db => {
     const key = tokenHash(`${clientKey}:${tenantName?.toUpperCase() ?? 'host'}:${userName.toUpperCase()}`);
     const attempt = await one(`INSERT INTO "NextLoginAttempts"("Key","WindowStart","Count") VALUES($1,now(),1)
@@ -41,7 +41,18 @@ export async function login(userName: string, password: string, tenantName: stri
     if (Number(attempt!.Count)>20) return { error: new AppError(429,'Слишком много попыток входа') };
     const tenants=tenantName?await rows(`SELECT t."Id" FROM "AbpTenants" t LEFT JOIN "TenantProfiles" p ON p."Id"=t."Id" WHERE NOT t."IsDeleted" AND (p."Id" IS NULL OR NOT p."IsDeleted") AND (lower(t."Name")=lower($1) OR t."Id"::text=$1 OR lower(p."ShortName")=lower($1))`,[tenantName],db):[];
     const tenant=tenants.length===1?tenants[0]:null;
-    const user = tenantName && !tenant ? undefined : await one(`SELECT * FROM "AbpUsers" WHERE "NormalizedUserName"=$1 AND "TenantId" IS NOT DISTINCT FROM $2::uuid AND NOT "IsDeleted" FOR UPDATE`,[userName.toUpperCase(),tenant?.Id ?? null],db);
+    let user: Row | undefined;
+    if (tenantName === undefined) {
+      const candidates = await rows(`SELECT u.* FROM "AbpUsers" u
+        WHERE u."NormalizedUserName"=$1 AND NOT u."IsDeleted"
+        AND (u."TenantId" IS NULL OR EXISTS (
+          SELECT 1 FROM "AbpTenants" t LEFT JOIN "TenantProfiles" p ON p."Id"=t."Id"
+          WHERE t."Id"=u."TenantId" AND NOT t."IsDeleted" AND (p."Id" IS NULL OR NOT p."IsDeleted")
+        )) LIMIT 2 FOR UPDATE OF u`, [userName.toUpperCase()], db);
+      if (candidates.length === 1) user = candidates[0];
+    } else if (!tenantName || tenant) {
+      user = await one(`SELECT * FROM "AbpUsers" WHERE "NormalizedUserName"=$1 AND "TenantId" IS NOT DISTINCT FROM $2::uuid AND NOT "IsDeleted" FOR UPDATE`, [userName.toUpperCase(), tenant?.Id ?? null], db);
+    }
     // A dummy derivation keeps unknown users on the same password verification path.
     const valid = await verifyPassword(password, user?.PasswordHash as string ?? 'AQAAAAIAAYagAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==');
     if (!user || !valid || !user.IsActive || user.LockoutEnabled && user.LockoutEnd && new Date(String(user.LockoutEnd))>new Date()) {
