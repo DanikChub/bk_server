@@ -180,7 +180,7 @@ export function LiveContracts(){
   const [now,setNow]=useState(0);
   useEffect(()=>{const timer=window.setTimeout(()=>setNow(Date.now()),0);return()=>window.clearTimeout(timer);},[]);
   const [startsAt]=useState(()=>localDateInput(new Date())),[finishesAt]=useState(()=>{const date=new Date();date.setFullYear(date.getFullYear()+1);return localDateInput(date);});
-  const me=useApi<{roles:string[];profile?:{id:string}|null}>('auth/me','nest');
+  const me=useApi<{roles:string[];specialistId:string|null}>('me');
   const tenantProfiles=useApi<Row[]>('tenant-profiles/tenant-profile-list','nest',creating);
   const statuses=useApi<Row[]>(`catalogs/contract-statuses${tenant?`?tenantId=${encodeURIComponent(tenant)}`:''}`,'nest');
   const packages=useApi<Row[]>('catalogs/service-packages','nest');
@@ -188,7 +188,7 @@ export function LiveContracts(){
   const tagCatalog=useApi<Row[]>('tags/popular-by-ticket-tag','nest',creating);
   const query=new URLSearchParams({skipCount:String(skip),maxResultCount:String(pageSize),sorting:'tenantProfileShortName asc'});
   const isSalesManager=me.data?.roles.includes('Менеджер Отдела Продаж')??false;
-  const managerId=isSalesManager?me.data?.profile?.id:undefined;
+  const managerId=isSalesManager?me.data?.specialistId:undefined;
   const managerProfileMissing=isSalesManager&&!managerId;
   if(managerId)query.set('managerId',managerId);
   if(submittedSearch.trim())query.set('searchName',submittedSearch.trim());
