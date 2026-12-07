@@ -178,11 +178,13 @@ export function LiveContracts(){
   const router=useRouter();
   const [creating,setCreating]=useState(false),[tenant,setTenant]=useState(''),[search,setSearch]=useState(''),[submittedSearch,setSubmittedSearch]=useState(''),[statusId,setStatusId]=useState(''),[createStatusId,setCreateStatusId]=useState(''),[createServicePackageId,setCreateServicePackageId]=useState(''),[packageId,setPackageId]=useState(''),[customerFilter,setCustomerFilter]=useState(''),[startsAfter,setStartsAfter]=useState(''),[finishesBefore,setFinishesBefore]=useState(''),[skip,setSkip]=useState(0),[pageSize,setPageSize]=useState(10),[filtersOpen,setFiltersOpen]=useState(false),[notice,setNotice]=useState('');
   const [now,setNow]=useState(0);
+  const [saving,setSaving]=useState(false);
   useEffect(()=>{const timer=window.setTimeout(()=>setNow(Date.now()),0);return()=>window.clearTimeout(timer);},[]);
   const [startsAt]=useState(()=>localDateInput(new Date())),[finishesAt]=useState(()=>{const date=new Date();date.setFullYear(date.getFullYear()+1);return localDateInput(date);});
   const me=useApi<{roles:string[];specialistId:string|null}>('me');
   const tenantProfiles=useApi<Row[]>('tenant-profiles/tenant-profile-list','nest',creating);
-  const statuses=useApi<Row[]>(`catalogs/contract-statuses${tenant?`?tenantId=${encodeURIComponent(tenant)}`:''}`,'nest');
+  const statuses=useApi<Row[]>('catalogs/contract-statuses','nest',filtersOpen);
+  const tenantStatuses=useApi<Row[]>(`catalogs/contract-statuses?tenantId=${encodeURIComponent(tenant)}`,'nest',creating&&Boolean(tenant));
   const packages=useApi<Row[]>('catalogs/service-packages','nest');
   const constraints=useApi<Row[]>('catalogs/constraint-types','nest');
   const tagCatalog=useApi<Row[]>('tags/popular-by-ticket-tag','nest',creating);
@@ -199,14 +201,19 @@ export function LiveContracts(){
   if(finishesBefore)query.set('searchContractFinishDate',finishesBefore+'T23:59:59.999Z');
   const reportQuery=new URLSearchParams(query);
   const {data,error,reload}=useApi<Page>(`contracts?${query}`,'nest',Boolean(me.data)&&!managerProfileMissing);
-  const createStatuses=(statuses.data??[]).filter(status=>text(status.tenantId)===tenant);
+  const createStatuses=(tenantStatuses.data??[]).filter(status=>text(status.tenantId)===tenant);
+  const selectedStatusId=createStatusId||text(createStatuses.find(status=>text(status.code).toLowerCase()==='in progress')?.id);
+  const statusPlaceholder=!tenant?'Сначала выберите клиента':tenantStatuses.error?'Не удалось загрузить статусы':!tenantStatuses.data?'Загрузка статусов…':!createStatuses.length?'Нет статусов для клиента':'Выберите статус';
+  const canSubmit=Boolean(tenant&&selectedStatusId&&packages.data?.length&&constraints.data&&tagCatalog.data);
   const pageCount=Math.max(1,Math.ceil((data?.totalCount??0)/pageSize));
   const visiblePages=[skip/pageSize-1,skip/pageSize,skip/pageSize+1].filter(value=>value>=0&&value<pageCount);
   const activeFilterCount=Number(Boolean(submittedSearch))+Number(Boolean(statusId))+Number(Boolean(customerFilter))+Number(Boolean(packageId))+Number(Boolean(startsAfter))+Number(Boolean(finishesBefore));
   const formattedCount=data?.totalCount.toLocaleString('ru-RU')??'…';
 
   async function create(event:React.FormEvent<HTMLFormElement>){
-    event.preventDefault();const form=new FormData(event.currentTarget);setNotice('');
+    event.preventDefault();
+    if(!canSubmit||saving)return;
+    const form=new FormData(event.currentTarget);setNotice('');setSaving(true);
     try{
       const contract=await saveContractLegacySequence({
         name:String(form.get('name')??''),tenantId:tenant,statusId:String(form.get('statusId')??''),
@@ -219,6 +226,7 @@ export function LiveContracts(){
       },(path,body)=>nestBackend(path,'POST',body));
       setCreating(false);router.push(`/contracts/${contract.id}`);
     }catch(error){setNotice(error instanceof LegacyContractCreateError?`Договор создан, но дополнительные данные сохранены не полностью: ${error.message}`:(error as Error).message);reload();}
+    finally{setSaving(false);}
   }
   if(me.error)return <ErrorBox error={me.error}/>;
   if(!me.data)return <section className="panel" role="status">Загрузка договоров…</section>;
@@ -248,17 +256,19 @@ export function LiveContracts(){
         <label>Дата окончания<input name="finishesBefore" type="date" defaultValue={finishesBefore}/></label>
         <div className="contract-filter-actions"><button className="primary-button">Применить фильтры</button><button type="button" className="secondary-button" onClick={()=>{setStatusId('');setCustomerFilter('');setPackageId('');setStartsAfter('');setFinishesBefore('');setSearch('');setSubmittedSearch('');setFiltersOpen(false);setSkip(0);}}>Сбросить</button></div>
       </form>}
-      {creating&&<form className="details-grid" onSubmit={create}>
+      {creating&&<form className="contract-directory-create" aria-label="Новый договор" onSubmit={create}>
         <label>Наименование<input name="name" required maxLength={256}/></label>
         <label>Клиент<select required value={tenant} onChange={event=>{setTenant(event.target.value);setCreateStatusId('');}}><option value="">Выберите клиента</option>{[...(tenantProfiles.data??[])].sort((left,right)=>text(left.shortName).localeCompare(text(right.shortName),'ru')).map(customer=><option key={text(customer.id)} value={text(customer.id)}>{text(customer.shortName)}</option>)}</select></label>
         <label>Начало<input name="startsAt" type="date" required defaultValue={startsAt}/></label>
         <label>Окончание<input name="endsAt" type="date" required defaultValue={finishesAt}/></label>
-        <label>Статус<select name="statusId" required value={createStatusId||text(createStatuses.find(status=>String(status.code).toLowerCase()==='in progress')?.id)} onChange={event=>setCreateStatusId(event.target.value)}><option value="">Выберите статус</option>{createStatuses.map(status=><option key={text(status.id)} value={text(status.id)}>{text(status.title)}</option>)}</select></label>
+        <label>Статус<select name="statusId" required disabled={!createStatuses.length} value={selectedStatusId} onChange={event=>setCreateStatusId(event.target.value)}><option value="">{statusPlaceholder}</option>{createStatuses.map(status=><option key={text(status.id)} value={text(status.id)}>{text(status.title)}</option>)}</select></label>
         <label>Пакет услуг<select name="servicePackageId" value={createServicePackageId||text(packages.data?.[0]?.id)} onChange={event=>setCreateServicePackageId(event.target.value)}>{packages.data?.map(servicePackage=><option key={text(servicePackage.id)} value={text(servicePackage.id)}>{text(servicePackage.name)}</option>)}</select></label>
-        <label>Теги<select name="tags" multiple size={Math.min(5,Math.max(3,tagCatalog.data?.length??3))}>{tagCatalog.data?.map(tag=><option key={text(tag.id)} value={text(tag.name)}>{text(tag.name)}</option>)}</select></label>
-        {(constraints.data??[]).filter(item=>limitNames.has(String(item.name).toLowerCase())).map(item=><label key={text(item.id)}>{limitNames.get(String(item.name).toLowerCase())}<input name={'limit-'+text(item.id)} type="number" min={0} defaultValue={0}/></label>)}
-        {(tenantProfiles.error||tagCatalog.error||constraints.error||packages.error||statuses.error)&&<p role="alert">Не удалось загрузить справочники. Обновите страницу и повторите попытку.</p>}
-        <button className="primary-button" disabled={!tenantProfiles.data||!tenant||!createStatuses.length||!packages.data||!constraints.data||!tagCatalog.data}>Создать договор</button>
+        {Boolean(tagCatalog.data?.length)&&<label className="contract-directory-create-tags">Теги<select name="tags" multiple size={Math.min(5,Math.max(3,tagCatalog.data?.length??3))}>{tagCatalog.data?.map(tag=><option key={text(tag.id)} value={text(tag.name)}>{text(tag.name)}</option>)}</select></label>}
+        <fieldset className="contract-directory-create-limits"><legend>Лимиты</legend>
+          {(constraints.data??[]).filter(item=>limitNames.has(String(item.name).toLowerCase())).map(item=><label key={text(item.id)}>{limitNames.get(String(item.name).toLowerCase())}<input name={'limit-'+text(item.id)} type="number" min={0} defaultValue={0}/></label>)}
+        </fieldset>
+        {(tenantProfiles.error||tagCatalog.error||constraints.error||packages.error||tenantStatuses.error)&&<p role="alert">Не удалось загрузить справочники. Обновите страницу и повторите попытку.</p>}
+        <div className="contract-directory-create-actions"><button className="primary-button" disabled={!canSubmit||saving}>{saving?'Сохранение…':'Создать договор'}</button></div>
       </form>}
       <div className="table-scroll"><table className="data-table contract-directory-table"><thead><tr><th className="contract-status-column">Статус</th><th className="contract-client-column">Название клиента</th><th className="contract-name-column">Номер договора</th><th className="contract-package-column">Пакет услуг</th><th className="contract-start-column">Дата начала</th><th className="contract-finish-column">Дата окончания</th></tr></thead><tbody>
         {data?.items.map(row=>{const current=now>0&&new Date(text(row.contractFinishDate)).getTime()>=now;const servicePackages=Array.isArray(row.servicePackages)?row.servicePackages as Row[]:[];return <tr key={text(row.id)}><td className="contract-status-column"><span className="customer-status" role="img" aria-label={current?'Договор действует':'Договор завершён'}>{current?<span className="customer-directory-asset customer-status-active" aria-hidden="true"/>:<span className="customer-status-disabled" aria-hidden="true"/>}</span></td><td className="contract-client-column"><Link className="customer-name" href={'/contracts/'+text(row.id)} title={text(row.tenantProfileShortName)}>{text(row.tenantProfileShortName)||'Без названия'}</Link></td><td className="contract-name-column"><span title={text(row.name)}>{text(row.name)||'Без номера'}</span></td><td className="contract-package-column"><div className="customer-package-list">{servicePackages.length?servicePackages.map((item,index)=>{const packageColor=text(item.style).match(/#[\da-f]{3,8}\b/i)?.[0];return <span key={`${text(item.id)}-${index}`} className="customer-package-badge" style={packageColor?{backgroundColor:packageColor}:undefined}>{text(item.name)}</span>}):'Отсутствует'}</div></td><td className="contract-start-column">{dateOnly(row.contractStartDate)}</td><td className="contract-finish-column">{dateOnly(row.contractFinishDate)}</td></tr>})}
