@@ -180,7 +180,7 @@ export function LiveContracts(){
   const [now,setNow]=useState(0);
   useEffect(()=>{const timer=window.setTimeout(()=>setNow(Date.now()),0);return()=>window.clearTimeout(timer);},[]);
   const [startsAt]=useState(()=>localDateInput(new Date())),[finishesAt]=useState(()=>{const date=new Date();date.setFullYear(date.getFullYear()+1);return localDateInput(date);});
-  const me=useApi<{roles:string[];profile?:{id:string}|null}>('me','nest');
+  const me=useApi<{roles:string[];profile?:{id:string}|null}>('auth/me','nest');
   const tenantProfiles=useApi<Row[]>('tenant-profiles/tenant-profile-list','nest',creating);
   const statuses=useApi<Row[]>(`catalogs/contract-statuses${tenant?`?tenantId=${encodeURIComponent(tenant)}`:''}`,'nest');
   const packages=useApi<Row[]>('catalogs/service-packages','nest');

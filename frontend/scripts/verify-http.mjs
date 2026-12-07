@@ -58,6 +58,9 @@ try{
   const login=await request('/api/auth/login',{method:'POST',body:{userName:'integration-admin',password:'Integration-Admin-Password!'}});assert.equal(login.status,200,await login.text());
   const adminCookie=login.headers.get('set-cookie')?.split(';')[0];assert.ok(adminCookie);
   const session=await request('/api/auth/session',{cookie:adminCookie});assert.equal(session.status,200);const adminIdentity=await session.json();assert.ok(adminIdentity.roles.includes('admin'));
+  const nestIdentity = await request('/api/nest/auth/me', { cookie: adminCookie });
+  assert.equal(nestIdentity.status, 200);
+  assert.ok((await nestIdentity.json()).roles.includes('admin'));
   const userPermissionsPath=`/api/v1/users/${adminIdentity.userId}/permissions`;
   const permissions = ['Ticket', 'Ticket.Edit', 'Ticket.Get', 'TicketHistory.Create'];
   assert.equal((await request(userPermissionsPath,{cookie:adminCookie,method:'PUT',body:{permissions}})).status,200);
