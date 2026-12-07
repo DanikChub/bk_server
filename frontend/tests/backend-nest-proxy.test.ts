@@ -43,7 +43,9 @@ test("legacy EmployeeAvatar controller URL keeps query semantics and response ca
   assert.deepEqual(Buffer.from(await response.arrayBuffer()), body);
 });
 
-test("authenticated Nest proxy only opens the self-service two-factor auth routes", () => {
+test("authenticated Nest proxy only opens the current identity and self-service two-factor routes", () => {
+  assert.equal(isAllowedAuthenticatedAuthRoute(["auth", "me"], "GET"), true);
+  assert.equal(isAllowedAuthenticatedAuthRoute(["auth", "me"], "POST"), false);
   assert.equal(isAllowedAuthenticatedAuthRoute(["auth", "two-factor"], "GET"), true);
   for (const action of ["setup", "enable", "disable", "recovery-codes"]) {
     assert.equal(
