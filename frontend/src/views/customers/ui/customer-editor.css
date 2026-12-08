@@ -3,3 +3,17 @@
 .customer-editor-panel fieldset{font-family:"Inter Variable","Inter",sans-serif}.customer-back-icon{display:inline-flex;align-items:center;width:16px;height:17px;overflow:hidden;flex-shrink:0}.customer-editor-panel footer .secondary-button{gap:5px}
 .customer-editor-panel footer .danger-button{min-height:36px;border:1px solid #ed5565;border-radius:3px;background:#ed5565;color:#fff;padding:6px 12px;font:inherit;cursor:pointer}.customer-editor-panel footer .danger-button:disabled{opacity:.7;cursor:wait}
 .customer-contact-password>div{display:flex;align-items:center;gap:8px}.customer-contact-password>div input{flex:1}.customer-generate-password{align-self:flex-start;border:0;background:none;color:#3b84bf;padding:6px 0 0;font:inherit;font-size:12px;font-weight:500;cursor:pointer}
+.customer-form-row input:focus-visible,
+.customer-form-row select:focus-visible { outline: 2px solid #1ab394; outline-offset: 1px; }
+.customer-site-pair > input,
+.customer-contact-password > div > input { min-width: 0; }
+.customer-generate-password { color: #28699e; }
+@media (max-width: 650px) {
+  .customer-form-row--nested { padding-left: 12px; }
+  .customer-site-pair { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+  .customer-site-pair > input:first-child { grid-column: 1 / -1; }
+  .customer-site-pair label { padding: 0; }
+  .customer-contact-password > div { align-items: stretch; gap: 6px; }
+  .customer-contact-password > div button { flex-shrink: 0; }
+  .customer-editor-panel footer { flex-wrap: wrap; }
+}
