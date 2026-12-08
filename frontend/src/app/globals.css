@@ -41,6 +41,7 @@ button { cursor:pointer; }
 .topbar { align-items:center; background:var(--canvas); display:flex; height:var(--header-height); justify-content:space-between; padding:0 20px 0 10px; }
 .sidebar-toggle { align-items:center; background:none; border:0; color:#999c9e; display:flex; justify-content:center; width:35px; height:40px; padding:0; }
 .sidebar-toggle .design-icon { width:14px; height:14px; }
+.sidebar-toggle.live-sidebar-toggle { justify-content:flex-start; }
 .topbar-actions { display:flex; align-items:center; gap:0; height:100%; }
 .topbar-greeting { color:#888; font-size:13px; padding-right:13px; }
 .notification { display:flex; align-items:center; justify-content:center; width:40px; height:61px; background:none; border:0; position:relative; padding:0; }
