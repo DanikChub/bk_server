@@ -21,7 +21,7 @@ const tabs = [
   ["closed", "Закрытые", "03ca3.svg"],
 ] as const;
 
-export function PortalTicketLayout({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function PortalTicketLayout({ children, className = "", showCreateQuestion = false }: { children: ReactNode; className?: string; showCreateQuestion?: boolean }) {
   const { data } = usePortal();
   const path = usePathname();
   const tab = useSearchParams().get("tab") ?? "all";
@@ -33,7 +33,7 @@ export function PortalTicketLayout({ children, className = "" }: { children: Rea
   return (
     <div className={`portal-ticket-layout${className ? ` ${className}` : ""}`}>
       <aside className="portal-ticket-nav">
-        {path !== "/client/question" && (
+        {(showCreateQuestion || path !== "/client/question") && (
           <PortalLink
             className="primary-button portal-new-question"
             href="/client/question"
