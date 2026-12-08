@@ -596,16 +596,30 @@ export function CustomerUserPage({
               )}
               {ratingOpen && (
                 <div className="customer-user-event-backdrop" onClick={() => !ratingBusy && setRatingOpen(false)}>
-                  <section className={`panel customer-user-rating-dialog${ratingError ? " has-error" : ""}`} role="dialog" aria-modal="true" aria-labelledby="customer-user-rating-title" onClick={(event) => event.stopPropagation()}>
+                  <section className={`panel customer-user-rating-dialog${ratingError ? " has-error" : ""}`} role="dialog" aria-modal="true" aria-labelledby="customer-user-rating-title" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => {
+                    if (event.key === "Escape" && !ratingBusy) {
+                      event.stopPropagation();
+                      setRatingOpen(false);
+                    }
+                  }}>
                     <button type="button" className="customer-user-rating-close" aria-label="Закрыть" disabled={ratingBusy} onClick={() => setRatingOpen(false)}><img src="/design/new/customer-user-rating-close.svg" alt="" /></button>
                     <h2 id="customer-user-rating-title" className="sr-only">Оценить пользователя</h2>
                     <div className="customer-user-rating-input" role="radiogroup" aria-label="Оценка пользователя">
                       {[1, 2, 3, 4, 5].map((star) => (
                         <button key={star} type="button" role="radio" data-star-index={star - 1} tabIndex={ratingValue === star || (!ratingValue && star === 1) ? 0 : -1} aria-checked={ratingValue === star} aria-label={`${star} из 5`} disabled={ratingBusy} onClick={() => setRatingValue(star)} onKeyDown={(event) => {
-                          if (event.key === "ArrowRight" || event.key === "ArrowDown") { event.preventDefault(); setRatingValue(Math.min(5, star + 1)); }
-                          if (event.key === "ArrowLeft" || event.key === "ArrowUp") { event.preventDefault(); setRatingValue(Math.max(1, star - 1)); }
-                          if (event.key === "Home") { event.preventDefault(); setRatingValue(1); }
-                          if (event.key === "End") { event.preventDefault(); setRatingValue(5); }
+                          const destinations: Record<string, number | undefined> = {
+                            ArrowRight: Math.min(5, star + 1),
+                            ArrowDown: Math.min(5, star + 1),
+                            ArrowLeft: Math.max(1, star - 1),
+                            ArrowUp: Math.max(1, star - 1),
+                            Home: 1,
+                            End: 5,
+                          };
+                          const next = destinations[event.key];
+                          if (typeof next !== "number") return;
+                          event.preventDefault();
+                          setRatingValue(next);
+                          event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[data-star-index="${next - 1}"]`)?.focus();
                         }}>
                           <span className={star <= ratingValue ? "is-filled" : ""} />
                         </button>

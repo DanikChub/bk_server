@@ -42,6 +42,7 @@ export function ClientTicketPage() {
   const [ratingDraft, setRatingDraft] = useState(0),
     [ratingHover, setRatingHover] = useState<number | null>(null);
   const [ratingCommentDraft, setRatingCommentDraft] = useState("");
+  const [ratingError, setRatingError] = useState("");
   const [conversation, setConversation] = useState<{
     ticketId: string;
     status: "loading" | "loaded" | "error";
@@ -337,6 +338,7 @@ export function ClientTicketPage() {
                 onClick={() => {
                   setRatingDraft(initialTicketRatingDraft(ticket.rating));
                   setRatingCommentDraft(ticket.ratingComment ?? "");
+                  setRatingError("");
                   setRatingOpen(true);
                 }}
               >
@@ -457,13 +459,15 @@ export function ClientTicketPage() {
             <PortalDialog
               open={ratingOpen}
               title="Оценить ответ"
-              onClose={() => setRatingOpen(false)}
+              className={isNewDesign ? "portal-rating-dialog--new" : ""}
+              closeIcon={isNewDesign ? "/design/new/customer-user-rating-close.svg" : undefined}
+              onClose={() => { if (!busy) setRatingOpen(false); }}
             >
               <div
                 className="portal-ticket-rating"
                 onMouseLeave={() => setRatingHover(null)}
               >
-                <p>Как вы оцениваете ответ специалиста?</p>
+                <p>{isNewDesign ? "Пожалуйста, оцените ответ специалиста" : "Как вы оцениваете ответ специалиста?"}</p>
                 <div
                   className="portal-ticket-rating-stars"
                   role="group"
@@ -501,41 +505,44 @@ export function ClientTicketPage() {
                     );
                   })}
                 </div>
-                <output aria-live="polite">
+                <output className={isNewDesign ? "sr-only" : undefined} aria-live="polite">
                   {ratingHover ?? ratingDraft} / 5
                 </output>
-                <label className="portal-ticket-rating-comment-label" htmlFor="portal-ticket-rating-comment">Комментарий к ответу (необязательно)</label>
+                <label className={isNewDesign ? "sr-only" : "portal-ticket-rating-comment-label"} htmlFor="portal-ticket-rating-comment">Комментарий к ответу (необязательно)</label>
                 <textarea
                   id="portal-ticket-rating-comment"
                   className="portal-ticket-rating-comment"
                   maxLength={10_000}
+                  placeholder={isNewDesign ? "Оставьте комментарий" : undefined}
                   value={ratingCommentDraft}
                   onChange={event => setRatingCommentDraft(event.target.value)}
                   disabled={busy}
                 />
+                {ratingError && <p className="portal-rating-error" role="alert">{ratingError}</p>}
                 <div className="portal-ticket-rating-actions">
-                  <button
+                  {!isNewDesign && <button
                     type="button"
                     className="secondary-button"
                     disabled={busy}
                     onClick={() => setRatingOpen(false)}
                   >
                     Отмена
-                  </button>
+                  </button>}
                   <button
                     type="button"
                     className="primary-button"
                     disabled={busy}
-                    onClick={() =>
+                    onClick={() => {
+                      setRatingError("");
                       void action(() => repository.rate(ticket.id, ratingDraft, ratingCommentDraft))
                         .then(() => {
                           setRatingOpen(false);
                           setRatingSuccessOpen(true);
                         })
-                        .catch(() => {})
-                    }
+                        .catch((reason) => setRatingError(reason instanceof Error ? reason.message : "Не удалось отправить оценку."));
+                    }}
                   >
-                    Отправить оценку
+                    {isNewDesign ? "Отправить" : "Отправить оценку"}
                   </button>
                 </div>
               </div>

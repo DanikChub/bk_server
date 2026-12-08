@@ -46,3 +46,67 @@
   .client-ticket--new .client-chat-scroll--authored { padding-inline: 8px; }
   .client-chat-scroll--authored .client-chat-message { max-width: 95%; }
 }
+.portal-dialog.portal-rating-dialog--new {
+  width: min(330px, calc(100vw - 32px));
+  min-height: min(317px, calc(100vh - 40px));
+  border: 1px solid #828282;
+  border-radius: 5px;
+  background: #edf0f4;
+  box-shadow: none;
+}
+.portal-rating-dialog--new > header { padding: 0; background: transparent; }
+.portal-rating-dialog--new > header h2:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.portal-rating-dialog--new > header > button {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 9px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+  border: 1px solid #dde4e8;
+  border-radius: 50%;
+  background: #fff;
+}
+.portal-rating-dialog--new .portal-ticket-rating { padding: 43px 21px 30px; }
+.portal-rating-dialog--new .portal-ticket-rating > p:first-child {
+  width: min(190px, 100%);
+  margin: 0 auto;
+  text-align: center;
+  font: 600 14px/18px "Open Sans", Arial, sans-serif;
+}
+.portal-rating-dialog--new .portal-ticket-rating-stars { gap: 0; margin: 14px auto 18px; max-width: 235px; }
+.portal-rating-dialog--new .portal-ticket-rating-star { flex: 1; width: auto; height: 45px; }
+.portal-rating-dialog--new .portal-ticket-rating-star > span {
+  width: 100%;
+  height: 45px;
+  font-size: 0;
+  background: #d9d9d9;
+  mask: url('/design/new/customer-user-rating-stars.svg') no-repeat 0 0 / 500% 45px;
+}
+.portal-rating-dialog--new .portal-ticket-rating-star:nth-child(2) > span { mask-position-x: 25%; }
+.portal-rating-dialog--new .portal-ticket-rating-star:nth-child(3) > span { mask-position-x: 50%; }
+.portal-rating-dialog--new .portal-ticket-rating-star:nth-child(4) > span { mask-position-x: 75%; }
+.portal-rating-dialog--new .portal-ticket-rating-star:nth-child(5) > span { mask-position-x: 100%; }
+.portal-rating-dialog--new .portal-ticket-rating-star.is-filled > span { background: #f8ac59; }
+.portal-rating-dialog--new .portal-ticket-rating-star.is-half > span { background: linear-gradient(90deg, #f8ac59 50%, #d9d9d9 50%); }
+.portal-rating-dialog--new .portal-ticket-rating-comment {
+  height: 77px;
+  min-height: 77px;
+  padding: 10px 19px;
+  border: 1px solid #828282;
+  border-radius: 0;
+  background: transparent;
+  font-size: 14px;
+}
+.portal-rating-dialog--new .portal-ticket-rating-actions { justify-content: center; margin-top: 15px; }
+.portal-rating-dialog--new .portal-ticket-rating-actions .primary-button { width: 141px; min-height: 28px; }
+.portal-rating-error { margin: 8px 0 0; color: #b42318; font-size: 12px; }

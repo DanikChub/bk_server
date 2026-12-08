@@ -69,7 +69,7 @@
 .customer-user-rating-dialog{box-sizing:border-box;position:relative;width:min(330px,calc(100vw - 32px));height:267px;min-height:267px;padding:0;display:block;overflow:hidden;background:#eef1f6;border:1px solid #828282;border-radius:5px;box-shadow:none}
 .customer-user-rating-close{position:absolute;top:9px;right:9px;z-index:2;display:grid;place-items:center;width:24px;height:24px;padding:3px;border:1px solid #dde4e8;border-radius:50%;background:#fff;cursor:pointer}
 .customer-user-rating-close img{display:block;width:16px;height:16px}
-.customer-user-rating-input{position:absolute;top:54px;left:50%;transform:translateX(-50%);display:flex;width:231px;height:45px;gap:0}
+.customer-user-rating-input{position:absolute;z-index:1;top:54px;left:50%;transform:translateX(-50%);display:flex;width:231px;height:45px;gap:0}
 .customer-user-rating-input button{display:grid;place-items:center;flex:0 0 47px;width:47px;height:45px;padding:0;border:0;background:transparent;cursor:pointer}
 .customer-user-rating-input button:disabled{cursor:default}
 .customer-user-rating-input span{display:block;width:47px;height:45px;background-color:#d9d9d9;mask-image:url('/design/new/customer-user-rating-stars.svg');mask-repeat:no-repeat;mask-size:231px 45px;mask-position-y:0}
