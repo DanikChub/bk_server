@@ -111,15 +111,15 @@
   width: 61px;
 }
 .customer-directory .details-grid { margin: 0 0 18px; }
-.customer-directory-table { min-width: 1598px; table-layout: fixed; width: 1598px; }
+.customer-directory-table { min-width: 760px; table-layout: fixed; width: 100%; }
 .customer-directory-table th { border-bottom: 2px solid #ddd; padding: 8px; }
 .customer-directory-table td { font-size: 14px; }
 .customer-directory-table td.customer-status-column { padding-left: 22px; }
-.customer-directory-table .customer-status-column { width: 105px; }
-.customer-directory-table .customer-name-column { width: 620px; }
-.customer-directory-table .customer-region-column { width: 244px; }
-.customer-directory-table .customer-packages-column { width: 346px; }
-.customer-directory-table .customer-manager-column { width: 283px; }
+.customer-directory-table .customer-status-column { width: 6.57%; }
+.customer-directory-table .customer-name-column { width: 38.80%; }
+.customer-directory-table .customer-region-column { width: 15.27%; }
+.customer-directory-table .customer-packages-column { width: 21.65%; }
+.customer-directory-table .customer-manager-column { width: 17.71%; overflow-wrap: anywhere; }
 .customer-directory-table td { padding: 6px 8px; }
 .customer-directory-table tbody tr { height: 37px; }
 .customer-status { align-items: center; display: inline-flex; height: 17px; justify-content: center; vertical-align: middle; width: 17px; }
@@ -139,6 +139,14 @@
   padding: 3px 6px;
   white-space: nowrap;
 }
+.customer-directory-table .customer-package-badge {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.customer-directory-table tbody tr:nth-child(even) td { background: #f7f7f7; }
+.customer-directory-table .customer-directory-empty { padding: 18px 8px; }
 .customer-directory-footer { color: #676a6c; justify-content: space-between; margin-left: 5px; margin-right: -16px; padding-top: 29px; }
 .customer-page-size { color: #676a6c; font-size: 13px; gap: 5px; }
 .customer-page-size select {
@@ -163,7 +171,6 @@
 @media (max-width: 700px) {
   .customer-directory { padding: 0 16px 16px; }
   .customer-list-screen { margin-left: 0; margin-right: 0; min-height: 0; }
-  .customer-directory-table { width: 1598px; }
   .customer-directory-table td.customer-status-column { padding-left: 22px; }
   .customer-directory-actions { gap: 8px; }
   .customer-directory-search-actions { gap: 10px; }
