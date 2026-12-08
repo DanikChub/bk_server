@@ -178,16 +178,18 @@
   .customer-directory-footer { align-items: flex-start; flex-direction: column; gap: 12px; }
 }
 .contract-directory { position: relative; }
-.contract-directory-table { min-width: 1598px; table-layout: fixed; }
+.contract-directory-table { min-width: 820px; table-layout: fixed; width: 100%; }
 .contract-directory-table th { border-bottom: 2px solid #ddd; padding: 8px; }
 .contract-directory-table td { border-bottom: 1px solid #e7eaec; padding: 9px 8px; }
 .contract-directory-table tbody tr:nth-child(even) td { background: #f7f7f7; }
-.contract-directory-table .contract-status-column { width: 105px; }
-.contract-directory-table .contract-client-column { width: 620px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.contract-directory-table .contract-name-column { width: 244px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.contract-directory-table .contract-package-column { width: 244px; }
+.contract-directory-table .contract-status-column { width: 6.57%; }
+.contract-directory-table .contract-client-column { width: 38.80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.contract-directory-table .contract-name-column { width: 15.27%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.contract-directory-table .contract-package-column { width: 13.20%; }
 .contract-directory-table .contract-start-column,
-.contract-directory-table .contract-finish-column { width: 209px; white-space: nowrap; }
+.contract-directory-table .contract-finish-column { width: 13.08%; white-space: nowrap; }
+.contract-directory-table td.contract-status-column { padding-left: 22px; }
+.contract-directory-table .contract-number-link { color: #2980b9; }
 .contract-directory-table .customer-package-list { gap: 4px; }
 .contract-directory-table .customer-package-badge {
   display: inline-block;
@@ -252,5 +254,4 @@
   .contract-customer-picker { grid-template-columns: minmax(0, 1fr); }
   .customer-filter-panel { grid-template-columns: minmax(0, 1fr); }
   .contract-filter-panel { grid-template-columns: minmax(0, 1fr); }
-  .contract-directory-table { min-width: 900px; }
 }

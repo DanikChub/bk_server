@@ -135,7 +135,7 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
         </fieldset>
         {(statuses.error || packages.error || tags.error || constraints.error) && <p className="contract-create-error" role="alert">Не удалось загрузить справочники. Обновите страницу и повторите попытку.</p>}
         {!canCreate && auth.data && <p className="contract-create-error" role="alert">Недостаточно прав для создания договора.</p>}
-        <p className="contract-create-error" role="status">{notice}</p>
+        {notice && <p className="contract-create-error" role="status">{notice}</p>}
         <div className="contract-create-actions">
           <Link className="secondary-button" href={`/customers/${encodeURIComponent(customerId)}?tab=contracts`}>Отменить</Link>
           <button className="primary-button" disabled={busy || !canCreate || !statuses.data?.length || !packages.data?.length || !tags.data || !constraints.data}>{busy ? 'Создаём…' : 'Создать'}</button>

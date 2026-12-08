@@ -25,3 +25,41 @@
 .contract-create-error{grid-column:1/-1;margin:8px 0;color:#c0392b}
 @media(max-width:850px){.contract-create-layout{grid-template-columns:1fr}.contract-create-form>label:not(.contract-create-tags),.contract-create-form .contract-create-tags{grid-template-columns:minmax(110px,140px) minmax(0,1fr);gap:10px}.contract-create-limits legend{float:none;width:100%;text-align:left}}
 @media(max-width:520px){.contract-create-form{padding:16px}.contract-create-form>label:not(.contract-create-tags),.contract-create-form .contract-create-tags{grid-template-columns:1fr;gap:5px;text-align:left}.contract-create-limits{gap:10px}}
+
+.contract-create-layout { grid-template-columns: minmax(0, 1fr) minmax(250px, 348px); gap: 30px; }
+.contract-create-form { padding: 28px 25px; }
+.contract-create-form h2 { font-size: 14px; padding: 4px 6px 24px; }
+.contract-create-form > label:not(.contract-create-tags) {
+  grid-template-columns: minmax(140px, 22%) minmax(0, 1fr);
+  gap: 20px;
+  min-height: 66px;
+  padding-right: 28px;
+}
+.contract-create-form > label > input,
+.contract-create-form > label > select {
+  height: 28px;
+  padding-block: 3px;
+  border-color: transparent;
+  background: #f3f3f4;
+  font-family: inherit;
+}
+.contract-create-form > label > :is(input, select):focus-visible { border-color: #1ab394; }
+.contract-create-form .contract-create-limits { min-height: 65px; min-width: 0; }
+.contract-create-limits legend { width: 22%; min-width: 140px; margin-right: 20px; }
+.contract-create-customer { padding: 5px 0; background: transparent; border: 0; }
+.contract-create-customer-packages span { background: #d5e8f5; color: #334557; }
+.contract-create-actions { justify-content: flex-start; padding-top: 24px; }
+.contract-create-actions .primary-button { min-width: 106px; }
+@media (max-width: 1050px) {
+  .contract-create-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .contract-create-customer { padding: 18px; background: #fff; }
+}
+@media (max-width: 520px) {
+  .contract-create-form { padding: 16px; }
+  .contract-create-form > label:not(.contract-create-tags) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    padding: 8px 0;
+  }
+  .contract-create-limits legend { width: auto; margin: 0; }
+}
