@@ -12,7 +12,7 @@ export function ClientLoginPage({
   returnTo: string;
   oidcEnabled: boolean;
 }) {
-  const adapted = usePortalDesign() === "adapted";
+  const design = usePortalDesign();
   if (!oidcEnabled) return <PasswordLoginPage returnTo={returnTo} />;
 
   return (
@@ -21,7 +21,7 @@ export function ClientLoginPage({
         <input type="hidden" name="returnTo" value={returnTo} />
         <h1>
           <img
-            src={`/design/client/${adapted ? "0252a.png" : "52de5.png"}`}
+            src={`/design/client/${design === "adapted" ? "0252a.png" : design === "new" ? "3b323.png" : "52de5.png"}`}
             width={30}
             height={30}
             alt=""
@@ -58,7 +58,7 @@ function PasswordLoginPage({ returnTo }: { returnTo: string }) {
   const [busy, setBusy] = useState(false);
   const [passwordChange, setPasswordChange] = useState(false);
   const [mfaRequired, setMfaRequired] = useState(false);
-  const adapted = usePortalDesign() === "adapted";
+  const design = usePortalDesign();
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -107,7 +107,7 @@ function PasswordLoginPage({ returnTo }: { returnTo: string }) {
       <form method="post" onSubmit={submit}>
         <h1>
           <img
-            src={`/design/client/${adapted ? "0252a.png" : "52de5.png"}`}
+            src={`/design/client/${design === "adapted" ? "0252a.png" : design === "new" ? "3b323.png" : "52de5.png"}`}
             width={30}
             height={30}
             alt=""

@@ -138,3 +138,40 @@
 .portal--new .portal-review-tools{display:none}
 @media(max-width:1000px){.portal-ticket-layout--new{grid-template-columns:minmax(190px,420fr) minmax(0,1230fr)}}
 @media(max-width:700px){.portal-ticket-heading-new>.portal-page-title{min-height:52px;padding:10px 0}.portal-ticket-layout--new{min-height:0}.portal-ticket-layout--new .portal-ticket-nav{padding:12px}.portal-ticket-layout--new .portal-new-question{margin-bottom:12px}}
+.portal-home.new-dashboard { gap: 18px; }
+.new-dashboard .portal-story-carousel { margin-bottom: 0; }
+.new-dashboard .portal-app-tiles { margin: 15px 0; }
+.new-dashboard .portal-app-tiles > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 182px;
+  padding: 14px;
+  background: #d9d9d9;
+  font-size: 16px;
+  font-weight: 600;
+}
+.new-dashboard .portal-news,
+.new-dashboard .portal-library-preview {
+  padding: 22px 24px;
+  background: #fff;
+}
+.new-dashboard .portal-library-preview { margin-top: 15px; }
+.new-dashboard .portal-news h2,
+.new-dashboard .portal-library-preview h2 { padding: 0; }
+.new-dashboard .portal-news > div,
+.new-dashboard .portal-library-preview ul { min-height: 0; padding: 0; }
+.new-dashboard .portal-news ul { padding-inline-start: 24px; }
+.new-dashboard .portal-news .portal-muted-link { margin-inline-start: 0; }
+.portal--new .portal-login input { padding-inline: 19px; }
+.portal--new .portal-login input::placeholder { color: #a7b1c2; font-weight: 600; }
+.portal--new .portal-login p { font-weight: 600; }
+
+@media (max-width: 1300px) {
+  .new-dashboard .portal-app-tiles > span { min-height: 140px; font-size: 14px; }
+}
+@media (max-width: 1000px) {
+  .portal-home.new-dashboard { gap: 12px; }
+  .new-dashboard .portal-app-tiles > span { min-height: 100px; font-size: 12px; }
+}

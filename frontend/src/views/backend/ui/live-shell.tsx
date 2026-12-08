@@ -5,7 +5,6 @@ import { ShieldCheck } from 'lucide-react';
 import { useRouter,usePathname } from 'next/navigation';
 import { useApi } from './live-staff';
 import { NewDesignIcon } from '@/shared/ui/design-icon/new-design-icon';
-import { PageHeading } from '@/shared/ui/page-heading/page-heading';
 import { NewsStories, ServiceStories } from '@/views/client-portal/ui/story-carousels';
 type Identity={userName:string;tenantId:string|null;roles:string[];permissions:string[]};
 type Profile={user:Record<string,unknown>;profile:Record<string,unknown>|null};
@@ -23,18 +22,67 @@ export function LiveSidebar({collapsed,hidden,onNavigate}:{collapsed:boolean;hid
   const person=profile.data?.profile,full=person?[person.LastName,person.FirstName,person.MiddleName].filter(Boolean).join(' '):me.data?.userName??'Личный кабинет';
   return <aside className="sidebar live-staff-sidebar" aria-label="Основная навигация" id="app-sidebar" inert={hidden}><div className="sidebar-profile"><span className="live-sidebar-avatar">{person?.UserAvatarFileId?<img src="/api/v1/profile/avatar" alt="" width={48} height={48}/>:<span>{full.slice(0,1).toUpperCase()}</span>}</span><strong>{full}</strong></div><nav className="sidebar-nav">{links.filter(([, , ,permission])=>can(permission)).map(([title,path,icon])=><Link href={path} key={path} onClick={onNavigate} title={collapsed?title:undefined} aria-current={active(path)?'page':undefined} className={`sidebar-link ${active(path)?'sidebar-link--active':''}`}><NewDesignIcon className="design-icon" file={icon}/><span>{title}</span></Link>)}<Link href="/security" onClick={onNavigate} title={collapsed?"Безопасность":undefined} aria-current={active('/security')?'page':undefined} className={`sidebar-link ${active('/security')?'sidebar-link--active':''}`}><ShieldCheck className="design-icon"/><span>Безопасность</span></Link>{administration.length>0&&<details className={`sidebar-administration ${administration.some(([,path])=>active(path))?'sidebar-administration--active':''}`}><summary className="sidebar-link"><NewDesignIcon className="design-icon" file="89db5.svg"/><span>Администрирование</span><span className="sidebar-chevron" aria-hidden="true"><NewDesignIcon file="51e1e.svg"/></span></summary><div className="sidebar-submenu">{administration.map(([title,path])=><Link href={path} key={path} onClick={onNavigate} aria-current={active(path)?'page':undefined}>{title}</Link>)}</div></details>}<a className="sidebar-link" href="https://bk.kv34.ru/" target="_blank" rel="noreferrer"><NewDesignIcon className="design-icon" file="0de97.svg"/><span>Библиотека консультаций</span></a><Link href="/about" className="sidebar-link" onClick={onNavigate}><NewDesignIcon className="design-icon" file="845d1.svg"/><span>О программе</span></Link></nav><footer className="sidebar-footer"><a href="tel:88005505690" className="sidebar-hotline"><img src="/design/client/cc5b5.png" alt="" width={29} height={29}/><span>Горячая линия<br/>8 800 550 5690</span></a><a className="sidebar-website" href="https://консалтинг-волга.рф" target="_blank" rel="noreferrer">консалтинг-волга.рф</a></footer></aside>;
 }
-export function LiveHome(){
-  const tickets=useApi<{items:Record<string,unknown>[];totalCount:number}>('tickets?take=5');
-  const news=useApi<{items:Record<string,unknown>[]}>("content/news?page=0&take=5",'nest');
-  const articles=useApi<{items:Record<string,unknown>[]}>("content/articles?page=0&take=5",'nest');
-  const providerFields=(item:Record<string,unknown>)=>(item.attributes&&typeof item.attributes==='object'?item.attributes:item) as Record<string,unknown>;
-  const providerTitle=(item:Record<string,unknown>)=>String(providerFields(item).title??providerFields(item).Title??'');
-  const providerSlug=(item:Record<string,unknown>)=>String(providerFields(item).slug??providerFields(item).Slug??'');
-  const library='https://bk.kv34.ru/';
-  return <div className="staff-home"><PageHeading title="Главная"/><div className="staff-home-columns">
-    <main className="staff-home-primary"><NewsStories/><nav className="staff-home-apps" aria-label="Сервисы"><span>Калькуляторы</span><span>Классификаторы</span><span>Справки</span><Link href="/calendar">Мой календарь</Link></nav>
-      <section className="panel staff-home-section"><h2>Главное:</h2>{news.error?<p role="status">Новости временно недоступны.</p>:<ul>{news.data?.items.map((item,index)=>{const title=providerTitle(item);const slug=providerSlug(item);return <li key={String(item.id??item.Id??index)}><a href={`${library}news/${encodeURIComponent(slug)}`} target="_blank" rel="noreferrer">{title}</a></li>;})}</ul>}<a className="staff-home-muted-link" href={`${library}news`} target="_blank" rel="noreferrer">Читать все новости</a></section>
-      <section className="panel staff-home-section"><h2>Последние заявки {tickets.data?`(${tickets.data.totalCount})`:''}</h2>{tickets.error?<p role="alert">{tickets.error} <Link href="/client/login">Войти</Link></p>:<ul>{tickets.data?.items.map(t=><li key={String(t.Id)}><Link href={'/tickets/'+t.Id}>№ {String(t.Id)} — {String(t.Subject)}</Link></li>)}</ul>}</section>
-    </main><aside className="staff-home-secondary"><ServiceStories/><section className="panel staff-home-section"><h2>Библиотека консультаций</h2>{articles.error?<p role="status">Материалы временно недоступны.</p>:<ul>{articles.data?.items.map((item,index)=>{const title=providerTitle(item);const slug=providerSlug(item);return <li key={String(item.id??item.Id??index)}><a href={`${library}posts/${encodeURIComponent(slug)}`} target="_blank" rel="noreferrer">{title}</a></li>;})}</ul>}<a className="staff-home-muted-link" href={library} target="_blank" rel="noreferrer">Открыть библиотеку консультаций</a></section></aside>
-  </div></div>;
+const libraryUrl = 'https://bk.kv34.ru/';
+const articleIcons = ['a9517.png', '6fc9d.png', 'a9517.png', '7952f.png', '62246.png'];
+
+function contentFields(item: Record<string, unknown>) {
+  const fields = item.attributes && typeof item.attributes === 'object'
+    ? item.attributes as Record<string, unknown>
+    : item;
+  return { title: String(fields.title ?? fields.Title ?? ''), slug: String(fields.slug ?? fields.Slug ?? '') };
+}
+
+export function LiveHome() {
+  const tickets = useApi<{ items: Record<string, unknown>[]; totalCount: number }>('tickets?take=5');
+  const news = useApi<{ items: Record<string, unknown>[] }>('content/news?page=0&take=5', 'nest');
+  const articles = useApi<{ items: Record<string, unknown>[] }>('content/articles?page=0&take=5', 'nest');
+
+  return (
+    <div className="staff-home">
+      <h1 className="sr-only">Главная</h1>
+      <div className="portal-home new-dashboard">
+        <div className="portal-home-left">
+          <NewsStories />
+          <nav className="portal-app-tiles" aria-label="Сервисы">
+            <span>Калькуляторы</span>
+            <span>Справки</span>
+            <Link href="/calendar">Мой календарь</Link>
+          </nav>
+          <section className="portal-news">
+            <h2>Главное:</h2>
+            <div>
+              {news.error && <p role="status">Новости временно недоступны.</p>}
+              <ul>{news.data?.items.map((item, index) => {
+                const { title, slug } = contentFields(item);
+                return <li key={String(item.id ?? item.Id ?? index)}><a href={`${libraryUrl}news/${encodeURIComponent(slug)}`} target="_blank" rel="noreferrer">{title}</a></li>;
+              })}</ul>
+              <a className="portal-muted-link" href={`${libraryUrl}news`} target="_blank" rel="noreferrer">Читать все новости</a>
+            </div>
+          </section>
+        </div>
+        <div className="portal-home-right">
+          <ServiceStories />
+          <section className="portal-library-preview">
+            <h2><a href={libraryUrl} target="_blank" rel="noreferrer">Библиотека консультаций:</a></h2>
+            {articles.error && <p role="status">Материалы временно недоступны.</p>}
+            <ul>{articles.data?.items.map((item, index) => {
+              const { title, slug } = contentFields(item);
+              return <li key={String(item.id ?? item.Id ?? index)}>
+                <img src={`/design/client/${articleIcons[index % articleIcons.length]}`} width={57} height={59} alt="" />
+                <a href={`${libraryUrl}posts/${encodeURIComponent(slug)}`} target="_blank" rel="noreferrer">{title}</a>
+              </li>;
+            })}</ul>
+          </section>
+        </div>
+      </div>
+      <section className="panel staff-home-section staff-home-recent-tickets">
+        <h2>Последние заявки {tickets.data ? `(${tickets.data.totalCount})` : ''}</h2>
+        {tickets.error ? <p role="alert">{tickets.error} <Link href="/client/login">Войти</Link></p> : (
+          <ul>{tickets.data?.items.map(ticket => (
+            <li key={String(ticket.Id)}><Link href={`/tickets/${ticket.Id}`}>№ {String(ticket.Id)} — {String(ticket.Subject)}</Link></li>
+          ))}</ul>
+        )}
+      </section>
+    </div>
+  );
 }

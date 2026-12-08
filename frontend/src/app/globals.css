@@ -173,17 +173,11 @@ button { cursor:pointer; }
 
 .sidebar-demo-avatar { display:flex; align-items:center; justify-content:center; width:48px; height:48px; border-radius:50%; color:#fff; background:#526777; }
 
-.staff-home-columns { align-items:start; display:grid; gap:20px; grid-template-columns:minmax(0,1fr) minmax(280px,340px); }
-.staff-home-primary,.staff-home-secondary { min-width:0; }
-.staff-home-apps { display:grid; gap:10px; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0 0 18px; }
-.staff-home-apps>* { align-items:center; background:#fff; border:1px solid var(--line); border-radius:3px; color:#536271; display:flex; justify-content:center; min-height:54px; padding:10px; text-align:center; }
-.staff-home-apps a { color:#337ab7; }
+.staff-home-recent-tickets { margin-top:16px; }
 .staff-home-section h2 { color:#334557; font-size:17px; margin:0 0 12px; }
 .staff-home-section ul { list-style:none; margin:0; padding:0; }
 .staff-home-section li { border-bottom:1px solid #edf0f2; padding:9px 0; }
 .staff-home-section li:last-child { border-bottom:0; }
 .staff-home-section a { color:#536271; }
 .staff-home-section .staff-home-muted-link { color:#676a6c; display:inline-block; font-size:13px; margin-top:10px; }
-@media(max-width:900px) { .staff-home-columns { grid-template-columns:1fr; } .staff-home-secondary { display:grid; gap:16px; grid-template-columns:1fr 1fr; } }
-@media(max-width:600px) { .staff-home-apps { grid-template-columns:repeat(2,minmax(0,1fr)); } .staff-home-secondary { grid-template-columns:1fr; } }
 .live-staff-sidebar .new-design-icon,.topbar .new-design-icon{transform:scaleY(-1)}
