@@ -1,11 +1,11 @@
 .employee-directory-panel { padding: 0 24px 18px; }
-.employee-directory-toolbar { align-items: center; display: flex; gap: 12px; justify-content: flex-start; min-height: 82px; }
+.employee-directory-toolbar { align-items: center; display: flex; gap: 22px; justify-content: flex-start; min-height: 82px; }
 .employee-directory-excel,
 .employee-directory-filter { align-items: center; background: #fff; border: 1px solid #ababab; border-radius: 3px; color: #828282; display: inline-flex; font: 400 12px/18px "Open Sans", Arial, sans-serif; height: 28px; justify-content: center; text-decoration: none; }
 .employee-directory-excel { gap: 6px; padding: 0 8px; }
-.employee-directory-search-tools { align-items: center; display: flex; gap: 12px; margin-left: auto; }
+.employee-directory-search-tools { align-items: center; display: flex; gap: 20px; margin-left: auto; }
 .employee-directory-filter-wrap { position: relative; }
-.employee-directory-filter { height: 28px; width: 28px; }
+.employee-directory-filter { height: 28px; width: 36px; }
 .employee-directory-icon { background-position: center; background-repeat: no-repeat; background-size: contain; display: inline-block; flex: 0 0 auto; }
 .employee-directory-icon.excel { background-image: url("/design/new/employee-excel.svg"); height: 16px; width: 16px; }
 .employee-directory-icon.filter { background-image: url("/design/new/employee-filter.svg"); height: 16px; width: 16px; }
@@ -17,7 +17,7 @@
 .employee-directory-filter-menu { background: #fff; border: 1px solid #e7eaec; box-shadow: 0 3px 8px #0002; display: grid; min-width: 150px; padding: 4px; position: absolute; right: 0; top: 32px; z-index: 4; }
 .employee-directory-filter-menu button { background: #fff; border: 0; color: #676a6c; cursor: pointer; font: 400 13px/28px "Open Sans", Arial, sans-serif; padding: 0 8px; text-align: left; }
 .employee-directory-filter-menu button[aria-pressed="true"], .employee-directory-filter-menu button:hover { background: #f3f3f4; }
-.employee-directory-table { border-collapse: collapse; table-layout: fixed; width: 100%; }
+.employee-directory-table { border-collapse: collapse; min-width: 760px; table-layout: fixed; width: 100%; }
 .employee-directory-table th { border-bottom: 2px solid #ddd; color: #676a6c; font: 700 13px/18.57px "Open Sans", Arial, sans-serif; height: 35px; padding: 0 8px; text-align: left; }
 .employee-directory-table td { border-bottom: 1px solid #e7eaec; color: #676a6c; font: 400 13px/18.57px "Open Sans", Arial, sans-serif; height: 37px; overflow: hidden; padding: 0 8px; text-overflow: ellipsis; white-space: nowrap; }
 .employee-directory-table tbody tr:nth-child(even) { background: #f7f7f7; }
@@ -27,7 +27,7 @@
 .employee-directory-table th:nth-child(4), .employee-directory-table td:nth-child(4) { width: 15.64%; }
 .employee-directory-table th:nth-child(5), .employee-directory-table td:nth-child(5) { width: 15.64%; }
 .employee-directory-table th:nth-child(6), .employee-directory-table td:nth-child(6) { width: 13.77%; }
-.employee-directory-status { background-position: center; background-repeat: no-repeat; background-size: contain; display: block; height: 17px; margin: auto; width: 17px; }
+.employee-directory-status { background-position: center; background-repeat: no-repeat; background-size: contain; display: block; height: 17px; margin-left: 13px; width: 17px; }
 .employee-directory-status.active { background-image: url("/design/new/employee-active.svg"); }
 .employee-directory-status.inactive { background-image: url("/design/new/employee-inactive.svg"); }
 .employee-directory-footer { align-items: center; display: flex; justify-content: space-between; }
@@ -42,9 +42,9 @@
 @media (max-width: 720px) {
   .employee-directory-panel { padding: 0 12px 16px; }
   .employee-directory-toolbar { align-items: stretch; flex-wrap: wrap; padding: 14px 0; }
-  .employee-directory-search-tools { flex: 1 1 100%; }
+  .employee-directory-search-tools { flex: 1 1 100%; margin-left: 0; }
   .employee-directory-search { flex: 1; width: auto; }
-  .employee-directory-table { min-width: 850px; }
+  .employee-directory-filter-menu { left: 0; right: auto; }
   .employee-create-form { grid-template-columns: minmax(0, 1fr); padding: 14px; }
   .employee-directory-footer { align-items: flex-start; flex-direction: column; gap: 10px; }
 }

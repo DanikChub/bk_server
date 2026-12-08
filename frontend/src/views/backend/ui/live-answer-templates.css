@@ -18,7 +18,7 @@
   min-height: 82px;
 }
 .answer-template-actions {
-  gap: 12px;
+  gap: 22px;
 }
 .answer-template-excel,
 .answer-template-filter {
@@ -80,14 +80,14 @@
   padding: 0 12px;
 }
 .answer-template-search-tools {
-  gap: 12px;
+  gap: 20px;
 }
 .answer-template-filter-wrap {
   position: relative;
 }
 .answer-template-filter {
   height: 28px;
-  width: 28px;
+  width: 36px;
 }
 .answer-template-filter-menu {
   background: white;
@@ -160,6 +160,7 @@
 }
 .answer-template-table {
   border-collapse: collapse;
+  min-width: 720px;
   table-layout: fixed;
   width: 100%;
 }
@@ -215,7 +216,7 @@
   background-size: contain;
   display: block;
   height: 17px;
-  margin: auto;
+  margin-left: 13px;
   width: 17px;
 }
 .answer-template-status.is-active {
@@ -225,7 +226,7 @@
   background-image: url("/design/new/answer-template-inactive.svg");
 }
 .answer-template-description {
-  font-weight: 600 !important;
+  color: #676a6c;
 }
 .answer-template-row-action {
   align-items: center;
@@ -422,8 +423,9 @@
     flex: 1;
     width: auto;
   }
-  .answer-template-table {
-    min-width: 850px;
+  .answer-template-filter-menu {
+    left: 0;
+    right: auto;
   }
   @media (hover: none) {
     .answer-template-delete-action {

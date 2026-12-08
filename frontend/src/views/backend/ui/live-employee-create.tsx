@@ -81,7 +81,7 @@ export function LiveEmployeeCreate() {
   if (identity.data && !canCreate) return <section className="panel" role="alert"><p>Недостаточно прав для создания сотрудника.</p><Link href="/employees">К списку сотрудников</Link></section>;
 
   return <div>
-    <PageHeading title="Новый сотрудник" breadcrumbs={[{ label: 'Главная', href: '/' }, { label: 'Администрирование' }, { label: 'Сотрудники КВ', href: '/employees' }, { label: 'Новый сотрудник' }]} />
+    <PageHeading title="Новый сотрудник" breadcrumbs={[{ label: 'Администрирование' }, { label: 'Сотрудники КВ', href: '/employees' }, { label: 'Новый сотрудник' }]} />
     <section className="panel employee-create-page">
       <form className="employee-create-page-form" onSubmit={create}>
         <h2 className="employee-create-page-heading">Новый сотрудник:</h2>
