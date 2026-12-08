@@ -61,3 +61,10 @@
 .ticket-created-events h3 { margin: 0 0 7px; font-size: inherit; font-weight: 600; text-decoration: underline; }
 .ticket-created-events ul { list-style: none; padding: 0; margin: 0; }
 .ticket-created-events li + li { margin-top: 5px; }
+.ticket-summary-box .ticket-summary-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ticket-summary-author > .new-design-icon { width: 30px; height: 34px; object-fit: contain; }
+.ticket-summary-author > div { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

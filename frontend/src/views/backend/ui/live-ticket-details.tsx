@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { nestBackend, nestBackendForm, useApi } from "./live-staff";
 import { backend } from "@/entities/client-portal/api/http-repository";
@@ -9,6 +9,7 @@ import { NewDesignIcon } from "@/shared/ui/design-icon/new-design-icon";
 import { TicketConversation } from "@/widgets/ticket-details/ui/ticket-conversation";
 import { saveTicketRightMenu } from "./ticket-right-menu-save";
 import { ticketSpecialistOptions } from "../model/ticket-specialists";
+import { ticketStatusIconFile } from "@/widgets/tickets-list/model/query";
 import {
   LiveMessageComposer,
   type LiveComposeInput,
@@ -81,6 +82,7 @@ const adminPolicies = [
   "Calendar.Create",
 ];
 export function LiveTicketDetails({ id }: { id: string }) {
+  const employeeView = usePathname().startsWith("/employee/");
   const router = useRouter(),
     { data: t, error, reload } = useApi<Details>("tickets/" + id, "nest"),
     me = useApi<Me>("me"),
@@ -389,21 +391,15 @@ export function LiveTicketDetails({ id }: { id: string }) {
         .map(attachment),
     })),
   ];
-  const start = Date.parse(text(t.CreationTime)),
-    end = Date.parse(text(t.DueDate)),
-    progress =
-      end > start
-        ? Math.max(
-            0,
-            Math.min(100, Math.round(((now - start) / (end - start)) * 100)),
-          )
-        : 100;
-  const statusIcon =
-    t.status?.Name === "Answered"
-      ? "26ca3.svg"
-      : t.status?.Name === "New"
-        ? "8156e.svg"
-        : "c56eb.svg";
+  const start = Date.parse(text(t.CreationTime));
+  const end = Date.parse(text(t.DueDate));
+  const progress = !Number.isFinite(end) ? null
+    : now >= end ? 100
+    : end <= start || !Number.isFinite(start) ? 0
+    : Math.max(0, Math.min(99, Math.round(((now - start) / (end - start)) * 100)));
+  const deadlineClass = progress === 100 ? " deadline-danger"
+    : progress !== null && progress >= 50 ? " deadline-warning" : "";
+  const statusName = text(t.status?.DisplayName ?? t.status?.Name);
   async function editMessage(value: string) {
     if (!editing) return;
     if (editing.id === "initial")
@@ -425,7 +421,7 @@ export function LiveTicketDetails({ id }: { id: string }) {
       <PageHeading
         title={`Заявка ${ticketLabel}`}
         breadcrumbs={[
-          { label: "Заявки", href: "/tickets" },
+          { label: "Заявки", href: employeeView ? "/employee/tickets" : "/tickets" },
           { label: `Заявка ${ticketLabel}` },
         ]}
       />
@@ -436,30 +432,37 @@ export function LiveTicketDetails({ id }: { id: string }) {
               <div className="ticket-status-row">
                 <span>Статус заявки:</span>
                 <span
-                  title={text(t.status?.DisplayName)}
+                  title={statusName}
                   className="summary-status-icon"
                 >
-                  <NewDesignIcon file={statusIcon} />
+                  <NewDesignIcon file={ticketStatusIconFile(text(t.status?.Name))} />
+                  <span className="sr-only">{statusName}</span>
                 </span>
                 <span>Срок исполнения:</span>
+                {progress === null ? <small>Не указан</small> : <>
                 <small>{progress}%</small>
                 <div
-                  className="deadline-track"
+                  className={`deadline-track${deadlineClass}`}
                   role="progressbar"
                   aria-label="Истекшая доля срока исполнения"
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={progress}
+                  title={`Срок: ${date(t.DueDate)}`}
                 >
                   <span style={{ width: progress + "%" }} />
                 </div>
+                </>}
               </div>
               <dl>
                 <div>
                   <dt>Автор:</dt>
-                  <dd>
-                    {name(t.creator)}
-                    <small>{text(t.creator?.JobPost)}</small>
+                  <dd className="ticket-summary-author">
+                    <NewDesignIcon file="employee-avatar-person.svg" />
+                    <div>
+                      {name(t.creator) || "Не указан"}
+                      <small>{text(t.creator?.JobPost)}</small>
+                    </div>
                   </dd>
                 </div>
                 <div>
