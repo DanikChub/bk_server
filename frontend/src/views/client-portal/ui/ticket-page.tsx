@@ -13,11 +13,12 @@ import { LiveMessageComposer } from "@/widgets/ticket-details/ui/live-message-co
 import { NewDesignIcon } from "@/shared/ui/design-icon/new-design-icon";
 import {
   AttachmentList,
+  date,
   dateTime,
   PortalBadge,
   PortalTicketLayout,
 } from "./portal-common";
-import { PortalLink } from "@/shared/lib/client-design";
+import { PortalLink, usePortalDesign } from "@/shared/lib/client-design";
 import { PortalDialog } from "./portal-dialog";
 import { nestBackend } from "@/entities/client-portal/api/http-repository";
 import {
@@ -29,6 +30,7 @@ import "@/views/backend/ui/live-ticket-details.css";
 import "./client-ticket.css";
 import "./client-history-message.css";
 export function ClientTicketPage() {
+  const isNewDesign = usePortalDesign() === "new";
   const { data, repository, reload } = usePortal(),
     id = useSearchParams().get("id"),
     ticket = data?.tickets.find((t) => t.id === id);
@@ -177,15 +179,21 @@ export function ClientTicketPage() {
         ...(ticketConversation?.messages ?? []),
       ].filter((m) => m.text.trim() || m.attachments.length)
     : [];
+  const ticketNumber = ticket && /^\d+$/.test(ticket.id)
+    ? ticket.id.replace(/\B(?=(\d{3})+$)/g, " ")
+    : ticket?.id;
+  const showMessageAuthors = isNewDesign && messages.some(
+    (message) => message.kind === "reply" && message.author.trim(),
+  );
   return (
     <PortalState>
-      <div className="new-client-ticket">
+      <div className={`new-client-ticket${isNewDesign ? " client-ticket--new" : ""}`}>
         <header className="client-ticket-heading">
-          <h1>Заявка {ticket?.id ?? ""}</h1>
-          <nav>
+          <h1>Заявка {(isNewDesign ? ticketNumber : ticket?.id) ?? ""}</h1>
+          <nav aria-label="Навигационная цепочка">
             <PortalLink href="/client">Главная</PortalLink> /{" "}
-            <PortalLink href="/client/tickets">Мои заявки</PortalLink> / Заявка{" "}
-            {ticket?.id}
+            <PortalLink href="/client/tickets">Мои заявки</PortalLink> /{" "}
+            <span aria-current="page">Заявка {isNewDesign ? ticketNumber : ticket?.id}</span>
           </nav>
         </header>
         {ticket ? (
@@ -194,7 +202,7 @@ export function ClientTicketPage() {
               <dl>
                 <div>
                   <dt>Дата создания:</dt>
-                  <dd>{dateTime(ticket.createdAt)}</dd>
+                  <dd title={dateTime(ticket.createdAt)}>{isNewDesign ? date(ticket.createdAt) : dateTime(ticket.createdAt)}</dd>
                 </div>
                 <div>
                   <dt>Статус:</dt>
@@ -338,7 +346,7 @@ export function ClientTicketPage() {
             </div>
             <section className="client-ticket-chat">
               <div
-                className="client-chat-scroll"
+                className={`client-chat-scroll${showMessageAuthors ? " client-chat-scroll--authored" : ""}`}
                 role="log"
                 aria-label="Переписка по заявке"
               >
@@ -361,16 +369,25 @@ export function ClientTicketPage() {
                       <article
                         className={`client-chat-message client-chat-message--${m.kind ?? "reply"}`}
                       >
+                        {showMessageAuthors && m.author && (
+                          <header className="client-chat-author">
+                            <span className="client-chat-author-avatar" aria-hidden="true">{Array.from(m.author.trim())[0]}</span>
+                            <div>
+                              <strong>{m.author}</strong>
+                              <time dateTime={m.createdAt}>{dateTime(m.createdAt)}</time>
+                            </div>
+                          </header>
+                        )}
                         <div className="client-chat-bubble">
-                          <span className="sr-only">{m.author}: </span>
+                          {(!showMessageAuthors || !m.author) && <span className="sr-only">{m.author}: </span>}
                           <ExpandableHistoryMessage text={m.text} />
-                          <time>
+                          {(!showMessageAuthors || !m.author) && <time dateTime={m.createdAt}>
                             {new Date(m.createdAt).toLocaleTimeString("ru-RU", {
                               timeZone: "Europe/Moscow",
                               hour: "2-digit",
                               minute: "2-digit",
                             })}
-                          </time>
+                          </time>}
                         </div>
                         <AttachmentList attachments={m.attachments} />
                         {process.env.NEXT_PUBLIC_DATA_MODE !== "demo" &&
