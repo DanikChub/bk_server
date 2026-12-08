@@ -45,3 +45,49 @@
 @media(max-width:1100px){.customer-statistics-toolbar{align-items:flex-start;flex-direction:column;gap:12px;padding:0 0 15px}.customer-statistics-period{flex-wrap:wrap}}
 @media(max-width:850px){.customer-statistics-table{min-width:720px}}
 @media(max-width:650px){.customer-event-row{grid-template-columns:44px minmax(0,1fr);gap:8px;padding:8px 6px}.customer-event-day-toggle{padding-inline:7px}.customer-event-pagination{align-items:flex-start;flex-direction:column}}
+.customer-profile-layout > div { min-width: 0; }
+.customer-profile-tabs a {
+  display: grid;
+  place-items: center;
+  min-width: 145px;
+  min-height: 35px;
+  margin-bottom: -1px;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px 5px 0 0;
+  background: #fff;
+  color: #676a6c;
+  font-size: 13px;
+  text-decoration: none;
+}
+.customer-profile-tabs a[aria-current="page"] { background: #ddd; font-weight: 600; }
+@media (max-width: 1500px) {
+  .customer-profile-tabs a { min-width: 0; flex: 1; }
+}
+.customer-profile-summary[hidden] { display: none; }
+.customer-profile-summary-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  min-height: 30px;
+  border: 0;
+  background: transparent;
+  color: #a7b1c2;
+}
+.customer-profile-summary-toggle[aria-expanded="false"] .new-design-icon { transform: none; }
+.customer-profile-tabheading .customer-profile-add { background: #1ab394; border-color: #1ab394; }
+.customer-profile-content--users .customer-profile-tabheading,
+.customer-profile-content--contracts .customer-profile-tabheading { gap: 12px; margin-bottom: 22px; }
+.customer-profile-content--events { min-height: 0; }
+.customer-event-day-toggle { min-height: 42px; border-bottom: 1px solid #a7b1c2; background: #fff; color: #334557; }
+.customer-event-chevron { border-right-color: #a7b1c2; border-bottom-color: #a7b1c2; }
+.customer-event-row:nth-child(even) { background: #f3f3f4; }
+.customer-statistics-toolbar { min-height: 62px; align-items: flex-start; }
+.customer-statistics-table-wrap { height: min(488px, 60vh); max-height: none; }
+.customer-statistics-table thead th { background: #fff; border-bottom: 2px solid #dde4e8; }
+@media (max-width: 650px) {
+  .customer-profile-tabs a { flex: auto; }
+  .customer-profile-content--users .customer-profile-tabheading,
+  .customer-profile-content--contracts .customer-profile-tabheading { gap: 8px; }
+  .customer-statistics-table-wrap { max-height: 60vh; }
+}

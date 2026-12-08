@@ -139,7 +139,8 @@ export function LiveCustomerDetails({ id, initialTab = 'tickets' }: { id: string
   const packages = useApi<ServicePackage[]>(`customers/${id}/service-packages`, 'nest');
   const auth = useApi<{ permissions: string[] }>('auth/me', 'nest');
   const allowedTabs = ['tickets', 'users', 'statistics', 'contracts', 'events', 'managers'];
-  const [tab, setTab] = useState(allowedTabs.includes(initialTab) ? initialTab : 'tickets');
+  const tab = allowedTabs.includes(initialTab) ? initialTab : 'tickets';
+  const [summaryExpanded, setSummaryExpanded] = useState(true);
   const customer = customerData ? {
     ShortName: customerData.shortName,
     LongName: customerData.longName,
@@ -172,22 +173,33 @@ export function LiveCustomerDetails({ id, initialTab = 'tickets' }: { id: string
   if (auth.data?.permissions.includes('ManagerManagement.Get')) {
     tabs.push(['managers', 'Менеджеры']);
   }
+  const customerName = text(customer.LongName || customer.ShortName);
+  const tabTitle = tabs.find(([key]) => key === tab)?.[1];
 
   return (
     <div className="customer-profile">
       <PageHeading
         title="Профиль клиента"
-        breadcrumbs={[{ label: 'Клиенты', href: '/customers' }, { label: text(customer.ShortName) }]}
+        breadcrumbs={[
+          { label: 'Клиенты', href: '/customers' },
+          { label: customerName, href: tab === 'tickets' ? undefined : `/customers/${encodeURIComponent(id)}` },
+          ...(tab !== 'tickets' && tabTitle ? [{ label: tabTitle }] : []),
+        ]}
       />
       <div className="customer-profile-layout">
         <div>
           <header className="customer-profile-heading">
-            <h2>{text(customer.LongName)}</h2>
-            <Link href={edit} aria-label="Редактировать клиента" title="Редактировать клиента">
-              <NewDesignIcon file="642cb.svg" />
-            </Link>
+            <h2>{customerName}</h2>
+            {tab === 'tickets' && <button
+              type="button"
+              className="customer-profile-summary-toggle"
+              aria-expanded={summaryExpanded}
+              aria-controls="customer-profile-summary"
+              aria-label={summaryExpanded ? 'Свернуть сведения о клиенте' : 'Развернуть сведения о клиенте'}
+              onClick={() => setSummaryExpanded((expanded) => !expanded)}
+            ><NewDesignIcon file="642cb.svg" /></button>}
           </header>
-          <div className="customer-profile-summary">
+          {tab === 'tickets' && <div id="customer-profile-summary" className="customer-profile-summary" hidden={!summaryExpanded}>
             <dl>
               <div>
                 <dt>Статус:</dt>
@@ -234,17 +246,18 @@ export function LiveCustomerDetails({ id, initialTab = 'tickets' }: { id: string
                 </Link>
               </div>
             </dl>
-          </div>
-          <section className="panel customer-profile-content">
+          </div>}
+          <section className={`panel customer-profile-content customer-profile-content--${tab}`}>
             <nav className="customer-profile-tabs" aria-label="Разделы клиента">
               {tabs.map(([key, title]) => (
-                <button
+                <Link
                   key={key}
                   aria-current={tab === key ? 'page' : undefined}
-                  onClick={() => setTab(key)}
+                  href={key === 'tickets' ? `/customers/${encodeURIComponent(id)}` : `/customers/${encodeURIComponent(id)}?tab=${key}`}
+                  scroll={false}
                 >
                   {title}
-                </button>
+                </Link>
               ))}
             </nav>
             <CustomerTab key={id + tab} id={id} tab={tab} />
@@ -450,11 +463,11 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
   return (
     <>
       <div className="customer-profile-tabheading">
-        <h3>{title} ({total})</h3>
+        <h3 className={tab === 'users' || tab === 'contracts' ? 'sr-only' : undefined}>{title} ({total})</h3>
+        {tab === 'users' && canCreateUser && <Link href={`/customers/${id}/users/new`} className="primary-button customer-profile-add">Добавить пользователя</Link>}
+        {tab === 'contracts' && <Link href={`/customers/${encodeURIComponent(id)}/contracts/new`} className="primary-button customer-profile-add">Добавить договор</Link>}
         {tab === 'users' && <a className="secondary-button" download href={`/api/v1/reports/customer-users?customerId=${encodeURIComponent(id)}`}>Открыть в Excel</a>}
         {tab === 'contracts' && <a className="secondary-button" download href={`/api/v1/reports/contracts?tenantId=${encodeURIComponent(id)}`}>Открыть в Excel</a>}
-        {tab === 'users' && canCreateUser && <Link href={`/customers/${id}/users/new`} className="primary-button">Добавить пользователя</Link>}
-        {tab === 'contracts' && <Link href={`/customers/${encodeURIComponent(id)}/contracts/new`} className="primary-button">Добавить договор</Link>}
         {tab === 'contracts' && <button type="button" className="secondary-button" aria-expanded={contractFiltersOpen} onClick={() => setContractFiltersOpen((open) => !open)}>Фильтры{Number(Boolean(contractStatusId)) + Number(Boolean(contractStartDate)) + Number(Boolean(contractFinishDate)) ? ` (${Number(Boolean(contractStatusId)) + Number(Boolean(contractStartDate)) + Number(Boolean(contractFinishDate))})` : ''}</button>}
         <form className="inline-search" onSubmit={(event) => { event.preventDefault(); setQuery(search); setPage(0); }}>
           <input
