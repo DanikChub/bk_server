@@ -31,3 +31,24 @@
 .customer-user-create-layout .customer-user-panel footer>div{justify-content:flex-start}
 @media(max-width:760px){.customer-user-create-layout .customer-user-panel form fieldset>label,.customer-user-create-layout .customer-user-panel form fieldset>.customer-user-readonly-field{grid-template-columns:115px minmax(0,1fr);column-gap:10px}}
 @media(max-width:420px){.customer-user-create-layout .customer-user-panel form fieldset>label,.customer-user-create-layout .customer-user-panel form fieldset>.customer-user-readonly-field{grid-template-columns:1fr;gap:6px;justify-items:stretch;text-align:left;padding:8px 0}.customer-user-create-layout .customer-user-phones-field>.customer-user-phone-list,.customer-user-create-layout .customer-user-create-password>span,.customer-user-create-layout .customer-user-create-password>.customer-user-generate-password{grid-column:1}}
+
+@media (min-width: 1051px) {
+  .customer-user-create-layout { grid-template-columns: minmax(0, 1fr) minmax(220px, 348px); gap: 30px; }
+  .customer-user-create-layout .customer-user-panel form fieldset > label,
+  .customer-user-create-layout .customer-user-panel form fieldset > .customer-user-readonly-field {
+    grid-template-columns: minmax(140px, 22%) minmax(0, 1fr);
+    gap: 20px;
+    padding-right: 28px;
+  }
+  .customer-user-create-organization { padding: 4px 0; border: 0; background: transparent; }
+}
+.customer-user-create-organization .customer-user-info-row > strong { overflow-wrap: anywhere; }
+.customer-user-create-layout .customer-user-heading { padding-bottom: 16px; }
+.customer-user-create-layout .customer-user-phone-row > input {
+  height: 24px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 0;
+  background: #f3f3f4;
+  font: 400 14px/18px Inter, Arial, sans-serif;
+}
