@@ -75,13 +75,10 @@ function calendarMonthRange(month: string) {
   if (monthNumber < 1 || monthNumber > 12)
     throw new Error("Некорректный месяц календаря.");
   const start = new Date(year, monthNumber - 1, 1),
-    eventEnd = new Date(
-      year,
-      monthNumber - 1,
-      new Date(year, monthNumber, 0).getDate(),
-    ),
+    eventStart = new Date(start.getTime() - 1),
+    eventEnd = new Date(year, monthNumber, 1),
     summaryEnd = new Date(year, monthNumber, 0, 23, 59, 59, 999);
-  return { start, eventEnd, summaryEnd };
+  return { start, eventStart, eventEnd, summaryEnd };
 }
 function mapCalendarEvent(row: Record<string, unknown>): PortalEvent {
   let extra: Record<string, unknown> = {};
@@ -247,13 +244,13 @@ export const httpPortalRepository: PortalRepository = {
     );
   },
   async loadCalendar(month, signal) {
-    const { start, eventEnd, summaryEnd } = calendarMonthRange(month);
+    const { start, eventStart, eventEnd, summaryEnd } = calendarMonthRange(month);
     const query = (from: Date, to: Date) =>
       `start=${encodeURIComponent(from.toISOString())}&end=${encodeURIComponent(to.toISOString())}`;
     const countsQuery = `startDate=${encodeURIComponent(start.toISOString())}&endDate=${encodeURIComponent(summaryEnd.toISOString())}`;
     const [events, summary] = await Promise.all([
       nestBackend<Record<string, unknown>[]>(
-        `events?${query(start, eventEnd)}`,
+        `events?${query(eventStart, eventEnd)}`,
         "GET",
         undefined,
         signal,

@@ -121,7 +121,11 @@ test('client ticket reply, creation and renewal use Nest endpoints and multipart
     countWeekends: 8,
     countHolidays: 1,
   });
-  assert.ok(calls.some((call) => call.url.startsWith('/api/nest/events?start=')));
+  const calendarCall = calls.find((call) => call.url.startsWith('/api/nest/events?start='));
+  assert.ok(calendarCall);
+  const eventRange = new URL(calendarCall.url, 'http://localhost').searchParams;
+  assert.equal(eventRange.get('start'), new Date(new Date(2026, 11, 1).getTime() - 1).toISOString());
+  assert.equal(eventRange.get('end'), new Date(2027, 0, 1).toISOString());
   assert.ok(calls.some((call) => call.url.startsWith('/api/nest/calendars/count-days?')));
 
   await httpPortalRepository.reply('42', 'Клиентское уточнение', []);

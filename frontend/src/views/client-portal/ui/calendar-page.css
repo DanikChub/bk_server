@@ -41,3 +41,33 @@
 .portal-create-event-dialog textarea{min-height:100px;resize:vertical}
 .portal-create-event-dialog form>footer{display:flex;justify-content:flex-end;gap:8px;padding-top:4px}
 @media(max-width:700px){.portal-calendar-controls{flex-wrap:wrap;padding:10px}.portal-calendar-date-control{min-width:160px;flex:1}.portal-calendar-controls>.portal-calendar-create{width:100%;margin-left:0}.portal-calendar-page .portal-calendar-grid{gap:5px}.portal-calendar-selected{align-items:flex-start}.portal-calendar-selected>div{display:grid;gap:5px}.portal-calendar-selected>div>small{display:grid;gap:3px}.portal-calendar-date-badge{font-size:10px}}
+.portal-calendar-page--new .portal-calendar { gap: clamp(16px, 2.5vw, 48px); margin-top: 28px; }
+.portal-calendar-page--new .portal-calendar > section { min-width: 0; }
+.portal-calendar-page--new .portal-calendar-controls { min-height: 82px; margin-top: 0; padding: 12px 24px; }
+.portal-calendar-page--new .portal-calendar-controls > .portal-calendar-create { margin-left: 0; }
+.portal-calendar-page--new .portal-calendar-date-control { min-width: 172px; }
+.portal-calendar-page--new .portal-calendar-date-control:focus-within { outline: 2px solid #1ab394; }
+.portal-calendar-page--new .portal-calendar-date-badge { margin-left: auto; font-size: 23px; font-weight: 600; }
+.portal-calendar-page--new .portal-calendar-grid .portal-calendar-weekday.is-weekend,
+.portal-calendar-page--new .portal-calendar-grid .portal-calendar-day.is-weekend { background: #ffe5e8; color: #b32446; }
+.portal-calendar-page--new .portal-calendar-grid .portal-calendar-day.is-outside { background: #dde4e8; color: #718094; }
+.portal-calendar-page--new .portal-calendar-grid .portal-calendar-day.is-selected { border: 0; background: #e6f1d7; color: #496d25; }
+.portal-calendar-page--new .portal-calendar-day > div { align-self: stretch; }
+.portal-calendar-page--new .portal-calendar-marker.is-completed.is-important::after { content: none; }
+.portal-calendar-page--new .portal-calendar-events { min-height: 0; padding: 26px clamp(15px, 2.4vw, 45px); }
+.portal-calendar-page--new .portal-calendar-selected { margin-bottom: 14px; }
+.portal-calendar-page--new .portal-calendar-event-list input[type="checkbox"] { width: 16px; height: 16px; accent-color: #1ab394; }
+@media (min-width: 1001px) {
+  .portal-calendar-page--new .portal-calendar-grid { gap: clamp(8px, .84vw, 16px); }
+  .portal-calendar-page--new .portal-calendar-day { height: auto; aspect-ratio: 1; }
+  .portal-calendar-page--new .portal-calendar-weekday { height: 33px; }
+}
+@media (max-width: 1000px) {
+  .portal-calendar-page--new .portal-calendar { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .portal-calendar-page--new .portal-calendar-controls { padding: 10px 12px; }
+  .portal-calendar-page--new .portal-calendar-date-control { min-width: 145px; }
+  .portal-calendar-page--new .portal-calendar-date-badge { margin-left: 0; font-size: 15px; }
+  .portal-calendar-page--new .portal-calendar-events { min-height: 240px; padding: 16px; }
+}

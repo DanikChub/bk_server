@@ -11,6 +11,7 @@ import type {
 } from "@/entities/client-portal/model/types";
 import { PortalDialog } from "./portal-dialog";
 import { PortalTitle } from "./portal-common";
+import { PortalLink, usePortalDesign } from "@/shared/lib/client-design";
 import "./calendar-page.css";
 
 function localDate(date: Date) {
@@ -19,6 +20,7 @@ function localDate(date: Date) {
 
 function Calendar() {
   const { data, repository, reload } = usePortal();
+  const isNewDesign = usePortalDesign() === "new";
   const today = localDate(new Date());
   const [selected, setSelected] = useState(today);
   const [month, setMonth] = useState(today.slice(0, 7));
@@ -46,6 +48,11 @@ function Calendar() {
     [data?.events],
   );
   const selectedDate = new Date(`${selected}T12:00:00`);
+  const selectedDateText = selectedDate.toLocaleDateString("ru-RU", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
   const events =
     monthCalendar?.events.filter((event) => event.date === selected) ?? [];
 
@@ -143,20 +150,20 @@ function Calendar() {
   }
 
   return (
-    <div className="portal-calendar-page">
-      <PortalTitle>Мой календарь</PortalTitle>
+    <div className={`portal-calendar-page${isNewDesign ? " portal-calendar-page--new" : ""}`}>
+      {isNewDesign ? <div className="portal-ticket-heading-new">
+        <PortalTitle>Мой календарь</PortalTitle>
+        <nav className="portal-ticket-breadcrumb" aria-label="Навигационная цепочка">
+          <PortalLink href="/client">Главная</PortalLink>
+          <span aria-hidden="true">/</span><span aria-current="page">Мой календарь</span>
+        </nav>
+      </div> : <PortalTitle>Мой календарь</PortalTitle>}
       <div className="portal-calendar-controls">
         <button className="secondary-button" onClick={showToday}>
           Сегодня
         </button>
         <label className="portal-calendar-date-control">
-          <span>
-            {selectedDate.toLocaleDateString("ru-RU", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-          </span>
+          <span>{selectedDateText}</span>
           <input
             type="date"
             aria-label="Дата календаря"
@@ -171,6 +178,7 @@ function Calendar() {
         >
           Создать событие
         </button>
+        {isNewDesign && <span className="portal-calendar-date-badge">{selectedDateText}</span>}
       </div>
       <div className="portal-calendar">
         <section>
@@ -219,13 +227,7 @@ function Calendar() {
         <section className="portal-calendar-events">
           <header className="portal-calendar-selected">
             <div>
-              <strong>
-                {selectedDate.toLocaleDateString("ru-RU", {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </strong>
+              <strong>{selectedDateText}</strong>
               <small>
                 Календарных дней · {monthCalendar?.summary.countDays ?? "—"}
                 <span>
@@ -237,15 +239,9 @@ function Calendar() {
                 </span>
               </small>
             </div>
-            <span className="portal-calendar-date-badge">
-              {selectedDate.toLocaleDateString("ru-RU", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            </span>
+            {!isNewDesign && <span className="portal-calendar-date-badge">{selectedDateText}</span>}
           </header>
-          <hr />
+          {!isNewDesign && <hr />}
           {loading && <p role="status">Загрузка календаря…</p>}
           <div className="portal-calendar-event-list">
             {events.length
