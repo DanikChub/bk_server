@@ -71,5 +71,22 @@
 @media(max-width:700px){.manager-ticket-toolbar{margin-bottom:24px}.manager-ticket-toolbar .toolbar-group{gap:8px}.manager-ticket-search{gap:10px}.ticket-pagination{flex-wrap:wrap;padding-top:20px;gap:12px}.ticket-results-count{margin-left:auto}.ticket-pagination nav{margin-left:auto}.manager-ticket-tabs button{flex-basis:125px}.ticket-active-search{align-items:flex-start;flex-direction:column}.manager-tickets-panel .data-table{min-width:1000px}}
 
 .employee-tickets-layout { grid-template-columns:minmax(0,1fr); }
+.employee-tickets-layout .manager-ticket-tabs {
+  width: fit-content;
+  max-width: 100%;
+  padding-bottom: 14px;
+}
+.employee-tickets-layout .manager-ticket-tabs button { border-width: 1px; border-bottom-width: 1px; }
+.employee-tickets-layout .data-table:not(.favorite-ticket-table) .ticket-column-status { width: 6.1%; }
+.employee-tickets-layout .data-table:not(.favorite-ticket-table) .ticket-column-id { width: 8.4%; }
+.employee-tickets-layout .data-table:not(.favorite-ticket-table) .ticket-column-customer { width: 30.6%; }
+.employee-tickets-layout .data-table:not(.favorite-ticket-table) .ticket-column-tag { width: 8.6%; }
+.employee-tickets-layout .data-table:not(.favorite-ticket-table) .ticket-column-type { width: 10%; }
+.employee-tickets-layout .data-table:not(.favorite-ticket-table) .ticket-column-section { width: 16.6%; }
+.employee-tickets-layout .data-table:not(.favorite-ticket-table) .ticket-column-createdAt { width: 9.6%; }
+.employee-tickets-layout .data-table:not(.favorite-ticket-table) .ticket-column-responsible { width: 10.1%; }
+@media(min-width:1501px) {
+  .employee-tickets-layout .manager-tickets-panel { min-height: 834px; }
+}
 @media(min-width:1101px){.manager-tickets-panel .data-table{width:100%;min-width:0}}
 @media(max-width:700px){.employee-tickets-layout .manager-tickets-panel .data-table{min-width:1000px}}
