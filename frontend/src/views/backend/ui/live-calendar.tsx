@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { PageHeading } from '@/shared/ui/page-heading/page-heading';
 import { nestBackend, useApi } from './live-staff';
 import { calendarCustomerPagePath, loadRemainingCustomerPages } from '../model/load-customer-pages';
@@ -16,6 +16,18 @@ function dateKey(date: Date) { return `${date.getFullYear()}-${pad(date.getMonth
 function localDate(value: string) { return new Date(`${value}T12:00:00`); }
 function dateAtNoonUtc(value: string) { return `${value}T12:00:00.000Z`; }
 function monthInput(date: Date) { return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`; }
+
+function eventMarker(event: Row) {
+  if (Number(event.EventType) === 1) return 'warning';
+  try {
+    const raw = event.ExtraProperties;
+    const details = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (details?.completed === true) return 'completed';
+  } catch {
+    // Older events may contain malformed metadata.
+  }
+  return 'pending';
+}
 
 export function LiveCalendarPage() {
   const me = useApi<Identity>('me');
@@ -138,7 +150,6 @@ export function LiveCalendarPage() {
       <button className="calendar-month-step" aria-label="Следующий месяц" onClick={() => moveMonth(1)}><ChevronRight size={15}/></button>
       {canCreate && <button className="primary-button live-calendar-create-shortcut" onClick={() => { setRangeStart(selected); setRangeEnd(selected); setCreating(true); setTimeout(() => document.getElementById('live-calendar-title')?.focus(), 0); }}>Создать событие</button>}
       <span className="live-calendar-current-month">{localDate(selected).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-      <CalendarDays size={17} aria-hidden="true" />
     </div>
     <div className="live-calendar-layout">
       <section className="live-calendar-grid" aria-label="Дни месяца">
@@ -146,7 +157,10 @@ export function LiveCalendarPage() {
         {visibleDays.map((day) => {
           const key = dateKey(day); const dayEvents = grouped.get(key) ?? []; const outside = day.getMonth() !== firstOfMonth.getMonth();
           return <button key={key} className={`live-calendar-day ${outside ? 'is-outside' : ''} ${[0, 6].includes(day.getDay()) ? 'is-weekend' : ''} ${selected === key ? 'is-selected' : ''}`} aria-label={`${day.toLocaleDateString('ru-RU')}, событий: ${dayEvents.length}`} aria-pressed={selected === key} onClick={() => setSelected(key)}>
-            <span>{day.getDate()}</span><div>{dayEvents.slice(0, 5).map((item) => <i key={text(item.Id)} title={text(item.Title)}>{Number(item.EventType) === 1 ? '!' : '□'}</i>)}</div>
+            <span>{day.getDate()}</span><div>{dayEvents.slice(0, 5).map((item) => {
+              const marker = eventMarker(item);
+              return <i key={text(item.Id)} className={`is-${marker}`} title={text(item.Title)} aria-hidden="true">{marker === 'warning' ? '!' : marker === 'completed' ? '✓' : ''}</i>;
+            })}</div>
           </button>;
         })}
       </section>
@@ -180,12 +194,25 @@ export function LiveCalendarPage() {
           {notice && <p role="status" className="live-calendar-notice">{notice}</p>}{error && <p role="alert" className="live-calendar-error">{error}</p>}
         </form> : <div className="live-calendar-events">
           {notice && <p role="status" className="live-calendar-notice">{notice}</p>}
-          {workdays.data && <p className="live-calendar-workday-summary">Календарных дней — {text(workdays.data.countDays)}, Рабочих дней — {text(workdays.data.countWorkdays)}, Праздничных дней — {text(workdays.data.countHolidays)}</p>}
+          {workdays.data && !grouped.size && <p className="live-calendar-workday-summary">Календарных дней — {text(workdays.data.countDays)}, Рабочих дней — {text(workdays.data.countWorkdays)}, Праздничных дней — {text(workdays.data.countHolidays)}</p>}
           {events.error && <p role="alert">{events.error}</p>}
           {!canRead && <p>Нет прав для просмотра событий календаря.</p>}
           {events.error || !canRead ? null : (events.data ?? []).length ? [...grouped.entries()].sort(([left], [right]) => left.localeCompare(right)).map(([day, items]) => <section className="live-calendar-event-day" key={day}>
             <header><strong>{localDate(day).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}</strong><span>Календарных дней — {text(workdays.data?.countDays ?? '—')} / Рабочих дней — {text(workdays.data?.countWorkdays ?? '—')} / Праздничных дней — {text(workdays.data?.countHolidays ?? '—')}</span></header>
-            {items.map((item) => <article key={text(item.Id)}><span className={Number(item.EventType) === 1 ? 'is-warning' : ''} aria-hidden="true">{Number(item.EventType) === 1 ? '!' : '□'}</span><div><strong>{text(item.Title)}</strong>{Boolean(item.Description) && <p>{text(item.Description)}</p>}</div>{Boolean(item.TicketId) && <a href={`/tickets/${text(item.TicketId)}`}>Событие по заявке {text(item.TicketId)}</a>}</article>)}
+            {items.map((item) => {
+              const marker = eventMarker(item);
+              const title = text(item.Title);
+              const description = text(item.Description);
+              return <article key={text(item.Id)}>
+                <span className={`is-${marker}`} aria-hidden="true">{marker === 'warning' ? '!' : marker === 'completed' ? '✓' : ''}</span>
+                <div>
+                  {marker !== 'pending' && <span className="sr-only">{marker === 'warning' ? 'Важное событие. ' : 'Выполнено. '}</span>}
+                  <strong>{title}</strong>
+                  {Boolean(item.TicketId) && <> (<a href={`/tickets/${encodeURIComponent(text(item.TicketId))}`}>Событие по заявке {text(item.TicketId)}</a>)</>}
+                  {description && description !== title && <p>{description}</p>}
+                </div>
+              </article>;
+            })}
           </section>) : <p>Событий нет.</p>}
         </div>}
       </section>

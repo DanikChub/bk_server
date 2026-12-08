@@ -38,3 +38,40 @@
 @media (max-width: 650px) {
   .live-calendar-audience { grid-template-columns: minmax(0, 1fr); }
 }
+.live-calendar-day > div { align-self: stretch; }
+.live-calendar-day i { background: #f3f3f4; }
+.live-calendar-day i.is-warning,
+.live-calendar-events article > span.is-warning { background: #ffca5b; border-color: #ffca5b; border-radius: 50%; color: #253340; }
+.live-calendar-day i.is-completed,
+.live-calendar-events article > span.is-completed { background: #1ab394; border-color: #1ab394; color: #fff; }
+.live-calendar-day i.is-completed { font-weight: 700; }
+.live-calendar-panel:has(.live-calendar-events) { background: transparent; }
+.live-calendar-events {
+  border: 0;
+  padding: 0;
+  max-height: 690px;
+}
+.live-calendar-event-day {
+  margin-bottom: 30px;
+  padding: 26px clamp(14px, 2.4vw, 45px);
+  border: 0;
+}
+.live-calendar-event-day > header { flex-wrap: wrap; gap: 5px 25px; margin-bottom: 22px; }
+.live-calendar-event-day > header > strong { font-size: 13px; }
+.live-calendar-event-day > header > span { font-size: 12px; color: #676a6c; }
+.live-calendar-events article { padding: 4px 0; align-items: flex-start; font-size: 13px; }
+.live-calendar-events article > div { min-width: 0; overflow-wrap: anywhere; }
+.live-calendar-events article strong,
+.live-calendar-events article p { font-size: inherit; }
+.live-calendar-events article a { color: #337ab7; text-decoration: underline; }
+.live-calendar-panel form > footer { justify-content: flex-start; }
+@media (min-width: 1051px) {
+  .live-calendar-toolbar { min-height: 82px; margin-bottom: 28px; padding: 12px 24px; }
+  .live-calendar-current-month { font-size: 23px; font-weight: 600; }
+  .live-calendar-grid { column-gap: clamp(8px, .84vw, 16px); row-gap: 17px; }
+  .live-calendar-day { height: auto; aspect-ratio: 1; }
+  .live-calendar-weekday { height: 33px; }
+}
+@media (max-width: 650px) {
+  .live-calendar-event-day { padding: 16px 12px; margin-bottom: 14px; }
+}
