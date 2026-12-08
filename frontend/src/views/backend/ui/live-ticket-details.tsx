@@ -185,6 +185,11 @@ export function LiveTicketDetails({ id }: { id: string }) {
       ? adminPolicies
       : (me.data?.permissions ?? []);
   const can = (permission: string) => policies.includes(permission);
+  const ticketEvents = useApi<Row[]>(
+    `events?ticketId=${encodeURIComponent(id)}`,
+    "nest",
+    Boolean(loadedTicketId && me.data?.permissions.includes("Event.Get")),
+  );
   const ticketMessagesPage = useApi<Page>(
     `tickets/${id}/messages?skipCount=${messagePage * 10}&maxResultCount=10&sorting=CreationTime%20ASC`,
     "nest",
@@ -251,7 +256,10 @@ export function LiveTicketDetails({ id }: { id: string }) {
           constraintValue: Number(constraintValue),
         },
         nestBackend,
-        () => setEventTitle(""),
+        () => {
+          setEventTitle("");
+          if (me.data?.permissions.includes("Event.Get")) ticketEvents.reload();
+        },
         {
           createEvent: can("Ticket"),
           editTicket: can("Ticket.Edit"),
@@ -807,7 +815,7 @@ export function LiveTicketDetails({ id }: { id: string }) {
           </div>
           {can("Ticket") && (
             <form className="ticket-right-menu-form" onSubmit={saveRightMenu}>
-              <h3>Редактирование записи</h3>
+              <h3 className="sr-only">Редактирование записи</h3>
               <label className="ticket-action-field">
                 Статус:
                 <select
@@ -824,7 +832,10 @@ export function LiveTicketDetails({ id }: { id: string }) {
                 </select>
               </label>
               <label className="ticket-action-field">
-                Назначенный специалист:
+                <span className="ticket-action-current">
+                  <span>Специалист:</span>
+                  <span>{name(t.specialist) || "Отсутствует"}</span>
+                </span>
                 <select
                   aria-label="Специалист"
                   value={specialistId ?? text(t.ResponsibleId)}
@@ -843,7 +854,10 @@ export function LiveTicketDetails({ id }: { id: string }) {
                 </select>
               </label>
               <label className="ticket-action-field">
-                Тип задачи:
+                <span className="ticket-action-current">
+                  <span>Тип задачи:</span>
+                  <span>{text(t.type?.Name) || "Не указан"}</span>
+                </span>
                 <select
                   aria-label="Тип задачи"
                   value={typeId ?? text(t.TicketTypeId)}
@@ -887,7 +901,10 @@ export function LiveTicketDetails({ id }: { id: string }) {
                 />
               </label>
               <label className="ticket-action-field">
-                Раздел:
+                <span className="ticket-action-current">
+                  <span>Раздел:</span>
+                  <span>{text(t.section?.Name) || "Не указан"}</span>
+                </span>
                 <select
                   aria-label="Раздел"
                   value={sectionId ?? text(t.TicketSectionId)}
@@ -964,6 +981,22 @@ export function LiveTicketDetails({ id }: { id: string }) {
               </button>
             </form>
           )}
+          {Boolean(ticketEvents.data?.length) && (
+            <section className="ticket-created-events" aria-label="Созданные события">
+              <h3>Созданные события:</h3>
+              <ul>
+                {ticketEvents.data?.map((event) => (
+                  <li key={text(event.Id)}>
+                    <time dateTime={text(event.EventDate)}>
+                      {new Date(text(event.EventDate)).toLocaleDateString("ru-RU", { timeZone: "Europe/Moscow" })}
+                    </time>
+                    {" — "}{text(event.Title)}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {ticketEvents.error && <p role="status">Не удалось загрузить события заявки.</p>}
         </aside>
       </div>
       <p role="status" className="ticket-detail-notice">
