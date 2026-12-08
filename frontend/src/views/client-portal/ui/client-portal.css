@@ -117,7 +117,10 @@
 .portal-ticket-layout--new .portal-ticket-nav h3{margin-bottom:12px;font-size:12px}
 .portal-ticket-layout--new .portal-package{font-size:13px}
 .portal-ticket-layout--new .portal-ticket-list .portal-page-title{display:none}
-.portal-ticket-layout--new .portal-list-tools{padding:12px 16px;gap:8px}
+.portal-ticket-layout--new .portal-list-tools{padding:26px 25px;gap:20px}
+.portal-ticket-layout--new .portal-ticket-list .portal-filter-button{margin-left:auto}
+.portal-ticket-layout--new .portal-ticket-list .portal-search{margin-left:0;width:min(421px,100%);min-width:0}
+.portal-ticket-layout--new .portal-ticket-list .portal-search button{background:#ababab;border-color:#ababab}
 .portal-ticket-layout--new .portal-table{min-width:680px;font-size:13px}
 .portal-ticket-layout--new .portal-table th{padding:9px 10px;background:#fff!important;font-size:10px;color:#828a91}
 .portal-ticket-layout--new .portal-table td{padding:9px 10px;line-height:18px}
@@ -129,7 +132,7 @@
 .portal-ticket-layout--new .portal-ticket-list .portal-table td:nth-child(4){width:13%;min-width:0;font-weight:600}
 .portal-ticket-layout--new .portal-ticket-list .portal-table td:nth-child(5){width:13%;font-weight:600;white-space:nowrap}
 .portal-ticket-layout--new .portal-badge{padding:3px 5px;font-size:10px;line-height:12px}
-.portal-ticket-layout--new .portal-package-badge{display:inline-block;font-size:13px;line-height:14px}
+.portal-ticket-layout--new .portal-package-badge{display:inline-block;max-width:100%;overflow-wrap:anywhere;white-space:normal;font-size:13px;line-height:14px}
 .portal-ticket-layout--new .ticket-pagination{padding:12px 16px}
 .portal-ticket-heading-new{margin-bottom:0}
 .portal-ticket-heading-new>.portal-page-title{min-height:38px;padding:8px 0 2px;border:0;background:transparent}
@@ -139,6 +142,7 @@
 .portal--new .portal-review-tools{display:none}
 @media(max-width:1000px){.portal-ticket-layout--new{grid-template-columns:minmax(190px,420fr) minmax(0,1230fr)}}
 @media(max-width:700px){.portal-ticket-heading-new>.portal-page-title{min-height:52px;padding:10px 0}.portal-ticket-layout--new{min-height:0}.portal-ticket-layout--new .portal-ticket-nav{padding:12px}.portal-ticket-layout--new .portal-new-question{margin-bottom:12px}}
+@media(max-width:700px){.portal-ticket-layout--new{grid-template-columns:minmax(0,1fr)}.portal-ticket-layout--new .portal-list-tools{padding:12px;gap:8px}.portal-ticket-layout--new .portal-ticket-list .portal-search{width:100%}}
 .portal-home.new-dashboard { gap: 18px; }
 .new-dashboard .portal-story-carousel { margin-bottom: 0; }
 .new-dashboard .portal-app-tiles { margin: 15px 0; }

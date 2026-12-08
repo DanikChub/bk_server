@@ -178,6 +178,7 @@ function ClientTicketList({ searchKey }: { searchKey: string }) {
             </div>
             <button
               aria-expanded={filterOpen}
+              aria-controls="portal-ticket-list-filters"
               aria-label="Фильтры заявок"
               className="secondary-button portal-filter-button"
               onClick={() => {
@@ -207,7 +208,7 @@ function ClientTicketList({ searchKey }: { searchKey: string }) {
           </div>
 
           {filterOpen && (
-            <div className="portal-ticket-filters">
+            <div id="portal-ticket-list-filters" className="portal-ticket-filters">
               <label>
                 Пакет услуг
                 <select
@@ -264,7 +265,7 @@ function ClientTicketList({ searchKey }: { searchKey: string }) {
                       </PortalLink>
                     </td>
                     <td>
-                      <span className="portal-package-badge">
+                      <span className="portal-package-badge" title={ticket.packages?.join(", ")}>
                         {ticket.packages?.join(", ") || "—"}
                       </span>
                     </td>
