@@ -27,6 +27,7 @@ export function LiveCalendarPage() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [tenantId, setTenantId] = useState('');
+  const [tenantPickerOpen, setTenantPickerOpen] = useState(false);
   const [tenantOverflow, setTenantOverflow] = useState<Row[] | null>(null);
   const [tenantOverflowError, setTenantOverflowError] = useState('');
   const [creating, setCreating] = useState(false);
@@ -60,6 +61,7 @@ export function LiveCalendarPage() {
     return () => controller.abort();
   }, [canLoadTenants, firstTenantPage.data]);
   const tenantOptions = [...(firstTenantPage.data?.items ?? []), ...(tenantOverflow ?? [])];
+  const selectedTenant = tenantOptions.find((customer) => text(customer.id) === tenantId);
   const tenantLoading = canLoadTenants && !firstTenantPage.error && (
     !firstTenantPage.data || (firstTenantPage.data.totalCount ?? 0) > firstTenantPage.data.items.length && tenantOverflow === null
   );
@@ -120,6 +122,7 @@ export function LiveCalendarPage() {
       setTitle(''); setDescription('');
       setNotice(days > 1 ? `Создано событий: ${days}.` : 'Событие создано.');
       setCreating(false);
+      setTenantPickerOpen(false);
       events.reload();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Не удалось создать событие.');
@@ -152,9 +155,28 @@ export function LiveCalendarPage() {
           <label className="live-calendar-date-range"><span>Дата события:</span><b>с</b><input type="date" aria-label="Дата начала события" value={rangeStart} onChange={(event) => setRangeStart(event.target.value)} required/><b>по</b><input type="date" aria-label="Дата окончания события" value={rangeEnd} onChange={(event) => setRangeEnd(event.target.value)} required/></label>
           <label><span>Название события:</span><input id="live-calendar-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Введите название события" maxLength={500} required disabled={!canCreate}/></label>
           <label><span>Текст события:</span><input value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Введите текст события" maxLength={10000} disabled={!canCreate}/></label>
-          {hostUser && canCreate && <label><span>Для кого:</span><select value={tenantId} onChange={(event) => setTenantId(event.target.value)}><option value="">Личное событие</option>{tenantLoading && <option disabled>Загружаем организации…</option>}{tenantOptions.map((customer) => <option key={text(customer.id)} value={text(customer.id)}>{text(customer.shortName || customer.longName)}</option>)}</select></label>}
+          {hostUser && canCreate && <div className="live-calendar-audience">
+            <span id="live-calendar-audience-label">Для кого:</span>
+            <div className={`live-calendar-audience-picker${tenantPickerOpen ? ' is-open' : ''}`}>
+              <button type="button" className="live-calendar-audience-trigger" id="live-calendar-audience-trigger" aria-labelledby="live-calendar-audience-label live-calendar-audience-trigger" aria-expanded={tenantPickerOpen} aria-controls="live-calendar-audience-options" onClick={() => setTenantPickerOpen(!tenantPickerOpen)}>
+                {selectedTenant ? text(selectedTenant.shortName || selectedTenant.longName) : 'Выберите организацию'}
+              </button>
+              <div id="live-calendar-audience-options" className="live-calendar-audience-options" role="group" aria-labelledby="live-calendar-audience-label" hidden={!tenantPickerOpen} onKeyDown={(event) => {
+                if (event.key !== 'Escape') return;
+                setTenantPickerOpen(false);
+                document.getElementById('live-calendar-audience-trigger')?.focus();
+              }}>
+                <label><input type="radio" name="calendar-audience" checked={!tenantId} onChange={() => setTenantId('')} />Личное событие</label>
+                {tenantLoading && <span role="status">Загружаем организации…</span>}
+                {tenantOptions.map((customer) => {
+                  const id = text(customer.id);
+                  return <label key={id}><input type="radio" name="calendar-audience" value={id} checked={tenantId === id} onChange={() => setTenantId(id)} />{text(customer.shortName || customer.longName)}</label>;
+                })}
+              </div>
+            </div>
+          </div>}
           {hostUser && tenantError && canCreate && <p className="live-calendar-hint">{tenantError} Событие можно создать в личном календаре.</p>}
-          <footer><button type="button" className="secondary-button" onClick={() => { setTitle(''); setDescription(''); setRangeStart(selected); setRangeEnd(selected); setNotice(''); setError(''); setCreating(false); }}>Отменить</button><button type="submit" className="primary-button" disabled={!canCreate || busy}>{busy ? 'Сохраняем…' : 'Создать'}</button></footer>
+          <footer><button type="button" className="secondary-button" onClick={() => { setTitle(''); setDescription(''); setRangeStart(selected); setRangeEnd(selected); setNotice(''); setError(''); setCreating(false); setTenantPickerOpen(false); }}>Отменить</button><button type="submit" className="primary-button" disabled={!canCreate || busy}>{busy ? 'Сохраняем…' : 'Создать'}</button></footer>
           {notice && <p role="status" className="live-calendar-notice">{notice}</p>}{error && <p role="alert" className="live-calendar-error">{error}</p>}
         </form> : <div className="live-calendar-events">
           {notice && <p role="status" className="live-calendar-notice">{notice}</p>}

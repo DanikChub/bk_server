@@ -81,6 +81,7 @@
 .portal-inactive-dialog header>button{right:0;top:-2px}
 .portal-inactive-dialog header>button img{display:block;width:16px;height:16px}
 .portal-inactive-body{min-height:425px}
+.portal-renewal-countdown{color:#ed5565}
 @media(max-width:700px){.portal-inactive-dialog{width:min(735px,calc(100vw - 32px));min-height:0;transform:none}.portal-inactive-body{min-height:380px}}
 
 /* NEW client home frame 106:15389: align the desktop grid to the 1920px Figma canvas. */

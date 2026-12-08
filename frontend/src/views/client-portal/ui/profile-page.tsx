@@ -7,9 +7,11 @@ import {
 } from "@/entities/client-portal/model/portal-provider";
 import { PortalIcon, date, dateTime } from "./portal-common";
 import { PortalDialog } from "./portal-dialog";
+import { PortalLink, usePortalDesign } from "@/shared/lib/client-design";
 import {
   filterPortalContracts,
   formatContractMonth,
+  portalRenewalWarning,
   sortContractMonths,
   summarizeContractLimits,
 } from "@/entities/client-portal/model/contracts";
@@ -23,6 +25,7 @@ export function ClientProfilePage() {
 }
 function Profile() {
   const { data, repository, reload } = usePortal();
+  const design = usePortalDesign();
   const photoInput = useRef<HTMLInputElement>(null);
   const [photoError, setPhotoError] = useState("");
   const [editing, setEditing] = useState(false);
@@ -32,8 +35,13 @@ function Profile() {
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [dismissedRenewal, setDismissedRenewal] = useState<string>();
   if (!data) return null;
   const { profile, contracts } = data;
+  const renewal = design === "new" && profile.organization.active
+    ? portalRenewalWarning(data.ticketContracts)
+    : undefined;
+  const dayForm = renewal && new Intl.PluralRules("ru").select(renewal.days);
   const [surname, ...givenNames] = profile.name.trim().split(/\s+/);
   const initiallyExpanded = contracts.find((contract) => contract.active)?.id;
   const expandedIds =
@@ -335,6 +343,30 @@ function Profile() {
           ))}
         </aside>
       </div>
+      {renewal && (
+        <PortalDialog
+          open={dismissedRenewal !== renewal.id}
+          title="ВНИМАНИЕ!"
+          className="portal-inactive-dialog"
+          headerIcon="/design/client/65c47.svg"
+          closeIcon="/design/client/91e78.svg"
+          onClose={() => setDismissedRenewal(renewal.id)}
+        >
+          <div className="portal-inactive-body">
+            <p>
+              Доступ в Личный Кабинет будет ограничен{" "}
+              <span className="portal-renewal-countdown">
+                {renewal.days === 0 ? "сегодня" : `через ${renewal.days} ${dayForm === "one" ? "день" : dayForm === "few" ? "дня" : "дней"}`}
+              </span>
+              <br />в связи с истечением срока действия договора
+            </p>
+            <p>Мы будем очень рады, если Вы вернетесь!</p>
+            <PortalLink className="primary-button" href={`/client/renewal?id=${encodeURIComponent(renewal.id)}`}>
+              Отправить заявку на продление договора
+            </PortalLink>
+          </div>
+        </PortalDialog>
+      )}
       <PortalDialog
         open={editing}
         title="Личные данные"

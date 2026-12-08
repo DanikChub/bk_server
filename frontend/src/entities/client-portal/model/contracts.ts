@@ -1,5 +1,18 @@
 import type { PortalContract } from './types';
 
+export function portalRenewalWarning(
+  contracts: readonly Pick<PortalContract, 'id' | 'endsAt'>[],
+  today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Moscow' }),
+) {
+  const activeUntil = contracts.reduce<(typeof contracts)[number] | undefined>(
+    (latest, contract) => !latest || contract.endsAt > latest.endsAt ? contract : latest,
+    undefined,
+  );
+  if (!activeUntil) return;
+  const days = (Date.parse(activeUntil.endsAt) - Date.parse(today)) / 86_400_000;
+  if (Number.isInteger(days) && days >= 0 && days <= 7) return { id: activeUntil.id, days };
+}
+
 export function filterPortalContracts(
   contracts: PortalContract[],
   query: string,

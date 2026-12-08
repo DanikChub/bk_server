@@ -56,7 +56,7 @@ const { matchesTicketServicePackage } = loadModel(
     ),
   ),
 );
-const { formatContractMonth, sortContractMonths, summarizeContractLimits } =
+const { formatContractMonth, portalRenewalWarning, sortContractMonths, summarizeContractLimits } =
   loadModel(
     fileURLToPath(
       new URL(
@@ -65,6 +65,18 @@ const { formatContractMonth, sortContractMonths, summarizeContractLimits } =
       ),
     ),
   );
+test("Profile renewal warning uses the last available contract and a seven-day window", () => {
+  const contracts = [
+    { id: "first", endsAt: "2026-12-11" },
+    { id: "last", endsAt: "2026-12-16" },
+  ];
+  assert.equal(portalRenewalWarning(contracts, "2026-12-08"), undefined);
+  assert.deepEqual(portalRenewalWarning(contracts, "2026-12-09"), { id: "last", days: 7 });
+  assert.deepEqual(portalRenewalWarning(contracts, "2026-12-16"), { id: "last", days: 0 });
+  assert.equal(portalRenewalWarning(contracts, "2026-12-17"), undefined);
+  assert.equal(portalRenewalWarning([], "2026-12-09"), undefined);
+});
+
 const { formatPortalCalendarMonth, shiftPortalCalendarMonth } = loadModel(
   fileURLToPath(
     new URL("../src/views/client-portal/model/calendar.ts", import.meta.url),
