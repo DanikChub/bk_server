@@ -3,10 +3,6 @@ import { customers } from "@/entities/customer/model/mock";
 import { CustomerDetailsPage } from "@/views/customers/ui/customer-details-page";
 import { LiveCustomerDetails } from '@/views/backend/ui/live-directories';
 
-export function generateStaticParams() {
-  return process.env.NEXT_PUBLIC_DATA_MODE==='demo'?customers.map(({ id }) => ({ id })):[];
-}
-
 export default async function Page({
   params,
   searchParams,
