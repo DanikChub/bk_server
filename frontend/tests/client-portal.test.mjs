@@ -642,7 +642,7 @@ test("Client profile matches the NEW Figma card geometry and responsive stack", 
   );
   assert.match(
     styles,
-    /@media\(max-width:1000px\)\{\.portal-profile-info\{grid-template-columns:1fr;gap:16px;margin:16px 0 0\}\.portal-profile-info>section\{min-height:0\}/,
+    /@media\(max-width:1000px\)\{\.portal-profile-info\{grid-template-columns:minmax\(0,1fr\);gap:16px;margin:16px 0 0\}\.portal-profile-info>section\{min-height:0\}/,
   );
   assert.match(
     styles,

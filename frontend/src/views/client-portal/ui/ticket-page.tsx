@@ -62,6 +62,10 @@ export function ClientTicketPage() {
   const conversationLoading =
     Boolean(loadedTicketId) &&
     conversation?.ticketId !== loadedTicketId;
+  const conversationError =
+    conversation?.ticketId === loadedTicketId && conversation?.status === "error"
+      ? conversation.error
+      : undefined;
   useEffect(() => {
     if (!loadedTicketId) return;
     const controller = new AbortController();
@@ -84,9 +88,6 @@ export function ClientTicketPage() {
             messages: [],
             error: message,
           });
-          setError(
-            message,
-          );
         }
       });
     return () => controller.abort();
@@ -408,6 +409,21 @@ export function ClientTicketPage() {
                 ))}
                 {conversationLoading && (
                   <p role="status">Загружаем переписку…</p>
+                )}
+                {conversationError && (
+                  <div className="portal-error">
+                    <p role="alert">{conversationError}</p>
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => {
+                        setConversation(null);
+                        setConversationRefresh((value) => value + 1);
+                      }}
+                    >
+                      Повторить загрузку переписки
+                    </button>
+                  </div>
                 )}
               </div>
               {ticket.status === "Черновик" ? (
