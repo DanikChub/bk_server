@@ -34,7 +34,7 @@
 .customer-statistics-table{width:100%;border-collapse:collapse;table-layout:fixed;color:#334557;font-size:12px}
 .customer-statistics-table th,.customer-statistics-table td{padding:7px 10px;border-bottom:1px solid #e7eaec;text-align:left;vertical-align:top}
 .customer-statistics-table thead th{position:sticky;top:0;z-index:1;background:#f4f4f4;color:#676a6c;font-weight:600}
-.customer-statistics-table thead th:first-child{width:16%}.customer-statistics-table thead th:nth-child(2){width:28%}.customer-statistics-table thead th:nth-child(3){width:25%}.customer-statistics-table thead th:nth-child(4){width:31%}
+.customer-statistics-table thead th:first-child{width:16%}.customer-statistics-table thead th:nth-child(2){width:23%}.customer-statistics-table thead th:nth-child(3){width:23%}.customer-statistics-table thead th:nth-child(4){width:38%}
 .customer-statistics-table tbody th{font-weight:500;white-space:nowrap}
 .customer-statistics-table .customer-statistics-year th{padding-top:10px;padding-bottom:7px;color:#a7b1c2;font-weight:400}
 .customer-statistics-cell{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-height:23px;border-bottom:1px solid #f0f1f2}
@@ -84,6 +84,11 @@
 .customer-statistics-toolbar { min-height: 62px; align-items: flex-start; }
 .customer-statistics-table-wrap { height: min(488px, 60vh); max-height: none; }
 .customer-statistics-table thead th { background: #fff; border-bottom: 2px solid #dde4e8; }
+.customer-statistics-table tr > :first-child { padding-inline-start: clamp(16px, 2vw, 40px); }
+.customer-statistics-cell:not(.customer-statistics-section) { justify-content: flex-start; }
+.customer-statistics-cell:not(.customer-statistics-section) > span { flex: 0 1 43%; text-align: right; }
+.customer-statistics-cell { border-bottom: 0; }
+.customer-statistics-count { min-width: 40px; }
 @media (max-width: 650px) {
   .customer-profile-tabs a { flex: auto; }
   .customer-profile-content--users .customer-profile-tabheading,
