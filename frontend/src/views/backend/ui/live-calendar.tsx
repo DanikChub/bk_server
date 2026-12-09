@@ -95,7 +95,8 @@ export function LiveCalendarPage() {
     const length = Math.ceil((offset + count) / 7) * 7;
     return Array.from({ length }, (_, index) => new Date(firstOfMonth.getFullYear(), firstOfMonth.getMonth(), index - offset + 1));
   }, [firstOfMonth]);
-  const listStart = new Date(visibleDays[0].getFullYear(), visibleDays[0].getMonth(), visibleDays[0].getDate());
+  // The events API excludes both bounds. Include midnight of the first calendar cell.
+  const listStart = new Date(visibleDays[0].getTime() - 1);
   const listEnd = new Date(visibleDays.at(-1)!.getFullYear(), visibleDays.at(-1)!.getMonth(), visibleDays.at(-1)!.getDate() + 1);
   const eventQuery = new URLSearchParams({ start: listStart.toISOString(), end: listEnd.toISOString() });
   const events = useApi<Row[]>(`events?${eventQuery}`, 'nest', canRead);
@@ -106,12 +107,15 @@ export function LiveCalendarPage() {
   const workdays = useApi<Row>(`calendars/count-days?${summaryQuery}`, 'nest', Boolean(me.data?.permissions?.includes('Calendar.Get')));
   const grouped = useMemo(() => {
     const map = new Map<string, Row[]>();
+    const first = dateKey(visibleDays[0]);
+    const last = dateKey(visibleDays.at(-1)!);
     for (const event of events.data ?? []) {
       const key = dateKey(new Date(text(event.EventDate)));
+      if (key < first || key > last) continue;
       map.set(key, [...(map.get(key) ?? []), event]);
     }
     return map;
-  }, [events.data]);
+  }, [events.data, visibleDays]);
 
   function moveMonth(offset: number) {
     const next = new Date(firstOfMonth.getFullYear(), firstOfMonth.getMonth() + offset, 1);
