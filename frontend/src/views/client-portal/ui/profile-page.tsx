@@ -248,9 +248,10 @@ function Profile() {
                               })
                             }
                             aria-expanded={isExpanded}
+                            title={design === "new" ? contract.statusTitle : undefined}
                           >
-                            {contract.statusTitle}
-                            <span> {isExpanded ? "⌄" : "›"}</span>
+                            {design === "new" ? (contract.active ? "Активный" : "Неактивный") : contract.statusTitle}
+                            <span aria-hidden="true"> {isExpanded ? "⌄" : "›"}</span>
                           </button>
                         </td>
                         <td>{contract.number}</td>

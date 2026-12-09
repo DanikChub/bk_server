@@ -145,6 +145,7 @@
 @media(max-width:700px){.portal-ticket-layout--new{grid-template-columns:minmax(0,1fr)}.portal-ticket-layout--new .portal-list-tools{padding:12px;gap:8px}.portal-ticket-layout--new .portal-ticket-list .portal-search{width:100%}}
 .portal--new .portal-badge--orange { background: #ffca5a; color: #253340; }
 .portal--new .portal-badge--gray { background: #ddd; color: #676a6c; }
+.portal--new .portal-contract-state:not(.is-active) { background: #ed5565; }
 .portal-home.new-dashboard { gap: 18px; }
 .new-dashboard .portal-story-carousel { margin-bottom: 0; }
 .new-dashboard .portal-app-tiles { margin: 15px 0; }
