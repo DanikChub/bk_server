@@ -78,6 +78,7 @@
 .customer-profile-content--users .customer-profile-tabheading,
 .customer-profile-content--contracts .customer-profile-tabheading { gap: 12px; margin-bottom: 22px; }
 .customer-profile-content--events { min-height: 0; }
+.customer-contracts-table td.customer-contract-payer { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .customer-event-day-toggle { min-height: 42px; border-bottom: 1px solid #a7b1c2; background: #fff; color: #334557; }
 .customer-event-chevron { border-right-color: #a7b1c2; border-bottom-color: #a7b1c2; }
 .customer-event-row:nth-child(even) { background: #f3f3f4; }

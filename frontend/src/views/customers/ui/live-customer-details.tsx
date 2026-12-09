@@ -537,6 +537,10 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
                     if (tab === 'contracts' && field === 'name') {
                       return <td key={field}><Link href={'/contracts/' + text(rowId)}>{text(value)}</Link></td>;
                     }
+                    if (tab === 'contracts' && field === 'contractPayer') {
+                      const payer = text(value);
+                      return <td key={field} className="customer-contract-payer" title={payer || undefined}>{payer || '—'}</td>;
+                    }
                     if (tab === 'contracts' && field === 'contractStatus') {
                       return <td key={field}><span className="customer-contract-status" role="img" aria-label={text(row.statusTitle) || 'Статус договора'} title={text(row.statusTitle)}><span className="customer-contract-status-icon" style={{ backgroundImage: `url("${legacyContractStatusIcon(row.statusCode)}")` }}/></span></td>;
                     }
