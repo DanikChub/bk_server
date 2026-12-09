@@ -48,16 +48,16 @@ function safeUrl(value: unknown) {
 }
 function CustomerEventAction({ row }: { row: Row }) {
   const action = text(row.action).trimEnd();
-  const ticketNumber = /(заявк[а-яё]*\s+№\s*)(\d+)/i.exec(action);
+  const ticketNumber = /заявк[а-яё]*\s+№\s*\d+/i.exec(action);
+  const ticketHref = customerEventTicketHref(text(row.url));
   const subject = text(row.subject);
   return (
     <>
-      {ticketNumber ? (
+      {ticketNumber && ticketHref ? (
         <>
           {action.slice(0, ticketNumber.index)}
-          {ticketNumber[1]}
-          <Link href={customerEventTicketHref(text(row.url))}>
-            {ticketNumber[2]}
+          <Link href={ticketHref}>
+            {ticketNumber[0]}
           </Link>
           {action.slice(ticketNumber.index + ticketNumber[0].length)}
         </>
