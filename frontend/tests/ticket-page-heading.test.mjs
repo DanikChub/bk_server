@@ -16,9 +16,10 @@ test('staff ticket heading follows the selected Figma category and filtered resu
 
 test('staff ticket list uses the Figma status assets used by ticket details', () => {
   assert.equal(ticketStatusIconFile('New'), '8156e.svg');
-  assert.equal(ticketStatusIconFile('Answered'), '26ca3.svg');
+  assert.equal(ticketStatusIconFile('Answered'), '8c52e.svg');
   assert.equal(ticketStatusIconFile('InProgress'), 'c56eb.svg');
-  assert.equal(ticketStatusIconFile('Renewed'), 'c56eb.svg');
+  assert.equal(ticketStatusIconFile('Renewed'), '26ca3.svg');
+  assert.equal(ticketStatusIconFile('MoreDetails'), '26ca3.svg');
 });
 
 test('employee ticket tabs and filters match the employee Figma screen', () => {

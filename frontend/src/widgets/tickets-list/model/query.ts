@@ -18,7 +18,8 @@ export function formatTicketCreationDate(value: string) {
 }
 export function ticketStatusIconFile(statusName: string | null | undefined) {
   if (statusName === "New") return "8156e.svg";
-  if (statusName === "Answered") return "26ca3.svg";
+  if (statusName === "Answered") return "8c52e.svg";
+  if (statusName === "Renewed" || statusName === "MoreDetails") return "26ca3.svg";
   return "c56eb.svg";
 }
 export type TicketColumn = "status" | "id" | "customer" | "subject" | "tag" | "type" | "section" | "createdAt" | "responsible";
