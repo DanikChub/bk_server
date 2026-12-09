@@ -817,8 +817,13 @@ button opens the renewal workflow at `/client/renewal`; the Nest route creates a
 tenant-owned renewal ticket and accepts optional files. The implementation now
 uses the local Figma icons and desktop/modal dimensions, shifts the dialog to the
 content-area center, and removes that offset on mobile. Verification: frontend
-typecheck and 100/100 tests pass; production build succeeds. A rendered browser
-screenshot comparison against Figma remains open.
+typecheck and 100/100 tests pass; production build succeeds. On 9 December, Chrome on the production build confirmed the
+735 × 491 px desktop dialog and reachable close and renewal controls at
+1920 × 946, 768 × 540, 390 × 680, 667 × 375, and 320 × 460. A mocked
+portal response without active contracts opened the dialog on /client/question.
+After closing it, attempting to save a draft reopened it, and the renewal link
+opened /client/renewal in NEW mode. Pixel comparison and live-data verification
+remain open.
 
 ## NEW Figma — избранные заявки администратора и сотрудника, `209:1733` / `215:14378`
 
