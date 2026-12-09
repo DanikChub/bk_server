@@ -81,10 +81,10 @@ export function LiveCalendarPage() {
       text(name).toLocaleLowerCase('ru-RU').includes(audienceQuery),
     ),
   );
-  const tenantLoading = canLoadTenants && !firstTenantPage.error && (
+  const tenantError = firstTenantPage.error || tenantOverflowError;
+  const tenantLoading = canLoadTenants && !tenantError && (
     !firstTenantPage.data || (firstTenantPage.data.totalCount ?? 0) > firstTenantPage.data.items.length && tenantOverflow === null
   );
-  const tenantError = firstTenantPage.error || tenantOverflowError;
   const firstOfMonth = useMemo(() => {
     const [year, value] = month.split('-').map(Number);
     return new Date(year, value - 1, 1);
@@ -143,6 +143,7 @@ export function LiveCalendarPage() {
       setSelected(rangeStart);
       setMonth(rangeStart.slice(0, 7));
       setTitle(''); setDescription('');
+      setTenantId('');
       setNotice(days > 1 ? `Создано событий: ${days}.` : 'Событие создано.');
       setCreating(false);
       setTenantPickerOpen(false);
@@ -196,7 +197,7 @@ export function LiveCalendarPage() {
                 }} />
                 {!audienceQuery && <label><input type="radio" name="calendar-audience" checked={!tenantId} onChange={() => setTenantId('')} />Личное событие</label>}
                 {tenantLoading && <span role="status">Загружаем организации…</span>}
-                {!tenantLoading && Boolean(audienceQuery) && !matchingTenants.length && <span role="status">Организации не найдены.</span>}
+                {!tenantLoading && !tenantError && Boolean(audienceQuery) && !matchingTenants.length && <span role="status">Организации не найдены.</span>}
                 {matchingTenants.map((customer) => {
                   const id = text(customer.id);
                   return <label key={id}><input type="radio" name="calendar-audience" value={id} checked={tenantId === id} onChange={() => setTenantId(id)} />{text(customer.shortName || customer.longName)}</label>;
@@ -205,8 +206,8 @@ export function LiveCalendarPage() {
             </div>
           </div>}
           {hostUser && tenantError && canCreate && <p className="live-calendar-hint">{tenantError} Событие можно создать в личном календаре.</p>}
-          <footer><button type="button" className="secondary-button" onClick={() => { setTitle(''); setDescription(''); setRangeStart(selected); setRangeEnd(selected); setNotice(''); setError(''); setCreating(false); setTenantPickerOpen(false); }}>Отменить</button><button type="submit" className="primary-button" disabled={!canCreate || busy}>{busy ? 'Сохраняем…' : 'Создать'}</button></footer>
-          {notice && <p role="status" className="live-calendar-notice">{notice}</p>}{error && <p role="alert" className="live-calendar-error">{error}</p>}
+          <footer><button type="button" className="secondary-button" disabled={busy} onClick={() => { setTitle(''); setDescription(''); setTenantId(''); setRangeStart(selected); setRangeEnd(selected); setNotice(''); setError(''); setCreating(false); setTenantPickerOpen(false); }}>Отменить</button><button type="submit" className="primary-button" disabled={!canCreate || busy}>{busy ? 'Сохраняем…' : 'Создать'}</button></footer>
+          {error && <p role="alert" className="live-calendar-error">{error}</p>}
         </form> : <div className="live-calendar-events">
           {notice && <p role="status" className="live-calendar-notice">{notice}</p>}
           {workdays.data && !grouped.size && <p className="live-calendar-workday-summary">Календарных дней — {text(workdays.data.countDays)}, Рабочих дней — {text(workdays.data.countWorkdays)}, Праздничных дней — {text(workdays.data.countHolidays)}</p>}
