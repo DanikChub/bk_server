@@ -16,6 +16,11 @@ export function ticketPageHeading(label: string, count: number | undefined) {
 export function formatTicketCreationDate(value: string) {
   return new Date(value).toLocaleDateString("ru-RU");
 }
+export function isStaffTicketOverdue(status: string, dueDate: string, now: number) {
+  const deadline = Date.parse(dueDate);
+  return Boolean(status) && !["answered", "draft"].includes(status.toLowerCase()) &&
+    Number.isFinite(deadline) && deadline < now;
+}
 export function ticketStatusIconFile(statusName: string | null | undefined) {
   if (statusName === "New") return "8156e.svg";
   if (statusName === "Answered") return "8c52e.svg";
