@@ -76,3 +76,12 @@
 .ticket-event-form > label,
 .ticket-event-form > input { grid-column: 1 / -1; }
 .ticket-event-form .ticket-event-save { width: 30px; min-height: 28px; padding: 3px; }
+.ticket-action-inline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px;
+  justify-self: end;
+  align-self: flex-end;
+  width: 68%;
+}
+.live-ticket-page .ticket-right-menu-form .ticket-action-inline select { width: 100%; }
+.ticket-action-inline button { min-height: 28px; padding: 3px; }

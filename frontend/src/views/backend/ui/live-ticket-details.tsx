@@ -853,12 +853,13 @@ export function LiveTicketDetails({ id }: { id: string }) {
                   ))}
                 </select>
               </label>
-              <label className="ticket-action-field">
+              <div className="ticket-action-field">
                 <span className="ticket-action-current">
                   <span>Специалист:</span>
                   <span>{name(t.specialist) || "Отсутствует"}</span>
                 </span>
-                <select
+                <div className="ticket-action-inline">
+                  <select
                   aria-label="Специалист"
                   value={specialistId ?? text(t.ResponsibleId)}
                   onChange={(event) => setSpecialistId(event.target.value)}
@@ -874,13 +875,16 @@ export function LiveTicketDetails({ id }: { id: string }) {
                     </option>
                   ))}
                 </select>
-              </label>
-              <label className="ticket-action-field">
+                  <button type="button" className="secondary-button" aria-label="Сохранить: Специалист" disabled={busy || !can("SpecialistManagement.Create") || specialistId === null || specialistId === text(t.ResponsibleId)} onClick={() => runNest(`tickets/${id}/assign`, { specialistId: specialistId || null })}><NewDesignIcon file="5b4c1.svg" /></button>
+                </div>
+              </div>
+              <div className="ticket-action-field">
                 <span className="ticket-action-current">
                   <span>Тип задачи:</span>
                   <span>{text(t.type?.Name) || "Не указан"}</span>
                 </span>
-                <select
+                <div className="ticket-action-inline">
+                  <select
                   aria-label="Тип задачи"
                   value={typeId ?? text(t.TicketTypeId)}
                   onChange={(event) => setTypeId(event.target.value)}
@@ -892,7 +896,9 @@ export function LiveTicketDetails({ id }: { id: string }) {
                     </option>
                   ))}
                 </select>
-              </label>
+                  <button type="button" className="secondary-button" aria-label="Сохранить: Тип задачи" disabled={busy || !can("Ticket.Edit") || typeId === null || typeId === text(t.TicketTypeId)} onClick={() => runNest(`tickets/${id}/type`, { typeId })}><NewDesignIcon file="5b4c1.svg" /></button>
+                </div>
+              </div>
               <label className="ticket-action-field">
                 Установить ограничение:
                 <select
@@ -922,12 +928,13 @@ export function LiveTicketDetails({ id }: { id: string }) {
                   disabled={busy || !can("Ticket.Edit")}
                 />
               </label>
-              <label className="ticket-action-field">
+              <div className="ticket-action-field">
                 <span className="ticket-action-current">
                   <span>Раздел:</span>
                   <span>{text(t.section?.Name) || "Не указан"}</span>
                 </span>
-                <select
+                <div className="ticket-action-inline">
+                  <select
                   aria-label="Раздел"
                   value={sectionId ?? text(t.TicketSectionId)}
                   onChange={(event) => setSectionId(event.target.value)}
@@ -940,7 +947,9 @@ export function LiveTicketDetails({ id }: { id: string }) {
                     </option>
                   ))}
                 </select>
-              </label>
+                  <button type="button" className="secondary-button" aria-label="Сохранить: Раздел" disabled={busy || !can("Ticket.Edit") || sectionId === null || sectionId === text(t.TicketSectionId)} onClick={() => runNest(`tickets/${id}/section`, { sectionId: sectionId || null })}><NewDesignIcon file="5b4c1.svg" /></button>
+                </div>
+              </div>
               <div className="ticket-action-field ticket-event-form">
                 <label htmlFor="ticket-event-date">Создать событие:</label>
                 <input
