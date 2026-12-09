@@ -40,6 +40,7 @@ export function LiveCalendarPage() {
   const [description, setDescription] = useState('');
   const [tenantId, setTenantId] = useState('');
   const [tenantPickerOpen, setTenantPickerOpen] = useState(false);
+  const [tenantSearch, setTenantSearch] = useState('');
   const [tenantOverflow, setTenantOverflow] = useState<Row[] | null>(null);
   const [tenantOverflowError, setTenantOverflowError] = useState('');
   const [creating, setCreating] = useState(false);
@@ -74,6 +75,12 @@ export function LiveCalendarPage() {
   }, [canLoadTenants, firstTenantPage.data]);
   const tenantOptions = [...(firstTenantPage.data?.items ?? []), ...(tenantOverflow ?? [])];
   const selectedTenant = tenantOptions.find((customer) => text(customer.id) === tenantId);
+  const audienceQuery = tenantSearch.trim().toLocaleLowerCase('ru-RU');
+  const matchingTenants = tenantOptions.filter((customer) =>
+    [customer.shortName, customer.longName].some((name) =>
+      text(name).toLocaleLowerCase('ru-RU').includes(audienceQuery),
+    ),
+  );
   const tenantLoading = canLoadTenants && !firstTenantPage.error && (
     !firstTenantPage.data || (firstTenantPage.data.totalCount ?? 0) > firstTenantPage.data.items.length && tenantOverflow === null
   );
@@ -172,7 +179,7 @@ export function LiveCalendarPage() {
           {hostUser && canCreate && <div className="live-calendar-audience">
             <span id="live-calendar-audience-label">Для кого:</span>
             <div className={`live-calendar-audience-picker${tenantPickerOpen ? ' is-open' : ''}`}>
-              <button type="button" className="live-calendar-audience-trigger" id="live-calendar-audience-trigger" aria-labelledby="live-calendar-audience-label live-calendar-audience-trigger" aria-expanded={tenantPickerOpen} aria-controls="live-calendar-audience-options" onClick={() => setTenantPickerOpen(!tenantPickerOpen)}>
+              <button type="button" className="live-calendar-audience-trigger" id="live-calendar-audience-trigger" aria-labelledby="live-calendar-audience-label live-calendar-audience-trigger" aria-expanded={tenantPickerOpen} aria-controls="live-calendar-audience-options" onClick={() => { setTenantSearch(''); setTenantPickerOpen(!tenantPickerOpen); }}>
                 {selectedTenant ? text(selectedTenant.shortName || selectedTenant.longName) : 'Выберите организацию'}
               </button>
               <div id="live-calendar-audience-options" className="live-calendar-audience-options" role="group" aria-labelledby="live-calendar-audience-label" hidden={!tenantPickerOpen} onKeyDown={(event) => {
@@ -180,9 +187,13 @@ export function LiveCalendarPage() {
                 setTenantPickerOpen(false);
                 document.getElementById('live-calendar-audience-trigger')?.focus();
               }}>
-                <label><input type="radio" name="calendar-audience" checked={!tenantId} onChange={() => setTenantId('')} />Личное событие</label>
+                <input type="search" aria-label="Поиск организации" placeholder="Введите организацию" value={tenantSearch} onChange={(event) => setTenantSearch(event.target.value)} onKeyDown={(event) => {
+                  if (event.key === 'Enter') event.preventDefault();
+                }} />
+                {!audienceQuery && <label><input type="radio" name="calendar-audience" checked={!tenantId} onChange={() => setTenantId('')} />Личное событие</label>}
                 {tenantLoading && <span role="status">Загружаем организации…</span>}
-                {tenantOptions.map((customer) => {
+                {!tenantLoading && Boolean(audienceQuery) && !matchingTenants.length && <span role="status">Организации не найдены.</span>}
+                {matchingTenants.map((customer) => {
                   const id = text(customer.id);
                   return <label key={id}><input type="radio" name="calendar-audience" value={id} checked={tenantId === id} onChange={() => setTenantId(id)} />{text(customer.shortName || customer.longName)}</label>;
                 })}
