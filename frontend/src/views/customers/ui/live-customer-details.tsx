@@ -7,6 +7,7 @@ import { customerEventTicketHref } from '../model/event-ticket-url';
 import { PageHeading } from '@/shared/ui/page-heading/page-heading';
 import './customer-profile.css';
 import { CustomerStatistics, type MonthlyStatistics } from './customer-statistics';
+import { CustomerUserStatus } from './customer-user-status';
 import { NewDesignIcon } from '@/shared/ui/design-icon/new-design-icon';
 import { legacyContractStatusIcon } from '../model/contract-status-icon';
 import { customerContractListQuery } from '../model/customer-contract-query';
@@ -550,8 +551,7 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
                       return <td key={field}><Link href={customerEventTicketHref(row.url)}>{text(value)}</Link></td>;
                     }
                     if (tab === 'users' && field === 'isActive') {
-                      const active = Boolean(value);
-                      return <td key={field}><img className="customer-user-list-status" src={active ? '/design/new/customer-user-active.svg' : '/design/new/customer-user-inactive.svg'} alt={active ? 'Активен' : 'Заблокирован'} width={16} height={16} /></td>;
+                      return <td key={field}><CustomerUserStatus active={value} userName={row.userName} /></td>;
                     }
                     if (tab === 'users' && field === 'fullName') {
                       const fullName = [row.lastName, row.firstName, row.middleName].map(text).filter(Boolean).join(' ');

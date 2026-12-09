@@ -1,0 +1,15 @@
+.customer-user-status-unconfigured {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 3px;
+  background: #a7b1c2;
+  vertical-align: middle;
+}
+.customer-user-status-unconfigured::after {
+  content: "";
+  width: 10px;
+  height: 3px;
+  background: #fff;
+}

@@ -28,8 +28,6 @@
 .customer-user-info-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;border-bottom:1px solid #e7eaec;font-size:12px}
 .customer-user-info-row>span:first-child{flex:none;color:#828282}
 .customer-user-info-row>strong{min-width:0;color:#334557;font-size:12px;font-weight:400;text-align:right;overflow-wrap:anywhere}
-.customer-user-info-state{width:16px;height:16px;border:1px solid #c9d1d8;border-radius:3px;background:#a7b1c2}
-.customer-user-info-state.is-active{background:#1ab394;border-color:#1ab394}
 .customer-user-detail-actions{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 0}
 .customer-user-detail-actions .primary-button,.customer-user-detail-actions .secondary-button,.customer-user-detail-actions .danger-button{min-height:30px;padding:5px 12px;font-size:12px}
 .customer-user-detail-actions .danger-button{border:0;border-radius:4px;background:#ed5565;color:#fff;cursor:pointer}

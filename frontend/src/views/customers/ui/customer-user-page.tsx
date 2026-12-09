@@ -18,6 +18,7 @@ import { splitLegacyCustomerName } from "@/views/customers/model/customer-user-f
 import { buildCustomerUserTicketQuery, customerUserTicketPageButtons } from "@/views/customers/model/customer-user-ticket-query";
 import { customerUserServicePackages } from "@/views/customers/model/customer-user-service-packages";
 import "./customer-users.css";
+import { CustomerUserStatus } from "./customer-user-status";
 import "./customer-user-create-layout.css";
 
 type Row = Record<string, unknown>;
@@ -565,7 +566,10 @@ export function CustomerUserPage({
                   <Info label="Дата рождения:" value={person?.dateOfBirthDay ? displayDate(person.dateOfBirthDay) : "Не указано"} />
                 </div>
                 <div className="customer-user-fact-column">
-                  <Info label="Статус:" value={person?.isActive ? "Активен" : "Заблокирован"} state={person?.isActive ? "active" : "inactive"} />
+                  {person && <div className="customer-user-info-row">
+                    <span>Статус:</span>
+                    <CustomerUserStatus active={person.isActive} userName={person.userName} />
+                  </div>}
                   <Info label="Дата создания:" value={displayDate(person?.creationTime, true)} />
                   <Info label="Дата актуализации:" value={displayDate(person?.lastModificationTime ?? person?.creationTime, true)} />
                   <Info label="Дата настройки ЛК:" value="не указана" />
@@ -1085,22 +1089,16 @@ export function CustomerUserPage({
 function Info({
   label,
   value,
-  state,
 }: {
   label: string;
   value?: unknown;
-  state?: "active" | "inactive";
 }) {
   const content = text(value).trim();
   if (!content) return null;
   return (
     <div className="customer-user-info-row">
       <span>{label}</span>
-      {state ? (
-        <span className={`customer-user-info-state is-${state}`} aria-label={content} />
-      ) : (
-        <strong>{content}</strong>
-      )}
+      <strong>{content}</strong>
     </div>
   );
 }
