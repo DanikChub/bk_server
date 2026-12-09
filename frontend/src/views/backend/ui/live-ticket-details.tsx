@@ -231,8 +231,8 @@ export function LiveTicketDetails({ id }: { id: string }) {
       setBusy(false);
     }
   }
-  const runNest = (path: string, body?: unknown, method = "POST") => {
-    void actNest(path, body, method).catch(() => {});
+  const runNest = (path: string, body?: unknown, method = "POST", onSaved?: () => void) => {
+    void actNest(path, body, method).then(onSaved).catch(() => {});
   };
   function onEventCreated() {
     setEventTitle("");
@@ -875,7 +875,7 @@ export function LiveTicketDetails({ id }: { id: string }) {
                     </option>
                   ))}
                 </select>
-                  <button type="button" className="secondary-button" aria-label="Сохранить: Специалист" disabled={busy || !can("SpecialistManagement.Create") || specialistId === null || specialistId === text(t.ResponsibleId)} onClick={() => runNest(`tickets/${id}/assign`, { specialistId: specialistId || null })}><NewDesignIcon file="5b4c1.svg" /></button>
+                  <button type="button" className="secondary-button" aria-label="Сохранить: Специалист" disabled={busy || !can("SpecialistManagement.Create") || specialistId === null || specialistId === text(t.ResponsibleId)} onClick={() => runNest(`tickets/${id}/assign`, { specialistId: specialistId || null }, "POST", () => setSpecialistId(null))}><NewDesignIcon file="5b4c1.svg" /></button>
                 </div>
               </div>
               <div className="ticket-action-field">
@@ -896,7 +896,7 @@ export function LiveTicketDetails({ id }: { id: string }) {
                     </option>
                   ))}
                 </select>
-                  <button type="button" className="secondary-button" aria-label="Сохранить: Тип задачи" disabled={busy || !can("Ticket.Edit") || typeId === null || typeId === text(t.TicketTypeId)} onClick={() => runNest(`tickets/${id}/type`, { typeId })}><NewDesignIcon file="5b4c1.svg" /></button>
+                  <button type="button" className="secondary-button" aria-label="Сохранить: Тип задачи" disabled={busy || !can("Ticket.Edit") || typeId === null || typeId === text(t.TicketTypeId)} onClick={() => runNest(`tickets/${id}/type`, { typeId }, "POST", () => setTypeId(null))}><NewDesignIcon file="5b4c1.svg" /></button>
                 </div>
               </div>
               <label className="ticket-action-field">
@@ -947,7 +947,7 @@ export function LiveTicketDetails({ id }: { id: string }) {
                     </option>
                   ))}
                 </select>
-                  <button type="button" className="secondary-button" aria-label="Сохранить: Раздел" disabled={busy || !can("Ticket.Edit") || sectionId === null || sectionId === text(t.TicketSectionId)} onClick={() => runNest(`tickets/${id}/section`, { sectionId: sectionId || null })}><NewDesignIcon file="5b4c1.svg" /></button>
+                  <button type="button" className="secondary-button" aria-label="Сохранить: Раздел" disabled={busy || !can("Ticket.Edit") || sectionId === null || sectionId === text(t.TicketSectionId)} onClick={() => runNest(`tickets/${id}/section`, { sectionId: sectionId || null }, "POST", () => setSectionId(null))}><NewDesignIcon file="5b4c1.svg" /></button>
                 </div>
               </div>
               <div className="ticket-action-field ticket-event-form">
