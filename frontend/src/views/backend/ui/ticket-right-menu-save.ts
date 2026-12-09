@@ -22,6 +22,21 @@ type Request = (
   body: unknown,
 ) => Promise<unknown>;
 
+export async function createTicketMenuEvent(
+  ticketId: string,
+  input: Pick<TicketRightMenuSubmission, "eventTitle" | "eventDate" | "tenantId">,
+  request: Request,
+) {
+  await request("events", "POST", {
+    title: input.eventTitle,
+    description: input.eventTitle,
+    type: 0,
+    date: input.eventDate,
+    ticketId,
+    tenantId: input.tenantId,
+  });
+}
+
 export async function saveTicketRightMenu(
   ticketId: string,
   input: TicketRightMenuSubmission,
@@ -34,14 +49,7 @@ export async function saveTicketRightMenu(
   },
 ) {
   if (input.eventTitle && permissions.createEvent) {
-    await request("events", "POST", {
-      title: input.eventTitle,
-      description: input.eventTitle,
-      type: 0,
-      date: input.eventDate,
-      ticketId,
-      tenantId: input.tenantId,
-    });
+    await createTicketMenuEvent(ticketId, input, request);
     onEventCreated();
   }
   if (permissions.editTicket) {

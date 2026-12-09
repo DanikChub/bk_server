@@ -68,3 +68,11 @@
 }
 .ticket-summary-author > .new-design-icon { width: 30px; height: 34px; object-fit: contain; }
 .ticket-summary-author > div { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.live-ticket-page .ticket-right-menu-form .ticket-event-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+}
+.ticket-event-form > label,
+.ticket-event-form > input { grid-column: 1 / -1; }
+.ticket-event-form .ticket-event-save { width: 30px; min-height: 28px; padding: 3px; }

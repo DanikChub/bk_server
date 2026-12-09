@@ -7,7 +7,7 @@ import { backend } from "@/entities/client-portal/api/http-repository";
 import { PageHeading } from "@/shared/ui/page-heading/page-heading";
 import { NewDesignIcon } from "@/shared/ui/design-icon/new-design-icon";
 import { TicketConversation } from "@/widgets/ticket-details/ui/ticket-conversation";
-import { saveTicketRightMenu } from "./ticket-right-menu-save";
+import { createTicketMenuEvent, saveTicketRightMenu } from "./ticket-right-menu-save";
 import { ticketSpecialistOptions } from "../model/ticket-specialists";
 import { ticketStatusIconFile } from "@/widgets/tickets-list/model/query";
 import {
@@ -234,6 +234,28 @@ export function LiveTicketDetails({ id }: { id: string }) {
   const runNest = (path: string, body?: unknown, method = "POST") => {
     void actNest(path, body, method).catch(() => {});
   };
+  function onEventCreated() {
+    setEventTitle("");
+    if (me.data?.permissions.includes("Event.Get")) ticketEvents.reload();
+  }
+  async function saveEvent() {
+    if (!t || !can("Ticket") || !eventTitle.trim() || !eventDate || busy) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      await createTicketMenuEvent(id, {
+        eventTitle: eventTitle.trim(),
+        eventDate: new Date(eventDate).toISOString(),
+        tenantId: text(t.TenantId) || null,
+      }, nestBackend);
+      onEventCreated();
+      setNotice("Событие создано");
+    } catch (reason) {
+      setNotice(reason instanceof Error ? reason.message : "Не удалось создать событие");
+    } finally {
+      setBusy(false);
+    }
+  }
   async function saveRightMenu(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!t) return;
@@ -248,7 +270,7 @@ export function LiveTicketDetails({ id }: { id: string }) {
         id,
         {
           eventTitle,
-          eventDate: new Date(eventDate).toISOString(),
+          eventDate: eventTitle ? new Date(eventDate).toISOString() : "",
           tenantId: text(t.TenantId) || null,
           statusId: selectedStatusId,
           sectionId: selectedSectionId || null,
@@ -258,10 +280,7 @@ export function LiveTicketDetails({ id }: { id: string }) {
           constraintValue: Number(constraintValue),
         },
         nestBackend,
-        () => {
-          setEventTitle("");
-          if (me.data?.permissions.includes("Event.Get")) ticketEvents.reload();
-        },
+        onEventCreated,
         {
           createEvent: can("Ticket"),
           editTicket: can("Ticket.Edit"),
@@ -939,6 +958,9 @@ export function LiveTicketDetails({ id }: { id: string }) {
                   onChange={(event) => setEventTitle(event.target.value)}
                   disabled={busy}
                 />
+                <button type="button" className="secondary-button ticket-event-save" aria-label="Сохранить событие" disabled={busy || !eventDate || !eventTitle.trim()} onClick={() => void saveEvent()}>
+                  <NewDesignIcon file="5b4c1.svg" />
+                </button>
               </div>
               <button
                 className="ticket-action-save"
