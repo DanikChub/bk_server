@@ -24,8 +24,10 @@
   advanced filters. Employee export remains an additional batched report. The
   source `Direction` field is not represented in the current data model and
   remains empty in user exports, as in the migrated directory output.
-- Customer statistics: existing grouped service data with optional inclusive
-  `StartPeriod`/`EndPeriod` month filters.
+- Customer statistics exports the full range returned by the grouped statistics
+  service. The legacy Excel endpoint accepted `StartPeriod`/`EndPeriod`, but
+  its statistics service reset the range. On the NEW customer statistics tab,
+  the date controls filter the displayed monthly rows only.
 - Customer user profiles: requires an existing customer (`TenantProfile`) and
   `CustomerManagement.Get`, then exports every profile for that customer. The
   legacy query disables the tenant filter and filters only by the supplied
