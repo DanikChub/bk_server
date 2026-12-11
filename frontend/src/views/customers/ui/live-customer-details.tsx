@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { nestBackend, useApi } from '@/views/backend/ui/live-staff';
 import { customerEventTicketHref } from '../model/event-ticket-url';
+import { ticketStatusIconFile } from '@/widgets/tickets-list/model/query';
 import { PageHeading } from '@/shared/ui/page-heading/page-heading';
 import './customer-profile.css';
 import { CustomerStatistics, type MonthlyStatistics } from './customer-statistics';
@@ -411,7 +412,7 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
     : list;
   const columns: Record<string, [string, string][]> = {
     tickets: [
-      ['statusDisplayName', 'Статус'], ['id', 'Номер заявки'], ['subject', 'Тема'],
+      ['statusDisplayName', 'Статус'], ['id', 'Номер заявки'], ['subject', 'Тема'], ['lastTagName', 'Метка'],
       ['creationTime', 'Дата создания'], ['lastModificationTime', 'Дата изменения'],
     ],
     users: [
@@ -531,6 +532,10 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
                   {tableColumns.map(([field]) => {
                     const value = row[field];
                     const isDate = /time|date/i.test(field);
+                    if (tab === 'tickets' && field === 'statusDisplayName') {
+                      const status = text(value || row.ticketStatusName);
+                      return <td key={field}>{status ? <span className="ticket-list-status" title={status}><NewDesignIcon file={ticketStatusIconFile(text(row.ticketStatusName))} /><span className="sr-only">{status}</span></span> : '—'}</td>;
+                    }
                     if (tab === 'tickets' && field === 'id') {
                       return <td key={field}><Link href={'/tickets/' + text(row.id)}>{text(row.id)}</Link></td>;
                     }
