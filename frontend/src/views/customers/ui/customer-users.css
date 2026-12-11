@@ -43,7 +43,6 @@
 .customer-user-ticket-table th{white-space:nowrap}
 .customer-user-ticket-table td{height:34px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .customer-user-ticket-table a{color:#3b84bf;text-decoration:none}
-.customer-user-ticket-state{display:inline-block;width:16px;height:16px;border:1px solid #cbd4db;border-radius:3px;background:#a7b1c2;vertical-align:middle}
 .customer-user-ticket-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;font-size:12px}
 .customer-user-ticket-pagination label{display:flex;align-items:center;gap:6px}
 .customer-user-ticket-pagination select{height:24px;border:1px solid #d5d9dc;background:#fff;color:#676a6c}
