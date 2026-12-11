@@ -10,7 +10,8 @@
   border-bottom: 1px solid #e7eaec;
   font-size: 14px;
 }
-.live-calendar-audience > span { padding-top: 5px; color: #334557; font-weight: 600; }
+.live-calendar-audience > span { padding-top: 5px; color: #334557; font-size: 12px; font-weight: 600; }
+.live-calendar-panel form > label > input:not([type="date"]) { background-color: #f3f3f4; }
 .live-calendar-audience-picker.is-open { background: #f1f1f1; }
 .live-calendar-audience-trigger {
   display: flex;
@@ -21,7 +22,7 @@
   min-height: 28px;
   padding: 4px 12px;
   border: 1px solid #e1e4e6;
-  background: transparent;
+  background: #f3f3f4;
   color: #676a6c;
   text-align: left;
 }
@@ -38,6 +39,10 @@
 .live-calendar-audience-options input[type="radio"] { width: 12px; height: 12px; margin: 0; accent-color: #1ab394; }
 @media (max-width: 650px) {
   .live-calendar-audience { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 651px) {
+  .live-calendar-panel form > label > span,
+  .live-calendar-audience > span { text-align: right; }
 }
 .live-calendar-day > div { align-self: stretch; }
 .live-calendar-day i { background: #f3f3f4; }
