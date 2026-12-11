@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { PageHeading } from '@/shared/ui/page-heading/page-heading';
 import { nestBackend, useApi } from './live-staff';
@@ -41,6 +41,7 @@ export function LiveCalendarPage() {
   const [tenantId, setTenantId] = useState('');
   const [tenantPickerOpen, setTenantPickerOpen] = useState(false);
   const [tenantSearch, setTenantSearch] = useState('');
+  const tenantSearchInput = useRef<HTMLInputElement>(null);
   const [tenantOverflow, setTenantOverflow] = useState<Row[] | null>(null);
   const [tenantOverflowError, setTenantOverflowError] = useState('');
   const [creating, setCreating] = useState(false);
@@ -52,6 +53,9 @@ export function LiveCalendarPage() {
   const hostUser = me.data?.tenantId == null;
   const canLoadTenants = hostUser && canCreate;
   const firstTenantPage = useApi<Page<Row>>(calendarCustomerPagePath(0), 'nest', canLoadTenants);
+  useEffect(() => {
+    if (tenantPickerOpen) tenantSearchInput.current?.focus();
+  }, [tenantPickerOpen]);
   useEffect(() => {
     const firstPage = firstTenantPage.data;
     const total = firstPage?.totalCount ?? firstPage?.items.length ?? 0;
@@ -192,7 +196,7 @@ export function LiveCalendarPage() {
                 setTenantPickerOpen(false);
                 document.getElementById('live-calendar-audience-trigger')?.focus();
               }}>
-                <input type="search" aria-label="Поиск организации" placeholder="Введите организацию" value={tenantSearch} onChange={(event) => setTenantSearch(event.target.value)} onKeyDown={(event) => {
+                <input ref={tenantSearchInput} type="search" aria-label="Поиск организации" placeholder="Введите организацию" value={tenantSearch} onChange={(event) => setTenantSearch(event.target.value)} onKeyDown={(event) => {
                   if (event.key === 'Enter') event.preventDefault();
                 }} />
                 {!audienceQuery && <label><input type="radio" name="calendar-audience" checked={!tenantId} onChange={() => setTenantId('')} />Личное событие</label>}
