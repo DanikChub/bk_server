@@ -416,7 +416,7 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
     ],
     users: [
       ['isActive', 'Статус'], ['fullName', 'ФИО'], ['jobPost', 'Должность'],
-      ['activityTheme', 'Направление деятельности'], ['creationTime', 'Актуализация'],
+      ['activityTheme', 'Направление деятельности'], ['lastModificationTime', 'Актуализация'],
       ['averageRating', 'Рейтинг'],
     ],
     contracts: [
@@ -560,6 +560,15 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
                     if (tab === 'users' && field === 'fullName') {
                       const fullName = [row.lastName, row.firstName, row.middleName].map(text).filter(Boolean).join(' ');
                       return <td key={field}><Link href={`/customers/${id}/users/${text(rowId)}`}>{fullName || 'Профиль пользователя'}</Link></td>;
+                    }
+                    if (tab === 'users' && field === 'jobPost') {
+                      const jobPost = text(value);
+                      return <td key={field} className="customer-user-job-post" title={jobPost || undefined}>{jobPost || '—'}</td>;
+                    }
+                    if (tab === 'users' && field === 'lastModificationTime') {
+                      const timestamp = text(value || row.creationTime);
+                      const updated = new Date(timestamp);
+                      return <td key={field}>{Number.isNaN(updated.getTime()) ? '—' : <time dateTime={timestamp}>{date(updated.toISOString())} {customerEventTime(updated)}</time>}</td>;
                     }
                     if (tab === 'users' && field === 'averageRating') {
                       const average = typeof value === 'number' ? value : null;
