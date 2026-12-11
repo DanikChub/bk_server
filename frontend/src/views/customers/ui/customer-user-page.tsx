@@ -732,7 +732,7 @@ export function CustomerUserPage({
         <div className="customer-user-heading">
           <div>
             <h2>{title}</h2>
-            <p>{text(customer.data.shortName)}</p>
+            {userId && <p>{text(customer.data.shortName)}</p>}
           </div>
           {person && (
             <span
@@ -844,7 +844,7 @@ export function CustomerUserPage({
             {!userId && (
               <label className="customer-user-readonly-field">
                 Клиент
-                <input value={text(organization.shortName)} readOnly />
+                <input value={text(organization.shortName || organization.longName)} readOnly />
               </label>
             )}
             {userId ? (
