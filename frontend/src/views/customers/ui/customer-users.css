@@ -83,7 +83,13 @@
 .customer-user-rating-dialog form>.primary-button{position:absolute;top:207px;left:50%;transform:translateX(-50%);width:141px;min-width:141px;height:28px;min-height:28px;padding:4px 8px;border:0;border-radius:3px;background:#1ab394;color:#fff;font:600 14px/18px 'Open Sans',Arial,sans-serif}
 .customer-user-rating-dialog form>.primary-button:disabled{opacity:1}
 .customer-user-rating-dialog form>.customer-user-rating-error{position:absolute;top:194px;left:21px;width:calc(100% - 42px);margin:0;color:#ed5565;font-size:11px;line-height:14px}
-.customer-user-rating-dialog.has-error form>.primary-button{top:222px}
+.customer-user-rating-dialog.has-error{height:auto;max-height:calc(100dvh - 32px);overflow:auto}
+.customer-user-rating-dialog.has-error form{position:static;display:grid;gap:8px;padding:115px 21px 24px}
+.customer-user-rating-dialog.has-error form>textarea,
+.customer-user-rating-dialog.has-error form>.customer-user-rating-error,
+.customer-user-rating-dialog.has-error form>.primary-button{position:static;width:100%;transform:none}
+.customer-user-rating-dialog.has-error form>.primary-button{width:141px;margin-top:6px}
+.customer-user-rating-dialog.has-error .customer-user-rating-resize{display:none}
 .customer-user-rating-resize{position:absolute;top:223px;right:24px;width:6.5px;height:6.5px;pointer-events:none}.customer-user-rating-input button:focus-visible{outline:2px solid #253340;outline-offset:0;border-radius:3px}
 
 /* NEW Figma customer-user profile frame 407:15032. */
