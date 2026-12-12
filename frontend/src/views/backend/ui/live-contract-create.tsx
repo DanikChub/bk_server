@@ -37,6 +37,7 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
   const auth = useApi<{ permissions: string[] }>('auth/me', 'nest');
   const [packageId, setPackageId] = useState('');
   const [notice, setNotice] = useState('');
+  const [createdContractId, setCreatedContractId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [registrationDate] = useState(() => localDate(new Date()));
   const [startDate] = useState(() => localDate(new Date()));
@@ -57,7 +58,7 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canCreate || !customer.data || !statuses.data?.length || !packages.data || !constraints.data || !tags.data) return;
+    if (busy || createdContractId || !canCreate || !customer.data || !statuses.data?.length || !packages.data || !constraints.data || !tags.data) return;
     const form = new FormData(event.currentTarget);
     setBusy(true);
     setNotice('');
@@ -82,6 +83,7 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
       router.refresh();
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Не удалось создать договор.';
+      if (error instanceof LegacyContractCreateError) setCreatedContractId(error.contractId);
       setNotice(error instanceof LegacyContractCreateError
         ? `Договор создан, но дополнительные данные сохранены не полностью: ${message}`
         : message);
@@ -135,10 +137,10 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
         </fieldset>
         {(statuses.error || packages.error || tags.error || constraints.error) && <p className="contract-create-error" role="alert">Не удалось загрузить справочники. Обновите страницу и повторите попытку.</p>}
         {!canCreate && auth.data && <p className="contract-create-error" role="alert">Недостаточно прав для создания договора.</p>}
-        {notice && <p className="contract-create-error" role="status">{notice}</p>}
+        {notice && <p className="contract-create-error" role="status">{notice}{createdContractId && <> <Link href={`/contracts/${encodeURIComponent(createdContractId)}`}>Открыть договор</Link></>}</p>}
         <div className="contract-create-actions">
           <Link className="secondary-button" href={`/customers/${encodeURIComponent(customerId)}?tab=contracts`}>Отменить</Link>
-          <button className="primary-button" disabled={busy || !canCreate || !statuses.data?.length || !packages.data?.length || !tags.data || !constraints.data}>{busy ? 'Создаём…' : 'Создать'}</button>
+          <button className="primary-button" disabled={busy || Boolean(createdContractId) || !canCreate || !statuses.data?.length || !packages.data?.length || !tags.data || !constraints.data}>{busy ? 'Создаём…' : 'Создать'}</button>
         </div>
       </form>
       <aside className="panel contract-create-customer">
