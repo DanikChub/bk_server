@@ -19,12 +19,10 @@ function StoryGroup({ group, fallback }: { group: string; fallback: Fallback }) 
     const variance = Math.random() * (group === "News" ? 8000 : 7000);
     return Math.ceil(((group === "News" ? 3000 : 2000) + variance) / 1000) * 1000;
   });
-  const slides = useApi<SlidePage>(`stories/${selected?.story.Id ?? ""}/slides?skip=0&take=1000`, "nest", Boolean(selected));
   const stories = data ?? [];
   const currentIndex = stories.length ? activeIndex % stories.length : 0;
   const story = stories[currentIndex];
   const current = selected && stories.find(item => item.Id === selected.story.Id);
-  const slide = selected && slides.data?.items[selected.index];
 
   useEffect(() => {
     if (paused || stories.length < 2) return;
@@ -33,7 +31,7 @@ function StoryGroup({ group, fallback }: { group: string; fallback: Fallback }) 
   }, [activeIndex, autoPlayDelay, paused, stories.length]);
 
   const fallbackBanner = <PortalLink href={fallback.href} className={`portal-banner portal-banner--${fallback.variant}`}><img src={fallback.src} alt={fallback.alt} /></PortalLink>;
-  if (!story) return <>{fallbackBanner}{current && selected && <StoryViewer story={current} selected={selected} slides={slides.data} slidesError={Boolean(slides.error)} slide={slide} onClose={() => setSelected(null)} onIndex={index => setSelected({ story: current, index })} />}</>;
+  if (!story) return fallbackBanner;
 
   return <>
     <section className="portal-story-carousel" aria-label={group === "News" ? "Истории новостей" : "Полезные истории"} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}>
@@ -46,20 +44,19 @@ function StoryGroup({ group, fallback }: { group: string; fallback: Fallback }) 
         <div className="portal-story-dots" aria-label="Выбор истории">{stories.map((item, index) => <button key={item.Id} className={index === currentIndex ? "is-active" : ""} aria-label={`История ${index + 1}: ${item.Name}`} aria-current={index === currentIndex ? "true" : undefined} onClick={() => setActiveIndex(index)} />)}</div>
       </>}
     </section>
-    {current && selected && <StoryViewer story={current} selected={selected} slides={slides.data} slidesError={Boolean(slides.error)} slide={slide} onClose={() => setSelected(null)} onIndex={index => setSelected({ story: current, index })} />}
+    {current && selected && <StoryViewer key={current.Id} story={current} selected={selected} onClose={() => setSelected(null)} onIndex={index => setSelected({ story: current, index })} />}
   </>;
 }
 
-function StoryViewer({ story, selected, slides, slidesError, slide, onClose, onIndex }: {
+function StoryViewer({ story, selected, onClose, onIndex }: {
   story: Story;
   selected: { story: Story; index: number };
-  slides?: SlidePage | null;
-  slidesError: boolean;
-  slide: Slide | null | undefined;
   onClose: () => void;
   onIndex: (index: number) => void;
 }) {
+  const { data: slides, error: slidesError } = useApi<SlidePage>(`stories/${encodeURIComponent(story.Id)}/slides?skip=0&take=1000`, "nest");
   const items = slides?.items ?? [];
+  const slide = items[selected.index];
   useEffect(() => {
     if (!items.length) return;
     const timer = window.setTimeout(() => {
