@@ -131,7 +131,11 @@ export function LiveTicketsPage({employeeView=false}:{employeeView?:boolean}){
   const availableColumns = favoriteView ? favoriteTicketColumns : ticketColumns;
   function cell(column:TicketColumn,row:Row){
     if(column==='status'){const label=text(row.TicketStatusDisplayName??row.StatusDisplayName??row.TicketStatusName);return <span className="ticket-list-status" title={label}><NewDesignIcon file={ticketStatusIconFile(text(row.TicketStatusName))}/><span className="sr-only">{label}</span></span>;}
-    if(column==='id')return <Link href={`${employeeView?'/employee/tickets':'/tickets'}/${text(row.Id)}`} className="table-link">{text(row.Id)}</Link>;
+    if(column==='id'){
+      const id = text(row.Id);
+      const label = /^\d+$/.test(id) ? id.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') : id;
+      return <Link href={`${employeeView?'/employee/tickets':'/tickets'}/${encodeURIComponent(id)}`} className="table-link">{label}</Link>;
+    }
     if(column==='customer')return text(row.CustomerShortName??row.CustomerName);
     if(column==='subject')return text(row.Subject);
     if(column==='tag')return text(row.LastTagName);
