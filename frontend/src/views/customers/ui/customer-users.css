@@ -36,10 +36,15 @@
 .customer-user-ticket-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
 .customer-user-ticket-heading h2{margin:0;color:#828282;font-size:20px;font-weight:300}
 .customer-user-ticket-heading h2 span{color:#828282}
-.customer-user-ticket-heading form{display:flex;min-width:min(400px,55%);gap:0}
+.customer-user-ticket-heading form{display:flex;width:78%;min-width:0;gap:0}
 .customer-user-ticket-heading input{width:100%;min-width:0;height:32px;padding:5px 10px;border:1px solid #d5d9dc;border-radius:4px 0 0 4px;color:#334557;font:inherit;font-size:12px}
 .customer-user-ticket-heading button{border-radius:0 4px 4px 0}
-.customer-user-ticket-table{min-width:750px;font-size:12px}
+.customer-user-ticket-table{min-width:840px;font-size:12px;table-layout:fixed}
+.customer-user-ticket-table th:nth-child(1){width:8%}
+.customer-user-ticket-table th:nth-child(2){width:12.5%}
+.customer-user-ticket-table th:nth-child(4){width:14%}
+.customer-user-ticket-table th:nth-child(5),
+.customer-user-ticket-table th:nth-child(6){width:12%}
 .customer-user-ticket-table th{white-space:nowrap}
 .customer-user-ticket-table td{height:34px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .customer-user-ticket-table a{color:#3b84bf;text-decoration:none}
@@ -60,7 +65,7 @@
 .customer-user-organization-packages span{padding:3px 8px;border-radius:3px;background:#d9edf7;color:#31708f}
 .customer-user-organization-packages p{margin:0;color:#666}
 @media(max-width:1050px){.customer-user-detail-layout{grid-template-columns:minmax(0,1fr) 220px;gap:12px}.customer-user-facts{gap:8px}}
-@media(max-width:760px){.customer-user-detail-layout{grid-template-columns:1fr}.customer-user-organization{grid-row:2}.customer-user-facts{grid-template-columns:1fr}.customer-user-ticket-heading{align-items:stretch;flex-direction:column}.customer-user-ticket-heading form{min-width:0}.customer-user-detail-hero h2{font-size:17px}}
+@media(max-width:760px){.customer-user-detail-layout{grid-template-columns:1fr}.customer-user-organization{grid-row:2}.customer-user-facts{grid-template-columns:1fr}.customer-user-ticket-heading{align-items:stretch;flex-direction:column}.customer-user-ticket-heading form{width:100%}.customer-user-detail-hero h2{font-size:17px}}
 
 /* Figma frame 419:16303 — customer user rating dialog. */
 .customer-user-rating-dialog{box-sizing:border-box;position:relative;width:min(330px,calc(100vw - 32px));height:267px;min-height:267px;padding:0;display:block;overflow:hidden;background:#eef1f6;border:1px solid #828282;border-radius:5px;box-shadow:none}
