@@ -8,14 +8,14 @@
 .customer-event-feed{width:100%;color:#676a6c;font-size:13px}
 .customer-event-day{margin:0 0 15px}
 .customer-event-day-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border:0;background:#f3f3f4;color:#676a6c;text-align:left;font-size:13px;font-weight:600;cursor:pointer}
-.customer-event-chevron{width:8px;height:8px;flex:none;border-right:1px solid #676a6c;border-bottom:1px solid #676a6c;transform:rotate(45deg) translateY(-2px);transition:transform .12s ease}
-.customer-event-chevron.is-collapsed{transform:rotate(-45deg) translateY(2px)}
+.customer-event-chevron{width:0;height:0;flex:none;border-inline:4px solid transparent;border-top:5px solid #a7b1c2;transition:transform .12s ease}
+.customer-event-chevron.is-collapsed{transform:rotate(90deg)}
 .customer-event-day-rows{display:block}
 .customer-event-row{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:start;min-height:35px;padding:8px 10px;border-bottom:1px solid #eceeef;line-height:19px}
 .customer-event-row:nth-child(even){background:#f8f8f8}
 .customer-event-row time{color:#828282;font-variant-numeric:tabular-nums;white-space:nowrap}
 .customer-event-row p{margin:0;min-width:0;overflow-wrap:anywhere}
-.customer-event-creator{color:#334557}
+.customer-event-creator{color:#334557;font-weight:600}
 .customer-event-row a{color:#2980b9;text-decoration:none}
 .customer-event-row a:hover{text-decoration:underline}
 .customer-event-empty{margin:0;padding:16px 10px;color:#828282}
@@ -81,7 +81,6 @@
 .customer-user-table td.customer-user-job-post,
 .customer-contracts-table td.customer-contract-payer { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .customer-event-day-toggle { min-height: 42px; border-bottom: 1px solid #a7b1c2; background: #fff; color: #334557; }
-.customer-event-chevron { border-right-color: #a7b1c2; border-bottom-color: #a7b1c2; }
 .customer-event-row:nth-child(even) { background: #f3f3f4; }
 .customer-statistics-toolbar { min-height: 62px; align-items: flex-start; }
 .customer-statistics-table-wrap { height: min(488px, 60vh); max-height: none; }
