@@ -78,6 +78,10 @@
 .customer-profile-content--users .customer-profile-tabheading,
 .customer-profile-content--contracts .customer-profile-tabheading { gap: 12px; margin-bottom: 22px; }
 .customer-profile-content--events { min-height: 0; }
+.customer-contracts-table { min-width: 840px; }
+.customer-contracts-table th,
+.customer-contracts-table td:nth-child(4),
+.customer-contracts-table td:nth-child(5) { white-space: nowrap; }
 .customer-user-table td.customer-user-job-post,
 .customer-contracts-table td.customer-contract-payer { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .customer-event-day-toggle { min-height: 42px; border-bottom: 1px solid #a7b1c2; background: #fff; color: #334557; }
