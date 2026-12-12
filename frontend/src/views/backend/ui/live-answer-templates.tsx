@@ -17,10 +17,11 @@ type TemplateRow = {
 };
 type ListResult = { items: TemplateRow[]; totalCount: number };
 type Session = { permissions: string[] };
-const PAGE_SIZE = 10;
+const PAGE_SIZES = [10, 25, 50, 75, 100];
 
 export function LiveAnswerTemplates() {
   const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
   const [searchText, setSearchText] = useState("");
   const [search, setSearch] = useState("");
   const [filterOpen, setFilterOpen] = useState(false);
@@ -28,8 +29,8 @@ export function LiveAnswerTemplates() {
   const [editing, setEditing] = useState<TemplateRow | null>(null);
   const [notice, setNotice] = useState("");
   const params = new URLSearchParams({
-    skipCount: String(page * PAGE_SIZE),
-    maxResultCount: String(PAGE_SIZE),
+    skipCount: String(page * pageSize),
+    maxResultCount: String(pageSize),
     sorting: "Title asc",
     filter,
   });
@@ -103,7 +104,7 @@ export function LiveAnswerTemplates() {
   }
 
   const count = data?.totalCount ?? 0;
-  const pageCount = Math.max(1, Math.ceil(count / PAGE_SIZE));
+  const pageCount = Math.max(1, Math.ceil(count / pageSize));
   return (
     <div className="live-answer-templates">
       <PageHeading
@@ -279,11 +280,14 @@ export function LiveAnswerTemplates() {
           <label>
             Показать{" "}
             <select
-              value={PAGE_SIZE}
-              disabled
+              value={pageSize}
+              onChange={(event) => {
+                setPageSize(Number(event.target.value));
+                setPage(0);
+              }}
               aria-label="Количество записей на странице"
             >
-              <option>10</option>
+              {PAGE_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
             </select>{" "}
             записей
           </label>
