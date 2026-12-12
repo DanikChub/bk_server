@@ -19,6 +19,10 @@ function dateInput(date: Date) {
   return `${year}-${month}-${day}`;
 }
 
+function formatCount(count: number) {
+  return String(count).padStart(2, '0');
+}
+
 export function CustomerStatistics({
   id,
   data,
@@ -69,13 +73,13 @@ export function CustomerStatistics({
                   <tr key={`${month.year}-${month.month}`}>
                     <th scope="row">{monthNames[month.month - 1]}</th>
                     <td>{month.constraintsByMonths.map((item, index) => (
-                      <div className="customer-statistics-cell" key={`${item.name}-${index}`}><span>{item.name || 'Без названия'}</span><b><span className="customer-statistics-count">{item.sum}</span>{item.maxCount > 0 && <span className="customer-statistics-maximum">/ {item.maxCount}</span>}</b></div>
+                      <div className="customer-statistics-cell" key={`${item.name}-${index}`}><span>{item.name || 'Без названия'}</span><b><span className="customer-statistics-count">{formatCount(item.sum)}</span>{item.maxCount > 0 && <span className="customer-statistics-maximum">/ {item.maxCount}</span>}</b></div>
                     ))}</td>
                     <td>{month.ticketTypesByMonths.map((item, index) => (
-                      <div className="customer-statistics-cell" key={`${item.name}-${index}`}><span>{item.name}</span><b><span className="customer-statistics-count">{item.count}</span></b></div>
+                      <div className="customer-statistics-cell" key={`${item.name}-${index}`}><span>{item.name}</span><b><span className="customer-statistics-count">{formatCount(item.count)}</span></b></div>
                     ))}</td>
                     <td>{month.ticketSectionsByMonths.map((item, index) => (
-                      <div className="customer-statistics-cell customer-statistics-section" key={`${item.name}-${index}`}><b><span className="customer-statistics-count">{item.count}</span></b><span>{item.name || 'Без раздела'}</span></div>
+                      <div className="customer-statistics-cell customer-statistics-section" key={`${item.name}-${index}`}><b><span className="customer-statistics-count">{formatCount(item.count)}</span></b><span>{item.name || 'Без раздела'}</span></div>
                     ))}</td>
                   </tr>
                 ))}

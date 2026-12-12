@@ -89,7 +89,7 @@
 .customer-statistics-table tr > :first-child { padding-inline-start: clamp(16px, 2vw, 40px); }
 .customer-statistics-cell:not(.customer-statistics-section) { justify-content: flex-start; }
 .customer-statistics-cell:not(.customer-statistics-section) > span { flex: 0 1 43%; text-align: right; }
-.customer-statistics-cell { border-bottom: 0; }
+.customer-statistics-cell { min-height: 25px; border-bottom: 0; }
 .customer-statistics-count { min-width: 40px; }
 @media (max-width: 650px) {
   .customer-profile-tabs a { flex: auto; }
