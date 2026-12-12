@@ -4,6 +4,15 @@
 .client-ticket--new .portal-ticket-layout { padding-left: 0; gap: 21px; }
 .client-ticket--new .client-ticket-cards { gap: 21px; margin-bottom: 21px; }
 .client-ticket--new .client-ticket-toolbar { min-height: 99px; align-items: center; }
+.client-ticket--new .client-ticket-toolbar .client-ticket-rate--highlighted {
+  border-color: #f8ac59;
+  background: #f8ac59;
+  color: #253340;
+}
+.client-ticket--new .client-ticket-rate--highlighted:hover:not(:disabled) {
+  border-color: #ed9847;
+  background: #ed9847;
+}
 .client-ticket--new .client-ticket-chat { padding-top: 24px; }
 .client-ticket--new .client-chat-scroll--authored {
   border: 0;

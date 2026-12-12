@@ -334,7 +334,7 @@ export function ClientTicketPage() {
               </button>
               <button
                 type="button"
-                className="secondary-button"
+                className={showMessageAuthors ? "secondary-button client-ticket-rate--highlighted" : "secondary-button"}
                 disabled={busy}
                 onClick={() => {
                   setRatingDraft(initialTicketRatingDraft(ticket.rating));
