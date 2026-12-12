@@ -179,8 +179,6 @@ button { cursor:pointer; }
 .sidebar-demo-avatar { display:flex; align-items:center; justify-content:center; width:48px; height:48px; border-radius:50%; color:#fff; background:#526777; }
 
 .staff-home-recent-tickets { margin-top:16px; }
-.staff-home .portal-news li,
-.staff-home .portal-library-preview li a,
 .staff-home-recent-tickets li { overflow-wrap: anywhere; }
 .staff-home-section h2 { color:#334557; font-size:17px; margin:0 0 12px; }
 .staff-home-section ul { list-style:none; margin:0; padding:0; }

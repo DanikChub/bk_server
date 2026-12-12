@@ -141,6 +141,8 @@
 .portal-ticket-breadcrumb{display:flex;align-items:center;gap:12px;height:20px;padding:0 0 4px;font-size:13px;color:#828282}
 .portal-ticket-breadcrumb a{color:#828282}
 .portal--new .portal-review-tools{display:none}
+.new-dashboard .portal-news li,
+.new-dashboard .portal-library-preview li a { overflow-wrap: anywhere; }
 @media(max-width:1000px){.portal-ticket-layout--new{grid-template-columns:minmax(190px,420fr) minmax(0,1230fr)}}
 @media(max-width:700px){.portal-ticket-heading-new>.portal-page-title{min-height:52px;padding:10px 0}.portal-ticket-layout--new{min-height:0}.portal-ticket-layout--new .portal-ticket-nav{padding:12px}.portal-ticket-layout--new .portal-new-question{margin-bottom:12px}}
 @media(max-width:700px){.portal-ticket-layout--new{grid-template-columns:minmax(0,1fr)}.portal-ticket-layout--new .portal-list-tools{padding:12px;gap:8px}.portal-ticket-layout--new .portal-ticket-list .portal-search{width:100%}}
