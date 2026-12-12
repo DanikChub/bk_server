@@ -55,6 +55,7 @@ function LiveNotificationsPage({ clientTicketIds, redirectThroughInbox = false, 
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
+  const [settledRequest, setSettledRequest] = useState("");
   const listPath = useMemo(() => {
     const params = query.statusId
       ? new URLSearchParams({ statusId: query.statusId, skip: String((page - 1) * pageSize), take: String(pageSize) })
@@ -63,6 +64,8 @@ function LiveNotificationsPage({ clientTicketIds, redirectThroughInbox = false, 
     if (query.title) params.set("search", query.title);
     return `notifications?${params}`;
   }, [page, pageSize, query]);
+  const request = `${revision}:${listPath}`;
+  const loading = settledRequest !== request;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -92,13 +95,17 @@ function LiveNotificationsPage({ clientTicketIds, redirectThroughInbox = false, 
       setRows(result.items.map(item => ({ id: item.Id, identityUserId: "", title: item.Title ?? "", url: item.Url, categoryId: item.NotificationCategoryId, categoryName: item.CategoryName ?? null, creatorName: [item.CreatorFirstName, item.CreatorLastName].filter(Boolean).join(" ") || null, createdAt: item.CreationTime, seen: item.Seen, rating: item.Rating ?? null, ratingComment: item.Comment ?? null })));
       setTotal(result.totalCount);
       setError("");
+      setSettledRequest(request);
     }).catch(reason => {
-      if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Не удалось загрузить уведомления.");
+      if (!controller.signal.aborted) {
+        setError(reason instanceof Error ? reason.message : "Не удалось загрузить уведомления.");
+        setSettledRequest(request);
+      }
     });
     return () => controller.abort();
-  }, [listPath, query.statusId, revision]);
+  }, [listPath, query.statusId, request]);
 
-  const selectable = rows.filter(row => row.seen === null).map(row => row.id);
+  const selectable = (loading ? [] : rows).filter(row => row.seen === null).map(row => row.id);
   const currentSelected = selected.filter(id => selectable.includes(id));
   const title = notificationStatusTabs.find(tab => tab.id === query.status)!.label;
   const loadError = error && <div role="alert">
@@ -119,7 +126,7 @@ function LiveNotificationsPage({ clientTicketIds, redirectThroughInbox = false, 
 
   return <div><PageHeading title={client ? "Мои уведомления" : `Уведомления (${counts.unread})`} breadcrumbs={[{ label: "Уведомления" }]} />
     {!client ? <>
-      {error ? loadError : <NotificationFeed rows={rows} categories={categories} categoryCounts={categoryCounts} unreadCount={counts.unread} activeCategoryId={query.categoryId} search={search} redirectThroughInbox ticketsHref={employee ? "/employee/tickets" : "/tickets"} onCategory={categoryId => update({ categoryId })} onSearchChange={setSearch} onSearch={() => update({ title: search })} onOpen={() => {}} />}
+      {!loading && error ? loadError : <NotificationFeed loading={loading} rows={rows} categories={categories} categoryCounts={categoryCounts} unreadCount={counts.unread} activeCategoryId={query.categoryId} search={search} redirectThroughInbox ticketsHref={employee ? "/employee/tickets" : "/tickets"} onCategory={categoryId => update({ categoryId })} onSearchChange={setSearch} onSearch={() => update({ title: search })} onOpen={() => {}} />}
       <Pagination page={page} pageCount={Math.max(1, Math.ceil(total / pageSize))} pageSize={pageSize} total={total} navigationLabel="Страницы уведомлений" onPageChange={value => { setPage(value);setSelected([]); }} onPageSizeChange={value => { setPageSize(value);setPage(1);setSelected([]); }} />
       <p className="notifications-notice" role="status">{notice}</p>
     </> : <>
@@ -127,7 +134,7 @@ function LiveNotificationsPage({ clientTicketIds, redirectThroughInbox = false, 
         <section className="panel notifications-panel" aria-label="Список уведомлений"><div className="notifications-toolbar"><h2>{title} ({total})</h2>
           <form className="notification-search" onSubmit={event => { event.preventDefault(); update({ title: search }); }}><Search size={15} aria-hidden="true" /><input aria-label="Поиск по заголовку уведомления" placeholder="Поиск по уведомлениям" value={search} onChange={event => setSearch(event.target.value)} /><button className="primary-button">Найти</button></form>
         </div><div className="notification-bulk-actions"><label><input type="checkbox" aria-label="Выбрать непрочитанные уведомления на этой странице" disabled={selectable.length === 0} checked={selectable.length > 0 && currentSelected.length === selectable.length} onChange={() => setSelected(currentSelected.length === selectable.length ? [] : selectable)} />Выбрать на странице</label><button className="secondary-button" disabled={currentSelected.length === 0} onClick={() => void markRead(currentSelected)}><CheckCheck size={14} />Отметить выбранные прочитанными</button>{(query.title || query.categoryId) && <button className="notification-reset" onClick={() => { setSearch("");update({ title: "", categoryId: "" }); }}>Сбросить поиск и категорию</button>}</div>
-          {error ? loadError : <NotificationsTable rows={rows} categories={categories} selected={currentSelected} ticketsHref={client ? "/client/tickets" : employee ? "/employee/tickets" : "/tickets"} ticketIds={client ? clientTicketIds : undefined} redirectThroughInbox={redirectThroughInbox} onSelect={id => setSelected(current => current.includes(id) ? current.filter(value => value !== id) : [...current, id])} onRead={ids => void markRead(ids)} />}
+          {loading ? <p role="status">Загружаем уведомления…</p> : error ? loadError : <NotificationsTable rows={rows} categories={categories} selected={currentSelected} ticketsHref={client ? "/client/tickets" : employee ? "/employee/tickets" : "/tickets"} ticketIds={client ? clientTicketIds : undefined} redirectThroughInbox={redirectThroughInbox} onSelect={id => setSelected(current => current.includes(id) ? current.filter(value => value !== id) : [...current, id])} onRead={ids => void markRead(ids)} />}
           <Pagination page={page} pageCount={Math.max(1, Math.ceil(total / pageSize))} pageSize={pageSize} total={total} navigationLabel="Страницы уведомлений" onPageChange={value => { setPage(value);setSelected([]); }} onPageSizeChange={value => { setPageSize(value);setPage(1);setSelected([]); }} />
         </section>
       </div>

@@ -9,6 +9,7 @@ type Props = {
   unreadCount: number;
   activeCategoryId: string;
   search: string;
+  loading?: boolean;
   redirectThroughInbox?: boolean;
   ticketsHref?: "/tickets" | "/employee/tickets";
   onCategory: (id: string) => void;
@@ -35,7 +36,7 @@ function time(value: string) {
   return Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat("ru-RU", { timeZone: "Europe/Moscow", hour: "2-digit", minute: "2-digit" }).format(date) : "";
 }
 
-export function NotificationFeed({ rows, categories, categoryCounts, unreadCount, activeCategoryId, search, redirectThroughInbox = false, ticketsHref = "/tickets", onCategory, onSearchChange, onSearch, onOpen }: Props) {
+export function NotificationFeed({ rows, categories, categoryCounts, unreadCount, activeCategoryId, search, loading = false, redirectThroughInbox = false, ticketsHref = "/tickets", onCategory, onSearchChange, onSearch, onOpen }: Props) {
   const groups = groupNotificationsByDate(rows);
   const visibleCategories = categories.filter(category => category.name.trim());
   return <section className="notification-feed" aria-label="Лента уведомлений">
@@ -60,7 +61,7 @@ export function NotificationFeed({ rows, categories, categoryCounts, unreadCount
     </aside>
     <div className="notification-feed-main">
       <div className="notification-feed-timeline" role="region" aria-label="Уведомления по датам" tabIndex={0}>
-        {groups.length ? groups.map(group => <section key={group.key} className="notification-feed-day" aria-label={group.label}>
+        {loading ? <p className="notification-feed-empty" role="status">Загружаем уведомления…</p> : groups.length ? groups.map(group => <section key={group.key} className="notification-feed-day" aria-label={group.label}>
           <h2>{group.label}</h2>
           <div className="notification-feed-items">
             {group.rows.map(row => {
