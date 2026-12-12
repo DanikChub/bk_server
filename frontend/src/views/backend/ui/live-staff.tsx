@@ -30,6 +30,10 @@ function isTicketTableState(value: unknown): value is TicketTableState {
   return isTicketColumnList(state.columns)&&allTicketColumns.includes(state.sortBy as TicketColumn)&&['asc','desc'].includes(String(state.direction))&&[10,25,50,75,100].includes(Number(state.pageSize));
 }
 const text=(value:unknown)=>String(value??'');
+function ticketSearchValue(value: string) {
+  const search = value.trim();
+  return /^\d{1,3}(?:\s+\d{3})+$/.test(search) ? search.replace(/\s+/g, '') : search;
+}
 const date=(value:unknown)=>value?new Date(text(value)).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'}):'—';
 export function useApi<T>(path:string,target:'legacy'|'nest'='legacy',enabled=true) {
   const [data,setData]=useState<T|null>(null),[error,setError]=useState(''),[revision,setRevision]=useState(0);
@@ -79,13 +83,13 @@ export function LiveTicketsPage({employeeView=false}:{employeeView?:boolean}){
   const {columns:visibleColumns,sortBy,direction,pageSize}=tableState;
   function updateTableState(patch:Partial<TicketTableState>){const next={...tableState,...patch};setTableFallback(next);if(!writeTableState(next))setStorageWarning(true);}
   const sortFields: Record<TicketColumn,string> = {status:'ticketStatusDisplayName',id:'id',customer:'customerShortName',subject:'subject',tag:'lastTagName',type:'ticketTypeName',section:'ticketSectionName',createdAt:'creationTime',responsible:'responsibleFullName'};
-  const q=new URLSearchParams({search:query,skipCount:String((page-1)*pageSize),maxResultCount:String(pageSize),sorting:`${sortFields[sortBy]} ${direction}`});
+  const q=new URLSearchParams({search:ticketSearchValue(query),skipCount:String((page-1)*pageSize),maxResultCount:String(pageSize),sorting:`${sortFields[sortBy]} ${direction}`});
   if(employeeView){for(const [key,value] of Object.entries(employeeTicketTabQuery(filter,me.data?.specialistId ?? '00000000-0000-0000-0000-000000000000')))q.set(key,value);}
   else if(filter==='mine')q.set('responsibleId',me.data?.specialistId ?? '00000000-0000-0000-0000-000000000000');
   else if(filter&&filter!=='favorites')q.set('status',filter);
   if(!employeeView&&filter==='favorites')q.set('favoritesOnly','true');
   if(specialistId&&filter!=='mine'&&filter!=='mine-active')q.set('responsibleId',specialistId);
-  if(filters.number.trim())q.set('searchTicketId',filters.number.trim());
+  if(filters.number.trim())q.set('searchTicketId',ticketSearchValue(filters.number));
   if(filters.customer.trim())q.set('searchCustomerLongName',filters.customer.trim());
   if(filters.tag)q.set('searchTagId',filters.tag);
   if(filters.type)q.set('searchTicketTypeId',filters.type);
