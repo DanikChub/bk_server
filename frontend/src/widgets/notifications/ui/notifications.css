@@ -107,3 +107,7 @@
 @media (max-width: 900px) {
   .notification-feed { grid-template-areas: "categories" "search" "timeline"; grid-template-rows: auto auto minmax(0, 1fr); gap: 12px; padding: 12px; }
 }
+@media (max-width: 520px) {
+  .notification-feed-message.has-rating { display: grid; gap: 4px; }
+  .notification-rating-stars { justify-self: start; }
+}
