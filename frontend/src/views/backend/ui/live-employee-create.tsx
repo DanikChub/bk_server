@@ -37,7 +37,7 @@ export function LiveEmployeeCreate() {
 
   async function create(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canCreate || busy) return;
+    if (!canCreate || busy || created) return;
     const form = new FormData(event.currentTarget);
     setBusy(true);
     setNotice('');
@@ -108,10 +108,13 @@ export function LiveEmployeeCreate() {
         </div>
 
         {notice && <p className="employee-create-page-notice" role="alert">{notice}{created && <> <Link href={`/employees/${encodeURIComponent(created.id)}`}>Открыть карточку сотрудника</Link></>}</p>}
-        {roles.error && <p role="alert">Не удалось загрузить роли. Обновите страницу и повторите попытку.</p>}
+        {roles.error && <div role="alert">
+          <p>Не удалось загрузить роли.</p>
+          <button type="button" className="secondary-button" onClick={roles.reload}>Повторить загрузку ролей</button>
+        </div>}
         <div className="employee-create-page-actions">
           <Link className="secondary-button" href="/employees"><span className="employee-create-cancel-icon" aria-hidden="true"><Image src="/design/new/employee-back.svg" alt="" width={25} height={17} /></span>Отменить</Link>
-          <button className="primary-button" disabled={!canSubmitEmployeeCreate(canCreate, roles.data, busy)}>{busy ? 'Создаём…' : 'Создать'}</button>
+          <button className="primary-button" disabled={Boolean(created) || !canSubmitEmployeeCreate(canCreate, roles.data, busy)}>{busy ? 'Создаём…' : 'Создать'}</button>
         </div>
       </form>
     </section>
