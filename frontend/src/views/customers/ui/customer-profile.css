@@ -97,3 +97,18 @@
   .customer-profile-content--contracts .customer-profile-tabheading { gap: 8px; }
   .customer-statistics-table-wrap { max-height: 60vh; }
 }
+.customer-profile-tickets-table {
+  width: 100%;
+  min-width: 840px;
+  table-layout: fixed;
+}
+.customer-profile-tickets-table th:nth-child(1) { width: 8%; }
+.customer-profile-tickets-table th:nth-child(2) { width: 12.5%; }
+.customer-profile-tickets-table th:nth-child(4) { width: 14%; }
+.customer-profile-tickets-table th:nth-child(5),
+.customer-profile-tickets-table th:nth-child(6) { width: 12%; }
+.customer-profile-tickets-table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

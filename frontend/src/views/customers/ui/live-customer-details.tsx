@@ -521,7 +521,7 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
         {managerOptions.error && <small role="alert">Не удалось загрузить список менеджеров.</small>}
       </form>}
       <div className="table-scroll">
-        <table className={`data-table${tab === 'contracts' ? ' customer-contracts-table' : ''}${tab === 'users' ? ' customer-user-table' : ''}`}>
+        <table className={`data-table${tab === 'contracts' ? ' customer-contracts-table' : ''}${tab === 'users' ? ' customer-user-table' : ''}${tab === 'tickets' ? ' customer-profile-tickets-table' : ''}`}>
           <thead><tr>{tableColumns.map(([key, label]) => <th key={key}>{label}</th>)}{tab === 'managers' && canDeleteManager && <th>Действия</th>}</tr></thead>
           <tbody>
             {filtered.map((row, index) => {
