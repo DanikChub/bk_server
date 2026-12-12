@@ -112,3 +112,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.customer-user-table { min-width: 880px; }
+.customer-user-table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

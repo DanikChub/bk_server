@@ -564,11 +564,15 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
                     }
                     if (tab === 'users' && field === 'fullName') {
                       const fullName = [row.lastName, row.firstName, row.middleName].map(text).filter(Boolean).join(' ');
-                      return <td key={field}><Link href={`/customers/${id}/users/${text(rowId)}`}>{fullName || 'Профиль пользователя'}</Link></td>;
+                      return <td key={field} title={fullName || undefined}><Link href={`/customers/${id}/users/${text(rowId)}`}>{fullName || 'Профиль пользователя'}</Link></td>;
                     }
                     if (tab === 'users' && field === 'jobPost') {
                       const jobPost = text(value);
                       return <td key={field} className="customer-user-job-post" title={jobPost || undefined}>{jobPost || '—'}</td>;
+                    }
+                    if (tab === 'users' && field === 'activityTheme') {
+                      const theme = text(value);
+                      return <td key={field} title={theme || undefined}>{theme || '—'}</td>;
                     }
                     if (tab === 'users' && field === 'lastModificationTime') {
                       const timestamp = text(value || row.creationTime);
