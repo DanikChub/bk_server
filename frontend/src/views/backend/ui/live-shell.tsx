@@ -31,7 +31,9 @@ function contentFields(item: Record<string, unknown>) {
   const fields = item.attributes && typeof item.attributes === 'object'
     ? item.attributes as Record<string, unknown>
     : item;
-  return { title: String(fields.title ?? fields.Title ?? ''), slug: String(fields.slug ?? fields.Slug ?? '') };
+  const slug = fields.slug ?? fields.Slug;
+  const path = typeof slug === 'string' ? slug.split('/').filter(Boolean).map(encodeURIComponent).join('/') : '';
+  return { title: String(fields.title ?? fields.Title ?? ''), path };
 }
 
 export function LiveHome() {
@@ -55,8 +57,8 @@ export function LiveHome() {
             <div>
               {news.error && <p role="status">Новости временно недоступны.</p>}
               <ul>{news.data?.items.map((item, index) => {
-                const { title, slug } = contentFields(item);
-                return <li key={String(item.id ?? item.Id ?? index)}><a href={`${libraryUrl}news/${encodeURIComponent(slug)}`} target="_blank" rel="noreferrer">{title}</a></li>;
+                const { title, path } = contentFields(item);
+                return <li key={String(item.id ?? item.Id ?? index)}><a href={`${libraryUrl}news${path ? '/' + path : ''}`} target="_blank" rel="noreferrer">{title}</a></li>;
               })}</ul>
               <a className="portal-muted-link" href={`${libraryUrl}news`} target="_blank" rel="noreferrer">Читать все новости</a>
             </div>
@@ -68,10 +70,10 @@ export function LiveHome() {
             <h2><a href={libraryUrl} target="_blank" rel="noreferrer">Библиотека консультаций:</a></h2>
             {articles.error && <p role="status">Материалы временно недоступны.</p>}
             <ul>{articles.data?.items.map((item, index) => {
-              const { title, slug } = contentFields(item);
+              const { title, path } = contentFields(item);
               return <li key={String(item.id ?? item.Id ?? index)}>
                 <img src={`/design/client/${articleIcons[index % articleIcons.length]}`} width={57} height={59} alt="" />
-                <a href={`${libraryUrl}posts/${encodeURIComponent(slug)}`} target="_blank" rel="noreferrer">{title}</a>
+                <a href={path ? `${libraryUrl}posts/${path}` : libraryUrl} target="_blank" rel="noreferrer">{title}</a>
               </li>;
             })}</ul>
           </section>
