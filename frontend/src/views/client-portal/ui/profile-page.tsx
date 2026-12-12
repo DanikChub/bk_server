@@ -348,7 +348,7 @@ function Profile() {
         <PortalDialog
           open={dismissedRenewal !== renewal.id}
           title="ВНИМАНИЕ!"
-          className="portal-inactive-dialog"
+          className="portal-inactive-dialog portal-renewal-warning"
           headerIcon="/design/client/65c47.svg"
           closeIcon="/design/client/91e78.svg"
           onClose={() => setDismissedRenewal(renewal.id)}
