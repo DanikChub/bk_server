@@ -50,6 +50,7 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
   const defaultStatus = statuses.data?.find((status) => text(status.code).toLowerCase() === 'in progress');
   const selectedPackageId = packageId || text(packages.data?.[0]?.id);
   const canCreate = Boolean(auth.data?.permissions.includes('Contract') && auth.data.permissions.includes('Contract.Create'));
+  const failedCatalogs = [statuses, packages, tags, constraints].filter((catalog) => catalog.error);
   const selectedLimits = (constraints.data ?? [])
     .filter((constraint) => limitLabels.has(text(constraint.name).toLowerCase()))
     .sort((left, right) => [...limitLabels.keys()].indexOf(text(left.name).toLowerCase()) - [...limitLabels.keys()].indexOf(text(right.name).toLowerCase()));
@@ -135,7 +136,10 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
             <input name={`limit-${text(constraint.id)}`} type="number" min={0} step={1} defaultValue={0} />
           </label>)}
         </fieldset>
-        {(statuses.error || packages.error || tags.error || constraints.error) && <p className="contract-create-error" role="alert">Не удалось загрузить справочники. Обновите страницу и повторите попытку.</p>}
+        {failedCatalogs.length > 0 && <div className="contract-create-error" role="alert">
+          <p>Не удалось загрузить справочники.</p>
+          <button type="button" className="secondary-button" onClick={() => failedCatalogs.forEach((catalog) => catalog.reload())}>Повторить загрузку справочников</button>
+        </div>}
         {!canCreate && auth.data && <p className="contract-create-error" role="alert">Недостаточно прав для создания договора.</p>}
         {notice && <p className="contract-create-error" role="status">{notice}{createdContractId && <> <Link href={`/contracts/${encodeURIComponent(createdContractId)}`}>Открыть договор</Link></>}</p>}
         <div className="contract-create-actions">
