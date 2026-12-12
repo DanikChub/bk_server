@@ -27,6 +27,8 @@ function Calendar() {
   const [calendar, setCalendar] = useState<PortalCalendarData | null>(null);
   const [loadedMonth, setLoadedMonth] = useState<string | null>(null);
   const loading = loadedMonth !== month;
+  const [loadError, setLoadError] = useState("");
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [error, setError] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
   const [draftTitle, setDraftTitle] = useState("");
@@ -63,13 +65,13 @@ function Calendar() {
       .then((result) => {
         if (!controller.signal.aborted) {
           setCalendar(result);
-          setError("");
+          setLoadError("");
         }
       })
       .catch((cause) => {
         if (!controller.signal.aborted) {
           setCalendar(null);
-          setError(
+          setLoadError(
             cause instanceof Error
               ? cause.message
               : "Не удалось загрузить календарь.",
@@ -80,7 +82,7 @@ function Calendar() {
         if (!controller.signal.aborted) setLoadedMonth(month);
       });
     return () => controller.abort();
-  }, [month, repository]);
+  }, [month, repository, loadAttempt]);
 
   async function complete(event: PortalEvent, completed: boolean) {
     try {
@@ -261,10 +263,19 @@ function Calendar() {
                     </label>
                   );
                 })
-              : !loading && (
+              : !loading && !loadError && (
                   <p className="portal-empty">На этот день событий нет.</p>
                 )}
           </div>
+          {!loading && loadError && (
+            <div className="portal-error" role="alert">
+              <p>{loadError}</p>
+              <button type="button" className="secondary-button" onClick={() => {
+                setLoadedMonth(null);
+                setLoadAttempt((attempt) => attempt + 1);
+              }}>Повторить загрузку календаря</button>
+            </div>
+          )}
           {error && (
             <p role="alert" className="portal-error">
               {error}
