@@ -34,6 +34,7 @@ function Calendar() {
   const [draftTitle, setDraftTitle] = useState("");
   const [draftDescription, setDraftDescription] = useState("");
   const [savingEvent, setSavingEvent] = useState(false);
+  const [createError, setCreateError] = useState("");
   const [yearText, monthText] = month.split("-");
   const year = Number(yearText);
   const monthNumber = Number(monthText);
@@ -119,11 +120,13 @@ function Calendar() {
 
   async function createEvent(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (savingEvent) return;
     if (!draftTitle.trim()) {
-      setError("Укажите название события.");
+      setCreateError("Укажите название события.");
       return;
     }
     setSavingEvent(true);
+    setCreateError("");
     try {
       const created = await repository.createEvent({
         title: draftTitle.trim(),
@@ -140,10 +143,9 @@ function Calendar() {
       setDraftTitle("");
       setDraftDescription("");
       setCreateOpen(false);
-      setError("");
       await reload();
     } catch (cause) {
-      setError(
+      setCreateError(
         cause instanceof Error ? cause.message : "Не удалось создать событие.",
       );
     } finally {
@@ -286,7 +288,12 @@ function Calendar() {
       <PortalDialog
         open={createOpen}
         title="Добавить событие"
-        onClose={() => setCreateOpen(false)}
+        onClose={() => {
+          if (!savingEvent) {
+            setCreateError("");
+            setCreateOpen(false);
+          }
+        }}
         className="portal-create-event-dialog"
       >
         <form onSubmit={createEvent}>
@@ -317,16 +324,20 @@ function Calendar() {
               onChange={(event) => showDate(event.target.value)}
             />
           </label>
-          {error && (
+          {createError && (
             <p role="alert" className="portal-error">
-              {error}
+              {createError}
             </p>
           )}
           <footer>
             <button
               type="button"
               className="secondary-button"
-              onClick={() => setCreateOpen(false)}
+              disabled={savingEvent}
+              onClick={() => {
+                setCreateError("");
+                setCreateOpen(false);
+              }}
             >
               Отмена
             </button>
