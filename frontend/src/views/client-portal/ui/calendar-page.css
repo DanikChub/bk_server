@@ -48,6 +48,9 @@
 .portal-calendar-page--new .portal-calendar-date-control { min-width: 172px; }
 .portal-calendar-page--new .portal-calendar-date-control:focus-within { outline: 2px solid #1ab394; }
 .portal-calendar-page--new .portal-calendar-date-badge { margin-left: auto; font-size: 23px; font-weight: 600; }
+@media (max-width: 1000px) {
+  .portal-calendar-page--new .portal-calendar-controls { flex-wrap: wrap; }
+}
 .portal-calendar-page--new .portal-calendar-grid .portal-calendar-weekday.is-weekend,
 .portal-calendar-page--new .portal-calendar-grid .portal-calendar-day.is-weekend { background: #ffe5e8; color: #b32446; }
 .portal-calendar-page--new .portal-calendar-grid .portal-calendar-day.is-outside { background: #dde4e8; color: #718094; }
