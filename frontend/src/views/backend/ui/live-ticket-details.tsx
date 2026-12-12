@@ -419,6 +419,8 @@ export function LiveTicketDetails({ id }: { id: string }) {
   const deadlineClass = progress === 100 ? " deadline-danger"
     : progress !== null && progress >= 50 ? " deadline-warning" : "";
   const statusName = text(t.status?.DisplayName ?? t.status?.Name);
+  const customerName = text(t.customer?.LongName || t.customer?.ShortName);
+  const customerId = text(t.TenantId);
   async function editMessage(value: string) {
     if (!editing) return;
     if (editing.id === "initial")
@@ -494,10 +496,10 @@ export function LiveTicketDetails({ id }: { id: string }) {
                 </div>
                 <div>
                   <dt>Клиент:</dt>
-                  <dd title={text(t.customer?.LongName)}>
-                    <Link href={"/customers/" + t.TenantId}>
-                      {text(t.customer?.LongName)}
-                    </Link>
+                  <dd title={customerName || undefined}>
+                    {customerName && customerId
+                      ? <Link href={`/customers/${encodeURIComponent(customerId)}`}>{customerName}</Link>
+                      : customerName || "Не указан"}
                   </dd>
                 </div>
                 {typeof t.customer?.bitrixUrl === "string" && t.customer.bitrixUrl && (
