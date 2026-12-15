@@ -17,6 +17,7 @@ import { generateCustomerPassword } from "@/views/customers/model/customer-passw
 import { customerUserCreatePayload } from "@/views/customers/model/customer-user-create";
 import { splitLegacyCustomerName } from "@/views/customers/model/customer-user-form";
 import { buildCustomerUserTicketQuery, customerUserTicketPageButtons } from "@/views/customers/model/customer-user-ticket-query";
+import { formatTicketNumber } from "@/shared/lib/format-ticket-number";
 import { customerUserServicePackages } from "@/views/customers/model/customer-user-service-packages";
 import "./customer-users.css";
 import { CustomerUserStatus } from "./customer-user-status";
@@ -658,9 +659,11 @@ export function CustomerUserPage({
                         <tbody>{tickets.data.items.map((ticket) => {
                           const statusName = text(ticket.TicketStatusName);
                           const status = text(ticket.TicketStatusDisplayName ?? ticket.StatusDisplayName ?? statusName);
-                          return <tr key={text(ticket.Id)}>
+                          const ticketId = text(ticket.Id);
+                          const ticketNumber = /^\d+$/.test(ticketId) ? formatTicketNumber(ticketId) : text(ticket.Code) || `KB-${ticketId}`;
+                          return <tr key={ticketId}>
                             <td>{status ? <span className="ticket-list-status" title={status}><NewDesignIcon file={ticketStatusIconFile(statusName)} /><span className="sr-only">{status}</span></span> : "—"}</td>
-                            <td><Link href={`/tickets/${encodeURIComponent(text(ticket.Id))}`}>{text(ticket.Code) || `KB-${text(ticket.Id)}`}</Link></td>
+                            <td><Link href={`/tickets/${encodeURIComponent(ticketId)}`}>{ticketNumber}</Link></td>
                             <td>{text(ticket.Subject)}</td><td>{text(ticket.LastTagName) || "—"}</td>
                             <td>{displayDate(ticket.CreationTime)}</td><td>{displayDate(ticket.DueDate)}</td>
                           </tr>;

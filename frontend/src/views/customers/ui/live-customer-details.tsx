@@ -10,6 +10,7 @@ import './customer-profile.css';
 import { CustomerStatistics, type MonthlyStatistics } from './customer-statistics';
 import { CustomerUserStatus } from './customer-user-status';
 import { NewDesignIcon } from '@/shared/ui/design-icon/new-design-icon';
+import { formatTicketNumber } from '@/shared/lib/format-ticket-number';
 import { legacyContractStatusIcon } from '../model/contract-status-icon';
 import { customerContractListQuery } from '../model/customer-contract-query';
 import { canOpenAddCustomerManager } from '../model/customer-manager-permissions';
@@ -537,7 +538,8 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
                       return <td key={field}>{status ? <span className="ticket-list-status" title={status}><NewDesignIcon file={ticketStatusIconFile(text(row.ticketStatusName))} /><span className="sr-only">{status}</span></span> : '—'}</td>;
                     }
                     if (tab === 'tickets' && field === 'id') {
-                      return <td key={field}><Link href={'/tickets/' + text(row.id)}>{text(row.id)}</Link></td>;
+                      const ticketId = text(row.id);
+                      return <td key={field}><Link href={'/tickets/' + encodeURIComponent(ticketId)}>{formatTicketNumber(ticketId)}</Link></td>;
                     }
                     if (tab === 'contracts' && field === 'name') {
                       return <td key={field}><Link href={'/contracts/' + text(rowId)}>{text(value)}</Link></td>;
