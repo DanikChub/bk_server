@@ -77,7 +77,7 @@ export function LiveCalendarPage() {
     void loadRemainingTenants();
     return () => controller.abort();
   }, [canLoadTenants, firstTenantPage.data]);
-  const tenantOptions = [...(firstTenantPage.data?.items ?? []), ...(tenantOverflow ?? [])];
+  const tenantOptions = tenantOverflow ?? firstTenantPage.data?.items ?? [];
   const selectedTenant = tenantOptions.find((customer) => text(customer.id) === tenantId);
   const audienceQuery = tenantSearch.trim().toLocaleLowerCase('ru-RU');
   const matchingTenants = tenantOptions.filter((customer) =>
