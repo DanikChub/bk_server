@@ -209,7 +209,15 @@ export function LiveCalendarPage() {
               </div>
             </div>
           </div>}
-          {hostUser && tenantError && canCreate && <p className="live-calendar-hint">{tenantError} Событие можно создать в личном календаре.</p>}
+          {hostUser && tenantError && canCreate && (
+            <div className="live-calendar-hint">
+              <p role="alert">{tenantError} Событие можно создать в личном календаре.</p>
+              <button type="button" className="secondary-button" disabled={busy} onClick={() => {
+                setTenantOverflowError('');
+                firstTenantPage.reload();
+              }}>Повторить загрузку организаций</button>
+            </div>
+          )}
           <footer><button type="button" className="secondary-button" disabled={busy} onClick={() => { setTitle(''); setDescription(''); setTenantId(''); setRangeStart(selected); setRangeEnd(selected); setNotice(''); setError(''); setCreating(false); setTenantPickerOpen(false); }}>Отменить</button><button type="submit" className="primary-button" disabled={!canCreate || busy}>{busy ? 'Сохраняем…' : 'Создать'}</button></footer>
           {error && <p role="alert" className="live-calendar-error">{error}</p>}
         </form> : <div className="live-calendar-events">
