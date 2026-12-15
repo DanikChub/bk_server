@@ -170,7 +170,11 @@ const localDateInput=(value:unknown)=>{
   if(Number.isNaN(date.getTime()))return '';
   return new Date(date.getTime()-date.getTimezoneOffset()*60_000).toISOString().slice(0,10);
 };
-const dateOnly=(value:unknown)=>value?new Date(text(value)).toLocaleDateString('ru-RU',{timeZone:'Europe/Moscow'}):'—';
+function dateOnly(value: unknown): string {
+  const date = new Date(text(value));
+  if (!Number.isFinite(date.getTime())) return '—';
+  return date.toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow' });
+}
 const dateToIso=(value:FormDataEntryValue|null)=>new Date(String(value??'')).toISOString();
 
 export function LiveContracts(){
