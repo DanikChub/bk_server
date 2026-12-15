@@ -189,7 +189,7 @@ export function LiveCalendarPage() {
             <span id="live-calendar-audience-label">Для кого:</span>
             <div className={`live-calendar-audience-picker${tenantPickerOpen ? ' is-open' : ''}`}>
               <button type="button" className="live-calendar-audience-trigger" id="live-calendar-audience-trigger" aria-labelledby="live-calendar-audience-label live-calendar-audience-trigger" aria-expanded={tenantPickerOpen} aria-controls="live-calendar-audience-options" onClick={() => { setTenantSearch(''); setTenantPickerOpen(!tenantPickerOpen); }}>
-                {selectedTenant ? text(selectedTenant.shortName || selectedTenant.longName) : 'Выберите организацию'}
+                {selectedTenant ? text(selectedTenant.longName || selectedTenant.shortName) : 'Выберите организацию'}
               </button>
               <div id="live-calendar-audience-options" className="live-calendar-audience-options" role="group" aria-labelledby="live-calendar-audience-label" hidden={!tenantPickerOpen} onKeyDown={(event) => {
                 if (event.key !== 'Escape') return;
@@ -204,7 +204,7 @@ export function LiveCalendarPage() {
                 {!tenantLoading && !tenantError && Boolean(audienceQuery) && !matchingTenants.length && <span role="status">Организации не найдены.</span>}
                 {matchingTenants.map((customer) => {
                   const id = text(customer.id);
-                  return <label key={id}><input type="radio" name="calendar-audience" value={id} checked={tenantId === id} onChange={() => setTenantId(id)} />{text(customer.shortName || customer.longName)}</label>;
+                  return <label key={id}><input type="radio" name="calendar-audience" value={id} checked={tenantId === id} onChange={() => setTenantId(id)} />{text(customer.longName || customer.shortName)}</label>;
                 })}
               </div>
             </div>
