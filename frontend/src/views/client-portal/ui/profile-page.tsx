@@ -42,7 +42,7 @@ function Profile() {
     ? portalRenewalWarning(data.ticketContracts)
     : undefined;
   const dayForm = renewal && new Intl.PluralRules("ru").select(renewal.days);
-  const [surname, ...givenNames] = profile.name.trim().split(/\s+/);
+  const givenNames = [profile.firstName, profile.middleName].filter(Boolean).join(" ");
   const initiallyExpanded = contracts.find((contract) => contract.active)?.id;
   const expandedIds =
     expanded ?? (initiallyExpanded ? [initiallyExpanded] : []);
@@ -111,8 +111,10 @@ function Profile() {
         />
         <div>
           <h1>
-            <span>{surname}</span>
-            <span>{givenNames.join(" ")}</span>
+            {(profile.lastName || !givenNames) && (
+              <span>{profile.lastName || profile.name}</span>
+            )}
+            {givenNames && <span>{givenNames}</span>}
           </h1>
         </div>
       </header>
@@ -322,6 +324,9 @@ function Profile() {
         </section>
         <aside className="portal-colleagues">
           <h2>Мои коллеги</h2>
+          {profile.colleagues.length === 0 && (
+            <p className="portal-empty">Коллеги не найдены.</p>
+          )}
           {profile.colleagues.map((person) => (
             <div key={person.id} className="portal-colleague">
               <span className="portal-avatar">
