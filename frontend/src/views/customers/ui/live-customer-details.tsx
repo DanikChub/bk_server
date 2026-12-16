@@ -408,6 +408,9 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
   const isList = Array.isArray(data);
   const list: Row[] = isList ? data as Row[] : (data as Page).items;
   const total = isList ? list.length : (data as Page).totalCount;
+  const lastPage = Math.max(0, Math.ceil(total / take) - 1);
+  const firstVisiblePage = Math.max(0, Math.min(page, lastPage - 1));
+  const visiblePages = [firstVisiblePage, firstVisiblePage + 1].filter((value) => value <= lastPage);
   const filtered = tab === 'events' && query.trim()
     ? list.filter((row) => Object.values(row).join(' ').toLowerCase().includes(query.toLowerCase()))
     : list;
@@ -607,11 +610,15 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
             {[10, 25, 50, 75, 100].map((size) => <option key={size}>{size}</option>)}
           </select>{' '}записей
         </label>
-        <div>
-          <button disabled={!page} aria-label="Предыдущая страница" onClick={() => setPage((value) => value - 1)}>‹</button>
-          <span>{page + 1}</span>
-          <button disabled={(page + 1) * take >= total} aria-label="Следующая страница" onClick={() => setPage((value) => value + 1)}>›</button>
-        </div>
+        <nav className="customer-pagination" aria-label="Страницы записей">
+          <button type="button" disabled={!page} aria-label="Первая страница" onClick={() => setPage(0)}>«</button>
+          <button type="button" disabled={!page} aria-label="Предыдущая страница" onClick={() => setPage((value) => value - 1)}>‹</button>
+          {visiblePages.map((value) => (
+            <button type="button" key={value} className={value === page ? 'active' : undefined} aria-current={value === page ? 'page' : undefined} onClick={() => setPage(value)}>{value + 1}</button>
+          ))}
+          <button type="button" disabled={page >= lastPage} aria-label="Следующая страница" onClick={() => setPage((value) => value + 1)}>›</button>
+          <button type="button" disabled={page >= lastPage} aria-label="Последняя страница" onClick={() => setPage(lastPage)}>»</button>
+        </nav>
       </footer>
     </>
   );

@@ -121,3 +121,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.customer-profile-pagination > nav { display: flex; align-items: center; }
+.customer-profile-pagination button[aria-current="page"] {
+  background: #1ab394;
+  border-color: #1ab394;
+  color: #fff;
+}
+.customer-profile-pagination button:disabled { color: #a7b1c2; }
+@media (max-width: 650px) {
+  .customer-profile-pagination { flex-wrap: wrap; gap: 8px; }
+}
