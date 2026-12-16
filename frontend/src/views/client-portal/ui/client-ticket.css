@@ -49,6 +49,15 @@
 @media (min-width: 1501px) {
   .client-ticket--new .portal-ticket-layout { grid-template-columns: minmax(0, 376fr) minmax(0, 1253fr); }
   .client-ticket--new .client-ticket-cards > * { min-height: 152px; }
+  .client-ticket--new .client-ticket-toolbar:has(+ .client-ticket-chat .client-chat-scroll--authored) { margin-bottom: 36px; }
+  .client-ticket--new .client-chat-scroll--authored {
+    min-height: clamp(550px, calc(100dvh - 810px), 870px);
+    max-height: 870px;
+  }
+}
+@media (max-width: 900px) {
+  .client-ticket--new .portal-ticket-layout { grid-template-columns: minmax(0, 1fr); }
+  .client-ticket--new .portal-ticket-nav { min-height: 0; }
 }
 @media (max-width: 700px) {
   .client-ticket--new .portal-ticket-layout,
