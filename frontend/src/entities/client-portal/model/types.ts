@@ -37,6 +37,7 @@ export type PortalMessage = {
 };
 export type PortalTicket = {
   id: string;
+  readByClient?: boolean;
   ticketStatusId?: string;
   subject: string;
   description: string;

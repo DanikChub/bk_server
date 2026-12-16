@@ -229,6 +229,7 @@ export class PortalService {
       tickets: tickets.map((ticket) => ({
         id: value(ticket.Id),
         ticketStatusId: value(ticket.TicketStatusId),
+        readByClient: Boolean(ticket.ReadByClientDate),
         subject: value(ticket.Subject),
         description: value(ticket.Description),
         status: statusNames[value(ticket.status)] ?? 'В работе',

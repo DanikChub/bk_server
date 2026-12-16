@@ -126,15 +126,16 @@
 .portal-ticket-layout--new .portal-ticket-list .portal-search button{background:#ababab;border-color:#ababab}
 .portal-ticket-layout--new .portal-ticket-list{min-width:0}
 .portal-ticket-layout--new .portal-table{min-width:680px;font-size:13px}
-.portal-ticket-layout--new .portal-table th{padding:9px 10px;background:#fff!important;font-size:10px;color:#828a91}
+.portal-ticket-layout--new .portal-table th{padding:9px 10px;background:#fff!important;font-size:13px;color:#676a6c}
 .portal-ticket-layout--new .portal-table td{padding:9px 10px;line-height:18px}
 .portal-ticket-layout--new .portal-ticket-list .portal-table td{background:#fff}
 .portal-ticket-layout--new .portal-ticket-list .portal-table tbody tr:nth-child(even) td{background:#f5f7f8}
 .portal-ticket-layout--new .portal-ticket-list .portal-table td:nth-child(1){width:16%}
-.portal-ticket-layout--new .portal-ticket-list .portal-table td:nth-child(2){width:42%;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.portal-ticket-layout--new .portal-ticket-list .portal-table td:nth-child(2){width:42%;font-size:14px;overflow-wrap:anywhere}
 .portal-ticket-layout--new .portal-ticket-list .portal-table td:nth-child(3){width:15%}
-.portal-ticket-layout--new .portal-ticket-list .portal-table td:nth-child(4){width:13%;min-width:0;font-weight:600}
-.portal-ticket-layout--new .portal-ticket-list .portal-table td:nth-child(5){width:13%;font-weight:600;white-space:nowrap}
+.portal-ticket-layout--new .portal-ticket-list .portal-table td:nth-child(4){width:13%;min-width:0}
+.portal-ticket-layout--new .portal-ticket-list .portal-table td:nth-child(5){width:13%;white-space:nowrap}
+.portal-ticket-layout--new .portal-ticket-row-unread{font-weight:600}
 .portal-ticket-layout--new .portal-badge{padding:3px 5px;font-size:10px;line-height:12px}
 .portal-ticket-layout--new .portal-package-badge{display:inline-block;max-width:100%;overflow-wrap:anywhere;white-space:normal;font-size:13px;line-height:14px}
 .portal-ticket-layout--new .ticket-pagination{flex-wrap:wrap;padding:12px 16px}
@@ -155,6 +156,7 @@
   .portal-ticket-layout--new{grid-template-columns:minmax(220px,376fr) minmax(0,1253fr);gap:20px;min-height:calc(100vh - 247px)}
   .portal-ticket-layout--new .portal-ticket-nav,
   .portal-ticket-layout--new .portal-ticket-list{align-self:stretch}
+  .portal-ticket-layout--new .portal-ticket-list > .table-scroll{margin-inline:24px 32px}
 }
 .portal--new .portal-review-tools{display:none}
 .new-dashboard .portal-news li,

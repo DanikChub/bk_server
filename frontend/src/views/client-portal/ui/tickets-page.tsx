@@ -253,7 +253,7 @@ function ClientTicketList({ searchKey }: { searchKey: string }) {
               </thead>
               <tbody>
                 {visible.map((ticket) => (
-                  <tr key={ticket.id}>
+                  <tr key={ticket.id} className={design === "new" && ticket.readByClient === false ? "portal-ticket-row-unread" : undefined}>
                     <td>
                       <PortalBadge status={ticket.status} />
                     </td>
