@@ -4949,6 +4949,32 @@ test(
           );
           assert.ok(rangedEvents.body.every((event: any) => event.Title === rangeTitle));
           assert.ok(rangedEvents.body.every((event: any) => event.TenantId === tenantId));
+          const calendarGroupTenant = randomUUID();
+          await db.query(
+            'INSERT INTO public."AbpTenants" ("Id","Name","CreationTime") VALUES ($1,$2,now())',
+            [calendarGroupTenant, `calendar-${calendarGroupTenant}`],
+          );
+          const groupInput = {
+            title: `Проверка группового календаря ${randomUUID()}`,
+            startDate: rangeStartAt.toISOString(),
+            endDate: rangeEnd.toISOString(),
+            tenantIds: [tenantId, calendarGroupTenant, tenantId],
+          };
+          const group = await api('/events/range', 'POST', groupInput, adminToken);
+          assert.equal(group.status, 201, JSON.stringify(group.body));
+          assert.equal(group.body.length, 6);
+          for (const recipient of [tenantId, calendarGroupTenant]) {
+            assert.equal(group.body.filter((event: any) => event.TenantId === recipient).length, 3);
+          }
+          const rejectedTitle = `Проверка отсутствия частичной записи ${randomUUID()}`;
+          const rejectedGroup = await api('/events/range', 'POST', {
+            ...groupInput, title: rejectedTitle, tenantIds: [tenantId, randomUUID()],
+          }, adminToken);
+          assert.equal(rejectedGroup.status, 404, JSON.stringify(rejectedGroup.body));
+          const partialEvents = await db.query(
+            'SELECT "Id" FROM public."Events" WHERE "Title"=$1', [rejectedTitle],
+          );
+          assert.equal(partialEvents.rows.length, 0);
           const reversedRange = await api(
             '/events/range',
             'POST',
