@@ -55,8 +55,37 @@
 .portal-profile-contract-scroll::-webkit-scrollbar-thumb{border:5px solid #f3f3f4;border-radius:6px;background:#dde4e8}
 .portal-profile-bottom{margin:43px 13px 0 0}
 .portal-profile-contract-heading{min-height:99px}
+.portal--new .portal-profile-title {
+  margin-inline: -21px -20px;
+  padding-inline: 32px 20px;
+  background: #fff;
+}
+.portal--new .portal-profile-contract-scroll {
+  margin-top: 19px;
+  border: solid #fff;
+  border-width: 24px 26px;
+  background: #fff;
+}
+.portal--new .portal-contract-table > :is(thead, tbody) > tr > :is(th, td) {
+  padding: 8px;
+}
+.portal--new .portal-contract-table > tbody > tr:not(.portal-contract-expanded):nth-child(even) {
+  background: #f3f3f4;
+}
+.portal--new .portal-colleagues {
+  padding: 26px 26px 20px 32px;
+}
+.portal--new .portal-colleagues h2 {
+  font-size: 13px;
+  margin-bottom: 12px;
+}
 @media(max-width:1000px){.portal-profile-info{grid-template-columns:minmax(0,1fr);gap:16px;margin:16px 0 0}.portal-profile-info>section{min-height:0}.portal-profile-bottom{grid-template-columns:minmax(0,1fr);margin:16px 0 0}.portal-profile-contract-heading{flex-wrap:wrap}}
 @media(max-width:700px){.portal-profile-title{padding-top:12px}.portal-profile-contract-heading{min-height:72px;padding:12px 16px}}
+@media (max-width: 700px) {
+  .portal--new .portal-profile-title { margin-inline: -12px; padding-inline: 16px; }
+  .portal--new .portal-profile-contract-scroll { margin-top: 12px; border-width: 12px; }
+  .portal--new .portal-colleagues { padding: 16px; }
+}
 .portal-ticket-list .portal-list-tools{align-items:center;padding-top:10px}
 .portal-ticket-list .portal-search{margin-left:auto}
 .portal-ticket-list .portal-filter-button{display:inline-flex;align-items:center;justify-content:center;width:36px;padding:4px}
