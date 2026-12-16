@@ -36,7 +36,8 @@ export function LiveCustomers(){
   const {data,error,reload}=useApi<Page>('customers?'+params,'nest');
   const activeFilterCount=Object.values(filters).filter(value=>value.trim()).length+(myClients?1:0);
   const pageCount=Math.max(1,Math.ceil((data?.totalCount??0)/pageSize));
-  const visiblePages=[page, page+1].filter(value=>value<pageCount);
+  const firstVisiblePage=Math.max(0,Math.min(page,pageCount-2));
+  const visiblePages=[firstVisiblePage,firstVisiblePage+1].filter(value=>value<pageCount);
   const formattedCount=data?.totalCount.toLocaleString('ru-RU')??'…';
   const canCreateCustomer=canOpenCompactCustomerCreate(me.data?.permissions);
   const regionNames=new Map((regions.data?.items??[]).map(region=>[region.id,region.name]));

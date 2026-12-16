@@ -125,6 +125,7 @@
 .customer-status { align-items: center; display: inline-flex; height: 17px; justify-content: center; vertical-align: middle; width: 17px; }
 .customer-status-disabled { background-image: url('/design/new/answer-template-inactive.svg'); background-position: center; background-repeat: no-repeat; background-size: contain; height: 17px; width: 17px; }
 .customer-directory-table .customer-name { color: #676a6c; font-weight: 600; white-space: nowrap; }
+.customer-list-screen .customer-name { font-weight: 400; }
 .customer-directory-table .customer-region-column,
 .customer-directory-table .customer-name-column { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .customer-package-list { flex-wrap: wrap; gap: 4px; }
