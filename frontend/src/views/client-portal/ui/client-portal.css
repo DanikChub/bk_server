@@ -266,8 +266,14 @@
 .portal-question--new .rich-text-content,
 .portal-question--new .rich-text-source { min-height: 144px; padding: 19px 15px; }
 .portal-question--new .portal-question-actions { padding: 24px 25px 8px; }
-@media (max-width: 700px) {
+@media (min-width: 1501px) {
+  .portal-question-layout { margin-inline-end: 10px; }
+  .portal-question--new .portal-question-actions { min-height: 48px; padding-top: 11px; }
+}
+@media (max-width: 900px) {
   .portal-question-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
   .portal-question-layout .portal-ticket-nav,
   .portal-question--new { padding-inline: 12px; }
   .portal-question--new .portal-question-subject { grid-template-columns: 1fr; gap: 8px; padding: 14px; }
