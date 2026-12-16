@@ -546,7 +546,10 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
                     }
                     if (tab === 'contracts' && field === 'contractPayer') {
                       const payer = text(value);
-                      return <td key={field} className="customer-contract-payer" title={payer || undefined}>{payer || '—'}</td>;
+                      const payerId = text(row.payerOrganizationId);
+                      return <td key={field} className="customer-contract-payer" title={payer || undefined}>
+                        {payerId ? <Link href={`/customers/${encodeURIComponent(payerId)}`}>{payer || 'Плательщик'}</Link> : payer || '—'}
+                      </td>;
                     }
                     if (tab === 'contracts' && field === 'contractStatus') {
                       return <td key={field}><span className="customer-contract-status" role="img" aria-label={text(row.statusTitle) || 'Статус договора'} title={text(row.statusTitle)}><span className="customer-contract-status-icon" style={{ backgroundImage: `url("${legacyContractStatusIcon(row.statusCode)}")` }}/></span></td>;

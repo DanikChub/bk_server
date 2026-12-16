@@ -31,6 +31,7 @@ const contractInclude = {
   tenantProfiles: {
     select: { id: true, shortName: true, displayName: true, isDeleted: true },
   },
+  payerOrganization: { select: { isDeleted: true } },
   contractServicePackages: {
     include: { servicePackages: { select: { id: true, name: true, style: true } } },
   },
@@ -45,6 +46,7 @@ function contractDto(row: ContractRow): ContractListItem {
     contractStartDate: row.contractStartDate,
     contractFinishDate: row.contractFinishDate,
     contractPayer: row.contractPayer,
+    payerOrganizationId: row.payerOrganization?.isDeleted === false ? row.payerOrganizationId : null,
     statusId: row.statusId,
     statusTitle: row.contractStatuses.title,
     statusCode: row.contractStatuses.code,
@@ -373,6 +375,7 @@ export class ContractsService {
       this.resolveStatus(input.tenantId, input.statusId, input.statusCode),
     ]);
     if (!tenant) throw new NotFoundException('Customer was not found');
+    const payer = await this.resolvePayer(input.payerOrganizationId, principal);
     const now = new Date();
     const row = await this.prisma.contracts.create({
       data: {
@@ -380,7 +383,8 @@ export class ContractsService {
         name: input.name.trim(),
         contractStartDate: new Date(input.contractStartDate),
         contractFinishDate: new Date(input.contractFinishDate),
-        contractPayer: input.contractPayer ?? null,
+        contractPayer: (payer?.longName || payer?.shortName) ?? input.contractPayer ?? null,
+        ...(payer ? { payerOrganizationId: payer.id } : {}),
         statusId: status.id,
         tenantId: input.tenantId,
         creationTime: input.creationTime ? new Date(input.creationTime) : now,
@@ -407,13 +411,19 @@ export class ContractsService {
       input.statusId,
       input.statusCode,
     );
+    const payer = await this.resolvePayer(input.payerOrganizationId, principal);
+    const payerOrganizationId = input.payerOrganizationId === undefined
+      && (input.contractPayer === undefined || input.contractPayer === existing.contractPayer)
+      ? existing.payerOrganizationId
+      : payer?.id ?? null;
     const row = await this.prisma.contracts.update({
       where: { id },
       data: {
         name: input.name.trim(),
         contractStartDate: new Date(input.contractStartDate),
         contractFinishDate: new Date(input.contractFinishDate),
-        contractPayer: input.contractPayer ?? null,
+        contractPayer: (payer?.longName || payer?.shortName) ?? input.contractPayer ?? (payerOrganizationId ? existing.contractPayer : null),
+        payerOrganizationId,
         tenantId: input.tenantId,
         statusId: status.id,
         ...(input.creationTime ? { creationTime: new Date(input.creationTime) } : {}),
@@ -876,6 +886,17 @@ export class ContractsService {
       return principal.tenantId;
     }
     return requestedTenantId;
+  }
+
+  private async resolvePayer(id: string | null | undefined, principal: Principal) {
+    if (!id) return null;
+    this.assertTenant(id, principal);
+    const payer = await this.prisma.organization.findFirst({
+      where: { id, isDeleted: false },
+      select: { id: true, longName: true, shortName: true },
+    });
+    if (!payer) throw new NotFoundException('Организация-плательщик не найдена.');
+    return payer;
   }
 
   private assertTenant(tenantId: string, principal: Principal) {

@@ -1789,6 +1789,7 @@ export class CustomersService {
         tenantId: true,
         servicePackagesData: true,
         contractPayer: true,
+        payerOrganization: { select: { id: true, isDeleted: true } },
         creationTime: true,
         creatorId: true,
         lastModificationTime: true,
@@ -1821,6 +1822,7 @@ export class CustomersService {
         servicePackageName: '',
         servicePackagesData: contract.servicePackagesData,
         contractPayer: contract.contractPayer,
+        payerOrganizationId: contract.payerOrganization?.isDeleted === false ? contract.payerOrganization.id : null,
         servicePackages: contract.contractServicePackages.map(({ servicePackages }) => ({
           id: servicePackages.id,
           name: servicePackages.name,

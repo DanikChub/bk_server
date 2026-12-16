@@ -1,6 +1,7 @@
 export type ContractCreateInput = {
   name: string;
   contractPayer?: string;
+  payerOrganizationId?: string;
   creationTime?: string;
   tenantId: string;
   statusId: string;
@@ -32,6 +33,7 @@ export async function saveContractLegacySequence(
   const contract = await post<{ id: string }>('contracts', {
     name: input.name,
     ...(input.contractPayer?.trim() ? { contractPayer: input.contractPayer.trim() } : {}),
+    ...(input.payerOrganizationId ? { payerOrganizationId: input.payerOrganizationId } : {}),
     ...(input.creationTime ? { creationTime: new Date(input.creationTime).toISOString() } : {}),
     tenantId: input.tenantId,
     statusId: input.statusId,

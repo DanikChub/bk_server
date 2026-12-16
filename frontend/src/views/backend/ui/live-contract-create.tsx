@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { saveContractLegacySequence, LegacyContractCreateError } from '@/entities/contract/model/create-contract';
 import { PageHeading } from '@/shared/ui/page-heading/page-heading';
 import { nestBackend, useApi } from './live-staff';
+import { ContractPayerPicker } from './contract-payer-picker';
 import './live-contract-create.css';
 
 type Row = Record<string, unknown>;
@@ -67,6 +68,7 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
       const contract = await saveContractLegacySequence({
         name: text(form.get('name')).trim(),
         contractPayer: text(form.get('contractPayer')).trim(),
+        payerOrganizationId: text(form.get('payerOrganizationId')) || undefined,
         creationTime: text(form.get('creationTime')),
         tenantId: customerId,
         statusId: text(defaultStatus?.id),
@@ -116,6 +118,7 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
         <h2>Новый договор:</h2>
         <label>Номер договора<input name="name" required maxLength={256} placeholder="Введите номер договора" /></label>
         <label>Договор заключен на<input name="contractPayer" maxLength={2000} placeholder="Введите наименование организации" /></label>
+        <ContractPayerPicker />
         <label>Дата регистрации<input name="creationTime" type="date" required defaultValue={registrationDate} /></label>
         <label>Дата начала<input name="startsAt" type="date" required defaultValue={startDate} /></label>
         <label>Дата окончания<input name="endsAt" type="date" required defaultValue={finishDate} /></label>

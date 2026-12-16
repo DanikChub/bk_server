@@ -12,6 +12,7 @@ import { employeeDirectoryQuery, employeeDirectoryPageNumbers, EMPLOYEE_DIRECTOR
 import { generateCustomerPassword } from '@/views/customers/model/customer-password';
 import { canOpenCompactCustomerCreate } from '@/views/customers/model/compact-customer-create-access';
 import { CompactCustomerCreateDialog } from './compact-customer-create-dialog';
+import { ContractPayerPicker } from './contract-payer-picker';
 import './live-customer-directory.css';
 import './live-employee-directory.css';
 
@@ -281,6 +282,7 @@ export function LiveContractDetails({id}:{id:string}){
     event.preventDefault();if(!canEdit)return;const form=new FormData(event.currentTarget);
     try{await nestBackend(`contracts/${id}`,'PUT',{
       name:form.get('name'),tenantId:data!.tenantId,statusId:form.get('statusId'),contractPayer:form.get('contractPayer'),
+      payerOrganizationId:form.has('payerOrganizationId') ? form.get('payerOrganizationId') || null : undefined,
       creationTime:dateToIso(form.get('creationTime')),
       contractStartDate:dateToIso(form.get('startsAt')),contractFinishDate:dateToIso(form.get('endsAt')),
     });setEditing(false);reload();setNotice('Изменения сохранены');}catch(error){setNotice((error as Error).message);}
@@ -308,6 +310,7 @@ export function LiveContractDetails({id}:{id:string}){
         <label>Окончание<input name="endsAt" type="date" required defaultValue={localDateInput(data.contractFinishDate)}/></label>
         <label>Дата регистрации в ЛК<input name="creationTime" type="date" required defaultValue={localDateInput(data.creationTime)}/></label>
         <label>Плательщик<input name="contractPayer" maxLength={2000} defaultValue={text(data.contractPayer)}/></label>
+        <ContractPayerPicker initialId={text(data.payerOrganizationId)} initialName={text(data.contractPayer)}/>
         <button className="primary-button">Сохранить</button>
       </form>}
       <h2>Пакеты услуг</h2>

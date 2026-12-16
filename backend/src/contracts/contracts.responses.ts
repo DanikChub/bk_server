@@ -4,6 +4,7 @@ export interface ContractListItem {
   contractStartDate: Date;
   contractFinishDate: Date;
   contractPayer: string | null;
+  payerOrganizationId?: string | null;
   statusId: string;
   statusTitle: string | null;
   statusCode: string | null;

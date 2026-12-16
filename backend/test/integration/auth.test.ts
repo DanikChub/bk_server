@@ -10113,6 +10113,22 @@ test(
             }),
             '06.05.2018',
           );
+          const linkedPayer = await api(`/contracts/${newContract.body.id}`, 'PUT', {
+            name: changedContract.body.name,
+            tenantId,
+            statusId: draftStatus,
+            contractStartDate: new Date(Date.now() - 86400000).toISOString(),
+            contractFinishDate: new Date(Date.now() + 86400000).toISOString(),
+            payerOrganizationId: tenantId,
+          }, adminToken);
+          assert.equal(linkedPayer.status, 200, JSON.stringify(linkedPayer.body));
+          assert.equal(linkedPayer.body.payerOrganizationId, tenantId);
+          const payerContracts = await api(`/customers/${tenantId}/contracts?maxResultCount=100`, 'GET', undefined, adminToken);
+          assert.equal(payerContracts.status, 200, JSON.stringify(payerContracts.body));
+          assert.equal(
+            payerContracts.body.items.find((contract: any) => contract.id === newContract.body.id)?.payerOrganizationId,
+            tenantId,
+          );
           const deletedContract = await api(
             `/contracts/${newContract.body.id}`,
             'DELETE',
@@ -16849,6 +16865,8 @@ test(
             );
             const deployedCatalog = Object.values(actual.rows[0]!)[0] as {
               columns: Array<{ table: string; name: string }>;
+              constraints: Array<{ table: string; name: string; definition: string }>;
+              indexes: Array<{ table: string; name: string }>;
               [key: string]: unknown;
             };
             const ratingColumns = deployedCatalog.columns.filter(
@@ -16860,10 +16878,27 @@ test(
             const legacyCatalog = {
               ...deployedCatalog,
               columns: deployedCatalog.columns.filter(
-                (column) => !ratingColumns.includes(column),
+                (column) => !ratingColumns.includes(column)
+                  && !(column.table === 'Contracts' && column.name === 'PayerOrganizationId'),
+              ),
+              constraints: deployedCatalog.constraints.filter(
+                (constraint) => constraint.name !== 'FK_Contracts_TenantProfiles_PayerOrganizationId',
+              ),
+              indexes: deployedCatalog.indexes.filter(
+                (index) => index.name !== 'IX_Contracts_PayerOrganizationId',
               ),
             };
             assert.deepEqual(legacyCatalog, reference);
+            assert.ok(deployedCatalog.columns.some(
+              ({ table, name }) => table === 'Contracts' && name === 'PayerOrganizationId',
+            ));
+            assert.match(
+              deployedCatalog.constraints.find(({ name }) => name === 'FK_Contracts_TenantProfiles_PayerOrganizationId')?.definition ?? '',
+              /ON DELETE SET NULL/,
+            );
+            assert.ok(deployedCatalog.indexes.some(
+              ({ table, name }) => table === 'Contracts' && name === 'IX_Contracts_PayerOrganizationId',
+            ));
             assert.deepEqual(
               ratingColumns.map(({ table, name }) => ({ table, name })),
               [
@@ -16934,6 +16969,7 @@ test(
               { migration_name: '20261204030000_user_presence' },
               { migration_name: '20261205010000_oidc_account_lookup_index' },
               { migration_name: '20261205020000_ticket_rating_notifications' },
+              { migration_name: '20261217010000_contract_payer_organization' },
             ]);
             assert.equal(
               (

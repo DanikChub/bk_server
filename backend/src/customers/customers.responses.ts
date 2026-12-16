@@ -172,6 +172,7 @@ export interface CustomerContractResponse {
   servicePackageName: string;
   servicePackagesData: string | null;
   contractPayer: string | null;
+  payerOrganizationId?: string | null;
   servicePackages: Array<{ id: string; name: string | null; style: string | null }>;
   constraintTypeContracts: null;
   tenantId: string | null;

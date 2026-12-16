@@ -100,6 +100,10 @@ export class CreateContractDto {
   contractPayer?: string | null;
 
   @IsOptional()
+  @IsUUID()
+  payerOrganizationId?: string | null;
+
+  @IsOptional()
   @IsDateString({ strict: true })
   creationTime?: string;
 }
