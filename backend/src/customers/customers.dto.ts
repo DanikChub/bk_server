@@ -214,6 +214,10 @@ export class CustomerListQueryDto {
   searchByActive?: string;
 
   @IsOptional()
+  @IsIn(['true'])
+  requireContractForActive?: string;
+
+  @IsOptional()
   @IsString()
   searchOrganizationType?: string;
 

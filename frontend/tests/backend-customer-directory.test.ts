@@ -13,6 +13,7 @@ const filters: CustomerDirectoryFilters = {
   region: 'Поволжье',
   servicePackageId: 'package-id',
   responsibleManager: 'Иванов',
+  status: 'inactive',
 };
 
 test('customer list and XLSX keep the legacy Search.* filters aligned', () => {
@@ -27,6 +28,8 @@ test('customer list and XLSX keep the legacy Search.* filters aligned', () => {
   assert.equal(query.get('searchServicePackageId'), 'package-id');
   assert.equal(query.get('searchResponsibleManager'), 'Иванов');
   assert.equal(query.get('searchResponsibleManagerId'), 'manager-identity-id');
+  assert.equal(query.get('searchByActive'), 'inactive');
+  assert.equal(query.get('requireContractForActive'), 'true');
   assert.equal(query.get('skipCount'), '50');
   assert.equal(query.get('maxResultCount'), '25');
   assert.equal(query.get('sorting'), 'shortName asc');
@@ -38,6 +41,8 @@ test('customer list and XLSX keep the legacy Search.* filters aligned', () => {
   assert.equal(exportQuery.get('Search.Address'), 'Москва');
   assert.equal(exportQuery.get('Search.Region'), 'Поволжье');
   assert.equal(exportQuery.get('Search.ServicePackage'), 'package-id');
+  assert.equal(exportQuery.get('Search.SearchByActive'), 'inactive');
+  assert.equal(exportQuery.get('requireContractForActive'), 'true');
 });
 
 test('empty customer filters produce no filter query values', () => {

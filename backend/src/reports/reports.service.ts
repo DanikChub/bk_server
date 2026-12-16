@@ -279,6 +279,7 @@ export class ReportsService {
           'Search.ServicePackage',
         ),
         searchOrganizationType: source(query, 'searchOrganizationType', 'Search.OrganizationType'),
+        requireContractForActive: source(query, 'requireContractForActive'),
         searchByActive: source(
           query,
           'searchByActive',

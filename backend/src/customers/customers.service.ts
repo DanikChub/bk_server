@@ -367,7 +367,14 @@ export class CustomersService {
       ];
     }
     if (query.searchByActive?.trim()) {
-      where.isActive = query.searchByActive === 'active';
+      const active = query.searchByActive === 'active';
+      if (query.requireContractForActive === 'true') {
+        where.AND = [active
+          ? { isActive: true, contracts: { some: { isDeleted: false } } }
+          : { OR: [{ isActive: false }, { contracts: { none: { isDeleted: false } } }] }];
+      } else {
+        where.isActive = active;
+      }
     }
     if (query.searchLongName?.trim()) {
       where.longName = { contains: query.searchLongName.trim(), mode: 'insensitive' };
@@ -450,7 +457,12 @@ export class CustomersService {
     const totalCount = await this.prisma.organization.count({ where });
     const customers = await this.prisma.organization.findMany({
       where,
-      select: customerSelect,
+      select: {
+        ...customerSelect,
+        contracts: query.requireContractForActive === 'true'
+          ? { where: { isDeleted: false }, select: { id: true }, take: 1 }
+          : false,
+      },
       orderBy: customerOrderBy(query.sorting),
       skip: query.skipCount,
       take,
@@ -458,7 +470,13 @@ export class CustomersService {
 
     return {
       totalCount,
-      items: customers.map((customer) => customerResponse(customer, false)),
+      items: customers.map((customer) => {
+        const result = customerResponse(customer, false);
+        if (query.requireContractForActive === 'true') {
+          result.isActive = result.isActive && customer.contracts.length > 0;
+        }
+        return result;
+      }),
     };
   }
 

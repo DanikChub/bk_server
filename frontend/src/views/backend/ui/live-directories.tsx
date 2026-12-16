@@ -65,6 +65,11 @@ export function LiveCustomers(){
       {createNotice&&<p className="customer-create-notice" role="status">{createNotice}</p>}
       {error&&<div role="alert"><p>{error}</p><button className="secondary-button" type="button" onClick={reload}>Повторить загрузку</button>{!me.data&&<Link className="secondary-button" href="/client/login">Войти</Link>}</div>}
       {filtersOpen&&<form id="customer-directory-filters" className="customer-filter-panel" onSubmit={event=>{event.preventDefault();setFilters(filterValues);setPage(0);}}>
+        <label>Статус<select aria-label="Статус клиента" value={filterValues.status ?? ''} onChange={event=>setFilterValues(value=>({...value,status:event.target.value}))}>
+          <option value="">Все статусы</option>
+          <option value="active">Активен</option>
+          <option value="inactive">Неактивен</option>
+        </select></label>
         <label>Тип организации<select aria-label="Тип организации" value={filterValues.organizationType ?? ''} onChange={event=>setFilterValues(value=>({...value,organizationType:event.target.value}))}>
           <option value="">Все типы</option>
           <option value="administration">Администрация</option>
