@@ -8409,6 +8409,13 @@ test(
           );
           assert.equal(statusHistoryCount.rows[0]!.count, 2);
 
+          const portalBeforeRead = await api('/portal', 'GET', undefined, tenantTicketToken);
+          assert.equal(portalBeforeRead.status, 200);
+          assert.equal(
+            portalBeforeRead.body.tickets.find((ticket: { id: string }) => ticket.id === ticketId)?.readByClient,
+            false,
+          );
+
           const clientRead = await api(
             `/tickets/${ticketId}/read`,
             'POST',
@@ -8417,6 +8424,12 @@ test(
           );
           assert.equal(clientRead.status, 201, JSON.stringify(clientRead.body));
           assert.ok(clientRead.body.ReadByClientDate);
+          const portalAfterTicketRead = await api('/portal', 'GET', undefined, tenantTicketToken);
+          assert.equal(portalAfterTicketRead.status, 200);
+          assert.equal(
+            portalAfterTicketRead.body.tickets.find((ticket: { id: string }) => ticket.id === ticketId)?.readByClient,
+            true,
+          );
           const clientReadMarkers = await db.query(
             `SELECT "Type","IsInternal","ReadByClientDate" FROM public."TicketHistory" WHERE "TicketId"=$1 AND NOT "IsDeleted"`,
             [ticketId],
