@@ -7439,6 +7439,32 @@ test(
           assert.equal(nestTickets.body.items[0].Id, String(ticketId));
           assert.equal(nestTickets.body.items[0].Subject, 'Тема заявки');
           assert.equal(nestTickets.body.items[0].StatusDisplayName, 'Тестовый статус');
+          const answered = (await db.query<{ Id: string }>(
+            'SELECT "Id" FROM public."TicketStatuses" WHERE "Name"=$1 LIMIT 1', ['Answered'],
+          )).rows[0]!.Id;
+          const closureIds = [randomUUID(), randomUUID()];
+          const firstClosure = '2026-09-10T09:00:00.000Z';
+          const latestClosure = '2026-09-14T09:00:00.000Z';
+          try {
+            for (const [index, time] of [firstClosure, latestClosure].entries()) {
+              await db.query(
+                'INSERT INTO public."TicketHistory" ("Id","TicketId","CreationTime","TicketStatusId","Type") VALUES ($1,$2,$3,$4,6)',
+                [closureIds[index], ticketId, time, answered],
+              );
+            }
+            for (const [statusId, expected] of [[answered, latestClosure], [ticketStatusId, null]] as const) {
+              await db.query('UPDATE public."Tickets" SET "TicketStatusId"=$2 WHERE "Id"=$1', [ticketId, statusId]);
+              const byCustomer = await api(`/customers/${tenantId}/tickets?searchTicketId=${ticketId}`, 'GET', undefined, adminToken);
+              const byUser = await api(`/tickets?tenantId=${tenantId}&identityUserId=${adminId}&searchTicketId=${ticketId}`, 'GET', undefined, adminToken);
+              assert.equal(byCustomer.status, 200, JSON.stringify(byCustomer.body));
+              assert.equal(byUser.status, 200, JSON.stringify(byUser.body));
+              assert.equal(byCustomer.body.items[0]?.closedAt, expected);
+              assert.equal(byUser.body.items[0]?.ClosedAt, expected);
+            }
+          } finally {
+            await db.query('UPDATE public."Tickets" SET "TicketStatusId"=$2 WHERE "Id"=$1', [ticketId, ticketStatusId]);
+            await db.query('DELETE FROM public."TicketHistory" WHERE "Id"=ANY($1::uuid[])', [closureIds]);
+          }
           const nestStatuses = await api(
             '/catalogs/ticket-statuses',
             'GET',
