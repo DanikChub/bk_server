@@ -65,6 +65,16 @@
   .portal-calendar-page--new .portal-calendar-day { height: auto; aspect-ratio: 1; }
   .portal-calendar-page--new .portal-calendar-weekday { height: 33px; }
 }
+@media (min-width: 1301px) {
+  .portal-calendar-page--new .portal-calendar-controls {
+    margin: -13px 21px 0 -11px;
+  }
+  .portal-calendar-page--new .portal-calendar {
+    grid-template-columns: minmax(0, 797fr) minmax(0, 780fr);
+    margin: 31px 21px 0 13px;
+  }
+  .portal-calendar-page--new .portal-calendar-grid { row-gap: 20px; }
+}
 @media (max-width: 1000px) {
   .portal-calendar-page--new .portal-calendar { grid-template-columns: minmax(0, 1fr); }
 }
