@@ -79,6 +79,7 @@ const customerSelect = {
   commentNotes: true,
   displayName: true,
   isActive: true,
+  extraProperties: true,
   servicePackagesData: true,
   regionId: true,
   email: true,
@@ -128,6 +129,15 @@ const customerSelect = {
 
 type CustomerRow = Prisma.OrganizationGetPayload<{ select: typeof customerSelect }>;
 
+function customerUiMeta(extraProperties: string | null): Record<string, unknown> {
+  try {
+    const stored = JSON.parse(extraProperties || '{}')?.NextCustomerUi;
+    return stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
+  } catch {
+    return {};
+  }
+}
+
 function customerResponse(
   customer: CustomerRow,
   includeResponsibleFullName = true,
@@ -149,6 +159,7 @@ function customerResponse(
     commentNotes: customer.commentNotes,
     displayName: customer.displayName,
     isActive: customer.isActive,
+    organizationType: String(customerUiMeta(customer.extraProperties).organizationType ?? 'administration'),
     contractOwner: contact
       ? {
           id: contact.id,
@@ -2120,20 +2131,7 @@ export class CustomersService {
     });
     if (!customer) throw new NotFoundException('Клиент не найден.');
 
-    let extra: Record<string, unknown> = {};
-    try {
-      const parsed: unknown = JSON.parse(customer.extraProperties || '{}');
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        extra = parsed as Record<string, unknown>;
-      }
-    } catch {
-      extra = {};
-    }
-    const stored = extra.NextCustomerUi;
-    const meta =
-      stored && typeof stored === 'object' && !Array.isArray(stored)
-        ? (stored as Record<string, unknown>)
-        : {};
+    const meta = customerUiMeta(customer.extraProperties);
     const subordinateIds = Array.isArray(meta.subordinateIds)
       ? meta.subordinateIds.filter((id): id is string => typeof id === 'string')
       : [];

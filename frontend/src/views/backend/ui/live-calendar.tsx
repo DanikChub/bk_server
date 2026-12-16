@@ -10,6 +10,12 @@ import './live-calendar.css';
 type Row = Record<string, unknown>;
 type Identity = { tenantId?: string | null; permissions?: string[]; roles?: string[] };
 type Page<T> = { items: T[]; totalCount?: number };
+const organizationCategories = [
+  ['administration', 'Администрации'],
+  ['institution', 'Учреждения (МУП, МКУ, МБУ)'],
+  ['education', 'Образовательные учреждения'],
+  ['commercial', 'Коммерческие организации (ООО, АО, ИП, ФЛ)'],
+] as const;
 const text = (value: unknown) => String(value ?? '');
 const pad = (value: number) => String(value).padStart(2, '0');
 function dateKey(date: Date) { return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`; }
@@ -78,6 +84,7 @@ export function LiveCalendarPage() {
     return () => controller.abort();
   }, [canLoadTenants, firstTenantPage.data]);
   const tenantOptions = tenantOverflow ?? firstTenantPage.data?.items ?? [];
+  const selectedTenantIds = new Set(tenantIds);
   const selectedTenant = tenantOptions.find((customer) => text(customer.id) === tenantIds[0]);
   const audienceQuery = tenantSearch.trim().toLocaleLowerCase('ru-RU');
   const matchingTenants = tenantOptions.filter((customer) =>
@@ -136,6 +143,7 @@ export function LiveCalendarPage() {
       if (end < start) throw new Error('Дата окончания не может быть раньше даты начала.');
       const days = (Date.UTC(end.getFullYear(), end.getMonth(), end.getDate()) - Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())) / 86_400_000 + 1;
       if (days > 366) throw new Error('Период события не может превышать один год.');
+      if (tenantIds.length > 1000) throw new Error('Можно выбрать до 1000 организаций за раз.');
       await nestBackend('events/range', 'POST', {
         title: title.trim(),
         description: description.trim(),
@@ -149,7 +157,8 @@ export function LiveCalendarPage() {
       setMonth(rangeStart.slice(0, 7));
       setTitle(''); setDescription('');
       setTenantIds([]);
-      setNotice(days > 1 ? `Создано событий: ${days}.` : 'Событие создано.');
+      const eventCount = days * Math.max(1, tenantIds.length);
+      setNotice(eventCount > 1 ? `Создано событий: ${eventCount}.` : 'Событие создано.');
       setCreating(false);
       setTenantPickerOpen(false);
       events.reload();
@@ -201,11 +210,29 @@ export function LiveCalendarPage() {
                   if (event.key === 'Enter') event.preventDefault();
                 }} />
                 {!audienceQuery && <label><input type="radio" name="calendar-audience" checked={!tenantIds.length} onChange={() => setTenantIds([])} />Личное событие</label>}
+                {!audienceQuery && !tenantLoading && !tenantError && organizationCategories.map(([type, label]) => {
+                  const ids = tenantOptions
+                    .filter((customer) => (customer.organizationType ?? 'administration') === type)
+                    .map((customer) => text(customer.id));
+                  const selectedCount = ids.filter((id) => selectedTenantIds.has(id)).length;
+                  return <label key={type}>
+                    <input type="checkbox" disabled={!ids.length} checked={ids.length > 0 && selectedCount === ids.length}
+                      ref={(input) => { if (input) input.indeterminate = selectedCount > 0 && selectedCount < ids.length; }}
+                      onChange={(event) => {
+                        const checked = event.currentTarget.checked;
+                        const categoryIds = new Set(ids);
+                        setTenantIds((current) => checked
+                          ? [...new Set([...current, ...ids])]
+                          : current.filter((id) => !categoryIds.has(id)));
+                      }}
+                    />{label}
+                  </label>;
+                })}
                 {tenantLoading && <span role="status">Загружаем организации…</span>}
                 {!tenantLoading && !tenantError && Boolean(audienceQuery) && !matchingTenants.length && <span role="status">Организации не найдены.</span>}
                 {matchingTenants.map((customer) => {
                   const id = text(customer.id);
-                  return <label key={id}><input type="checkbox" value={id} checked={tenantIds.includes(id)} onChange={(event) => {
+                  return <label key={id}><input type="checkbox" value={id} checked={selectedTenantIds.has(id)} onChange={(event) => {
                     const checked = event.currentTarget.checked;
                     setTenantIds((ids) => checked ? [...ids, id] : ids.filter((selectedId) => selectedId !== id));
                   }} />{text(customer.longName || customer.shortName)}</label>;
