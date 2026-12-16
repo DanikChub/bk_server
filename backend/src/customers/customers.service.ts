@@ -20,6 +20,7 @@ import {
 } from '../localization/request-culture';
 import { deleteObject, getObject, putObject } from '../storage/s3';
 import { responsibleManagerFilter } from './customer-query';
+import { ticketClosedAt, ticketClosureHistory } from '../tickets/ticket-closed-at';
 import {
   customerUserPhoneNumbers,
   normalizeCustomerUserPhoneNumbers,
@@ -1579,6 +1580,7 @@ export class CustomersService {
           lastModificationTime: true,
           dueDate: true,
           tenantId: true,
+          ticketHistory: ticketClosureHistory,
           readByClientDate: true,
           readBySpecialistDate: true,
           servicePackages: true,
@@ -1639,6 +1641,7 @@ export class CustomersService {
           responsibleFullName: responsibleName,
           customerShortName: ticket.tenantProfiles?.shortName ?? null,
           dueDate: ticket.dueDate,
+          closedAt: ticketClosedAt(ticket.ticketStatuses.name, ticket.ticketHistory ?? []),
           tenantId: ticket.tenantId,
           readByClientDate: ticket.readByClientDate,
           readBySpecialistDate: ticket.readBySpecialistDate,

@@ -414,7 +414,7 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
   const columns: Record<string, [string, string][]> = {
     tickets: [
       ['statusDisplayName', 'Статус'], ['id', 'Номер заявки'], ['subject', 'Тема'], ['lastTagName', 'Метка'],
-      ['creationTime', 'Дата создания'], ['lastModificationTime', 'Дата изменения'],
+      ['creationTime', 'Дата создания'], ['closedAt', 'Дата закрытия'],
     ],
     users: [
       ['isActive', 'Статус'], ['fullName', 'ФИО'], ['jobPost', 'Должность'],
@@ -532,7 +532,7 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
                 <tr key={key}>
                   {tableColumns.map(([field]) => {
                     const value = row[field];
-                    const isDate = /time|date/i.test(field);
+                    const isDate = field === 'closedAt' || /time|date/i.test(field);
                     if (tab === 'tickets' && field === 'statusDisplayName') {
                       const status = text(value || row.ticketStatusName);
                       return <td key={field}>{status ? <span className="ticket-list-status" title={status}><NewDesignIcon file={ticketStatusIconFile(text(row.ticketStatusName))} /><span className="sr-only">{status}</span></span> : '—'}</td>;

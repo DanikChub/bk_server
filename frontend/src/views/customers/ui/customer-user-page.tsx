@@ -33,7 +33,7 @@ type TicketRow = {
   TicketStatusName?: string | null;
   LastTagName?: string | null;
   CreationTime: string;
-  DueDate: string;
+  ClosedAt?: string | null;
 };
 type TicketPage = { items: TicketRow[]; totalCount: number };
 type UserProfile = {
@@ -655,7 +655,7 @@ export function CustomerUserPage({
                   <>
                     <div className="table-scroll">
                       <table className="data-table customer-user-ticket-table">
-                        <thead><tr><th>Статус</th><th>Номер заявки</th><th>Тема</th><th>Метка</th><th>Дата создания</th><th>Срок исполнения</th></tr></thead>
+                        <thead><tr><th>Статус</th><th>Номер заявки</th><th>Тема</th><th>Метка</th><th>Дата создания</th><th>Дата закрытия</th></tr></thead>
                         <tbody>{tickets.data.items.map((ticket) => {
                           const statusName = text(ticket.TicketStatusName);
                           const status = text(ticket.TicketStatusDisplayName ?? ticket.StatusDisplayName ?? statusName);
@@ -665,7 +665,7 @@ export function CustomerUserPage({
                             <td>{status ? <span className="ticket-list-status" title={status}><NewDesignIcon file={ticketStatusIconFile(statusName)} /><span className="sr-only">{status}</span></span> : "—"}</td>
                             <td><Link href={`/tickets/${encodeURIComponent(ticketId)}`}>{ticketNumber}</Link></td>
                             <td>{text(ticket.Subject)}</td><td>{text(ticket.LastTagName) || "—"}</td>
-                            <td>{displayDate(ticket.CreationTime)}</td><td>{displayDate(ticket.DueDate)}</td>
+                            <td>{displayDate(ticket.CreationTime)}</td><td>{displayDate(ticket.ClosedAt)}</td>
                           </tr>;
                         })}</tbody>
                       </table>

@@ -41,8 +41,10 @@ import {
 import { TicketUpload } from './ticket-upload';
 import { calculateLegacyDeadline } from './ticket-deadline';
 import { WorkCalendarService } from './work-calendar.service';
+import { ticketClosedAt, ticketClosureHistory } from './ticket-closed-at';
 
 const ticketListInclude = {
+  ticketHistory: ticketClosureHistory,
   ticketStatuses: { select: { name: true, displayName: true, style: true } },
   ticketTypes: { select: { name: true } },
   ticketSections: { select: { name: true } },
@@ -82,6 +84,7 @@ function ticketListDto(row: TicketListRow, includeHostTagName: boolean) {
     CustomerShortName: row.tenantProfiles?.shortName ?? null,
     CustomerName: row.tenantProfiles?.shortName ?? row.tenantProfiles?.longName ?? '',
     DueDate: row.dueDate,
+    ClosedAt: ticketClosedAt(row.ticketStatuses.name, row.ticketHistory ?? []),
     TenantId: row.tenantId,
     ReadByClientDate: row.readByClientDate,
     ReadBySpecialistDate: row.readBySpecialistDate,
