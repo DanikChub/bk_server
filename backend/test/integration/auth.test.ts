@@ -11669,6 +11669,25 @@ test(
             subordinateIds: [subordinateId],
             bitrixUrl: 'https://example.test/bitrix',
           });
+          const shortName = loaded.body.company.ShortName;
+          for (const [type, shouldMatch] of [['education', true], ['commercial', false]] as const) {
+            const listQuery = new URLSearchParams({ searchShortName: shortName, searchOrganizationType: type });
+            const list = await api(`/customers?${listQuery}`, 'GET', undefined, adminToken);
+            assert.equal(list.status, 200, JSON.stringify(list.body));
+            assert.equal(list.body.items.some((item: any) => item.id === customerTenantId), shouldMatch);
+
+            const reportQuery = new URLSearchParams({
+              'Search.ShortName': shortName,
+              'Search.OrganizationType': type,
+            });
+            const report = await rawApi(`/reports/customers?${reportQuery}`, adminToken);
+            assert.equal(report.status, 200, await report.clone().text());
+            const workbook = new ExcelJS.Workbook();
+            const bytes = Buffer.from(await report.arrayBuffer());
+            await workbook.xlsx.load(bytes as unknown as Parameters<typeof workbook.xlsx.load>[0]);
+            const names = workbook.worksheets[0]?.getColumn(1).values ?? [];
+            assert.equal(Array.isArray(names) && names.includes(shortName), shouldMatch);
+          }
           customerTenantLogin = 'updated-' + suffix;
           customerTenantPassword = 'Updated-Client-Password!';
           const contactUserId = (
