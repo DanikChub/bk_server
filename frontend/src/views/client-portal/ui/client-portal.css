@@ -143,6 +143,19 @@
 .portal-ticket-heading-new>.portal-page-title h1{font-size:20px;font-weight:400;line-height:24px;color:#697887}
 .portal-ticket-breadcrumb{display:flex;align-items:center;gap:12px;height:20px;padding:0 0 4px;font-size:13px;color:#828282}
 .portal-ticket-breadcrumb a{color:#828282}
+@media(min-width:1001px){
+  .portal-ticket-heading-new{
+    min-height:100px;
+    margin:0 -20px 42px -21px;
+    padding:20px 25px;
+    background:#fff;
+  }
+  .portal-ticket-heading-new>.portal-page-title{min-height:0;padding:0;margin:0 0 8px}
+  .portal-ticket-heading-new>.portal-page-title h1{font-size:24px;font-weight:300;line-height:30px}
+  .portal-ticket-layout--new{grid-template-columns:minmax(220px,376fr) minmax(0,1253fr);gap:20px;min-height:calc(100vh - 247px)}
+  .portal-ticket-layout--new .portal-ticket-nav,
+  .portal-ticket-layout--new .portal-ticket-list{align-self:stretch}
+}
 .portal--new .portal-review-tools{display:none}
 .new-dashboard .portal-news li,
 .new-dashboard .portal-library-preview li a { overflow-wrap: anywhere; }
