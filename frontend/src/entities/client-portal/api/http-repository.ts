@@ -174,8 +174,11 @@ async function load(
     articles: contentRows(0).map((item) => map(item, "article")),
     news: contentRows(1).map((item) => map(item, "news")),
   };
-  if (results.some((r) => r.status === "rejected"))
-    value.contentError = "Материалы библиотеки временно недоступны.";
+  const [articles, news] = results;
+  value.contentErrors = {
+    articles: articles.status === "rejected" ? "Материалы библиотеки временно недоступны." : undefined,
+    news: news.status === "rejected" ? "Новости временно недоступны." : undefined,
+  };
   snapshot = value;
   return value;
 }

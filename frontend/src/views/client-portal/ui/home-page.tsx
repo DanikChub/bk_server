@@ -14,8 +14,8 @@ export function ClientHomePage() {
       <section className="portal-news">
         <h2>Главное:</h2>
         <div>
-          {data.contentError && data.content.news.length === 0 && (
-            <p className="portal-empty" role="status">Новости временно недоступны.</p>
+          {data.contentErrors?.news && (
+            <p className="portal-empty" role="status">{data.contentErrors.news}</p>
           )}
           <ul>{data.content.news.map(news => <li key={news.id}><a href={news.url??"https://bk.kv34.ru/news"} target="_blank" rel="noreferrer">{news.title}</a></li>)}</ul>
           <a href="https://bk.kv34.ru/news" target="_blank" rel="noreferrer" className="portal-muted-link">Читать все новости</a>
@@ -26,9 +26,9 @@ export function ClientHomePage() {
       <ServiceStories/>
       <section className="portal-library-preview">
         <h2>Библиотека консультаций:</h2>
-        {data.contentError && data.content.articles.length === 0 && (
+        {data.contentErrors?.articles && (
           <div className="portal-empty">
-            <p role="status">{data.contentError}</p>
+            <p role="status">{data.contentErrors.articles}</p>
             <PortalLink href="/client/library" className="portal-accent-link">Открыть библиотеку консультаций</PortalLink>
           </div>
         )}

@@ -154,7 +154,7 @@ export type PortalSnapshot = {
   draftContractsExpired?: boolean;
   events: PortalEvent[];
   content: PortalContent;
-  contentError?: string;
+  contentErrors?: Partial<Record<"articles" | "news", string>>;
 };
 export type SaveQuestion = {
   id?: string;
