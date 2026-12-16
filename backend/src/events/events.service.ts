@@ -115,6 +115,13 @@ export class EventsService {
   }
 
   async createRange(input: CreateEventRangeDto, principal: Principal) {
+    const recipients = input.tenantIds && [...new Set(input.tenantIds.map((id) => id.toLowerCase()))];
+    if (recipients && (input.tenantId || input.ticketId)) {
+      throw new BadRequestException('Укажите один способ выбора организаций.');
+    }
+    if (recipients && principal.tenantId) {
+      throw new ForbiddenException('Групповые события доступны только сотрудникам.');
+    }
     const startDate = this.eventDate(input.startDate);
     const endDate = this.eventDate(input.endDate);
     const startDay = Date.UTC(
@@ -155,33 +162,41 @@ export class EventsService {
         }
       }
 
-      const parameters: unknown[] = [];
-      const tuples = Array.from({ length: dayCount }, (_, index) => {
-        const eventDate = new Date(startDay + index * 86_400_000);
-        const row = [
-          randomUUID(),
-          input.title,
-          input.description ?? null,
-          eventType,
-          tenantId,
-          eventDate,
-          JSON.stringify(input.extraProperties ?? {}),
-          principal.id,
-          ticketId,
-        ];
-        const firstParameter = parameters.length + 1;
-        parameters.push(...row);
-        return `($${firstParameter},$${firstParameter + 1},$${firstParameter + 2},$${firstParameter + 3},$${firstParameter + 4},$${firstParameter + 5},$${firstParameter + 6}::text,now(),$${firstParameter + 7},false,$${firstParameter + 8})`;
-      });
-      const result = await transaction.query<EventRow>(
-        `INSERT INTO public."Events"
-           ("Id","Title","Description","EventType","TenantId","EventDate",
-            "ExtraProperties","CreationTime","CreatorId","IsDeleted","TicketId")
-         VALUES ${tuples.join(', ')}
-         RETURNING *`,
-        parameters,
-      );
-      return result.rows;
+      if (recipients) {
+        for (const id of recipients) await this.assertTenantExists(id, transaction);
+      }
+
+      const events: EventRow[] = [];
+      for (const recipientId of recipients ?? [tenantId]) {
+        const parameters: unknown[] = [];
+        const tuples = Array.from({ length: dayCount }, (_, index) => {
+          const eventDate = new Date(startDay + index * 86_400_000);
+          const row = [
+            randomUUID(),
+            input.title,
+            input.description ?? null,
+            eventType,
+            recipientId,
+            eventDate,
+            JSON.stringify(input.extraProperties ?? {}),
+            principal.id,
+            ticketId,
+          ];
+          const firstParameter = parameters.length + 1;
+          parameters.push(...row);
+          return `($${firstParameter},$${firstParameter + 1},$${firstParameter + 2},$${firstParameter + 3},$${firstParameter + 4},$${firstParameter + 5},$${firstParameter + 6}::text,now(),$${firstParameter + 7},false,$${firstParameter + 8})`;
+        });
+        const result = await transaction.query<EventRow>(
+          `INSERT INTO public."Events"
+             ("Id","Title","Description","EventType","TenantId","EventDate",
+              "ExtraProperties","CreationTime","CreatorId","IsDeleted","TicketId")
+           VALUES ${tuples.join(', ')}
+           RETURNING *`,
+          parameters,
+        );
+        events.push(...result.rows);
+      }
+      return events;
     });
   }
 

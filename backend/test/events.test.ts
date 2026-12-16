@@ -113,6 +113,35 @@ test('event range inserts all inclusive dates with one statement and one permiss
   );
 });
 
+test('group calendar range validates each unique recipient before inserting events', async () => {
+  const first = '00000000-0000-4000-8000-000000000002';
+  const second = '00000000-0000-4000-8000-000000000003';
+  const operations: unknown[][] = [];
+  const service = serviceWithQuery(async (sql, values = []) => {
+    if (sql.startsWith('SELECT')) {
+      operations.push(['validate', values[0]]);
+      return { rows: [{ Id: values[0] }] };
+    }
+    operations.push(['insert', values[4], values[13]]);
+    return { rows: [{ TenantId: values[4] }, { TenantId: values[13] }] };
+  });
+  const input = {
+    ...range('2026-09-24', '2026-09-25'),
+    tenantIds: [first, second, first],
+  };
+  const result = await service.createRange(input, principal(['Calendar.Create']));
+  assert.equal(result.length, 4);
+  assert.deepEqual(operations, [
+    ['validate', first], ['validate', second],
+    ['insert', first, first], ['insert', second, second],
+  ]);
+  await assert.rejects(
+    service.createRange(input, { ...principal(['Calendar.Create']), tenantId: first }),
+    ForbiddenException,
+  );
+  assert.equal(operations.length, 4);
+});
+
 test('event range requires Calendar.Create before inserting standalone events', async () => {
   let insertAttempted = false;
   const service = serviceWithQuery(async () => {

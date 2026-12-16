@@ -1,5 +1,8 @@
 import { Transform, Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  ArrayNotEmpty,
+  IsArray,
   IsDateString,
   IsIn,
   IsInt,
@@ -78,6 +81,13 @@ export class CreateEventDto {
 }
 
 export class CreateEventRangeDto extends CreateEventDto {
+  @IsOptional()
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayMaxSize(1000)
+  @IsUUID('all', { each: true })
+  tenantIds?: string[];
+
   @IsDateString({ strict: true })
   startDate!: string;
 
