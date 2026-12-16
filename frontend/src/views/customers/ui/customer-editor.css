@@ -8,6 +8,12 @@
 .customer-site-pair > input,
 .customer-contact-password > div > input { min-width: 0; }
 .customer-generate-password { color: #28699e; }
+@media (min-width: 1201px) {
+  .customer-contact-password { display: flex; align-items: center; gap: 12px; }
+  .customer-contact-password > div { flex: 1; min-width: 0; }
+  .customer-contact-password > div > button { min-height: 26px; padding-block: 0; }
+  .customer-generate-password { align-self: center; padding-top: 0; white-space: nowrap; }
+}
 @media (max-width: 650px) {
   .customer-form-row--nested { padding-left: 12px; }
   .customer-site-pair { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
