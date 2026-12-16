@@ -93,6 +93,7 @@ export type PortalContract = {
   }[];
 };
 export type PortalEvent = {
+  ticketId?: string;
   id: string;
   date: string;
   title: string;

@@ -251,6 +251,9 @@ function Calendar() {
             {events.length
               ? events.map((event) => {
                   const canComplete = ownEventIds.has(event.id);
+                  const ticketId = isNewDesign && data?.tickets.some((ticket) => ticket.id === event.ticketId)
+                    ? event.ticketId
+                    : undefined;
                   return (
                     <label key={event.id}>
                       <input
@@ -261,7 +264,18 @@ function Calendar() {
                           complete(event, change.target.checked)
                         }
                       />
-                      <span>{event.title}</span>
+                      <span>
+                        {event.title}
+                        {ticketId && (
+                          <>
+                            {" (Событие по "}
+                            <PortalLink className="portal-accent-link" href={`/client/ticket?id=${encodeURIComponent(ticketId)}`}>
+                              заявке {ticketId}
+                            </PortalLink>
+                            { ")" }
+                          </>
+                        )}
+                      </span>
                     </label>
                   );
                 })

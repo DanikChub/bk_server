@@ -97,6 +97,7 @@ function mapCalendarEvent(row: Record<string, unknown>): PortalEvent {
     id: String(row.Id ?? ""),
     date: localDate(row.EventDate),
     title: String(row.Title ?? ""),
+    ticketId: row.TicketId == null ? undefined : String(row.TicketId),
     completed: Boolean(extra.completed),
     important: Number(row.EventType) === 1,
   };
