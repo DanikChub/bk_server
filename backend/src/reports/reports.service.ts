@@ -278,6 +278,7 @@ export class ReportsService {
           'SearchServicePackageId',
           'Search.ServicePackage',
         ),
+        searchOrganizationType: source(query, 'searchOrganizationType', 'Search.OrganizationType'),
         searchByActive: source(
           query,
           'searchByActive',

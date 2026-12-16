@@ -335,6 +335,19 @@ export class CustomersService {
     // actor-tenant filter; TryDisableMultiTenantAsync does not change this.
     const where: Prisma.OrganizationWhereInput = { isDeleted: false };
 
+    if (query.searchOrganizationType) {
+      const matches = await this.prisma.$queryRaw<{ Id: string }[]>`
+        SELECT "Id" FROM "TenantProfiles"
+        WHERE NOT "IsDeleted" AND COALESCE(
+          CASE WHEN "ExtraProperties" IS JSON OBJECT
+            THEN "ExtraProperties"::json #>> '{NextCustomerUi,organizationType}'
+          END,
+          'administration'
+        ) = ${query.searchOrganizationType}
+      `;
+      where.id = { in: matches.map(({ Id }) => Id) };
+    }
+
     if (query.managerId) {
       where.OR = [
         { responsibleManagerId: query.managerId },

@@ -65,6 +65,13 @@ export function LiveCustomers(){
       {createNotice&&<p className="customer-create-notice" role="status">{createNotice}</p>}
       {error&&<div role="alert"><p>{error}</p><button className="secondary-button" type="button" onClick={reload}>Повторить загрузку</button>{!me.data&&<Link className="secondary-button" href="/client/login">Войти</Link>}</div>}
       {filtersOpen&&<form id="customer-directory-filters" className="customer-filter-panel" onSubmit={event=>{event.preventDefault();setFilters(filterValues);setPage(0);}}>
+        <label>Тип организации<select aria-label="Тип организации" value={filterValues.organizationType ?? ''} onChange={event=>setFilterValues(value=>({...value,organizationType:event.target.value}))}>
+          <option value="">Все типы</option>
+          <option value="administration">Администрация</option>
+          <option value="institution">Учреждения (МУП, МКУ, МБУ)</option>
+          <option value="education">Образовательные учреждения</option>
+          <option value="commercial">Коммерческие организации (ООО, АО, ИП, ФЛ)</option>
+        </select></label>
         <label>Полное название<input value={filterValues.longName} onChange={event=>setFilterValues(value=>({...value,longName:event.target.value}))}/></label>
         <label>Короткое название<input value={filterValues.shortName} onChange={event=>setFilterValues(value=>({...value,shortName:event.target.value}))}/></label>
         <label>Адрес<input value={filterValues.address} onChange={event=>setFilterValues(value=>({...value,address:event.target.value}))}/></label>

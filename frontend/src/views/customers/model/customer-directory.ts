@@ -5,9 +5,10 @@ export type CustomerDirectoryFilters = {
   region: string;
   servicePackageId: string;
   responsibleManager: string;
+  organizationType?: string;
 };
 
-const activeFilters: Array<[keyof CustomerDirectoryFilters, string]> = [
+const activeFilters: Array<[Exclude<keyof CustomerDirectoryFilters, 'organizationType'>, string]> = [
   ['longName', 'Search.LongName'],
   ['shortName', 'Search.ShortName'],
   ['address', 'Search.Address'],
@@ -27,6 +28,7 @@ function legacySearchParams(
     if (value) params.set(key, value);
   }
   if (filters.servicePackageId) params.set('Search.ServicePackage', filters.servicePackageId);
+  if (filters.organizationType) params.set('Search.OrganizationType', filters.organizationType);
   if (responsibleManagerId) {
     params.set('Search.ResponsibleManagerId', responsibleManagerId);
   }
@@ -52,6 +54,7 @@ export function customerDirectoryQuery(
   if (filters.responsibleManager !== '') {
     params.set('searchResponsibleManager', filters.responsibleManager);
   }
+  if (filters.organizationType) params.set('searchOrganizationType', filters.organizationType);
   if (responsibleManagerId) params.set('searchResponsibleManagerId', responsibleManagerId);
   params.set('skipCount', String(page * pageSize));
   params.set('maxResultCount', String(pageSize));

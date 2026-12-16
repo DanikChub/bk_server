@@ -215,6 +215,10 @@ export class CustomerListQueryDto {
 
   @IsOptional()
   @IsString()
+  searchOrganizationType?: string;
+
+  @IsOptional()
+  @IsString()
   searchResponsibleManager?: string;
 
   @IsOptional()
