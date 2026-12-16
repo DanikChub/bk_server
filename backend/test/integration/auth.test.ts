@@ -11728,6 +11728,12 @@ test(
               assert.equal(Boolean(listedCustomer), shouldMatch);
               if (status === 'inactive') assert.equal(listedCustomer?.isActive, false);
               if (!status && shouldMatch) assert.equal(listedCustomer?.isActive, true);
+              if (status === 'active') {
+                const detail = await api(`/customers/${customerTenantId}`, 'GET', undefined, adminToken);
+                assert.equal(detail.status, 200, JSON.stringify(detail.body));
+                assert.equal(detail.body.isActive, true);
+                assert.equal(detail.body.hasContracts, !withoutContracts);
+              }
 
               const reportQuery = new URLSearchParams({
                 'Search.ShortName': shortName,
