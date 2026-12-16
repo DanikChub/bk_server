@@ -112,14 +112,16 @@
 .portal-inactive-body{min-height:425px}
 .portal-renewal-countdown{color:#ed5565}
 @media(max-width:700px){.portal-inactive-dialog{width:min(735px,calc(100vw - 32px));min-height:0;transform:none}.portal-inactive-body{min-height:380px}}
-.portal-renewal-warning>header{height:74px;min-height:74px}
-.portal-renewal-warning .portal-inactive-body{min-height:401px}
+:is(.portal-renewal-warning, .portal--new .portal-inactive-dialog)>header{height:74px;min-height:74px}
+:is(.portal-renewal-warning, .portal--new .portal-inactive-dialog) .portal-inactive-body{min-height:401px}
 @media (min-width: 1001px) and (min-height: 600px) {
   .portal-renewal-warning { transform: translate(110px, -8px); }
   .portal-renewal-warning .portal-inactive-body { padding-block: 18px 36px; }
   .portal-renewal-warning .portal-inactive-body > .primary-button { min-width: 312px; }
+  .portal--new .portal-inactive-dialog:not(.portal-renewal-warning) .portal-inactive-body { padding-block: 20px 36px; }
+  .portal--new .portal-inactive-dialog:not(.portal-renewal-warning) .portal-inactive-body > .primary-button { min-width: 320px; }
 }
-@media(max-width:700px){.portal-renewal-warning .portal-inactive-body{min-height:356px}}
+@media(max-width:700px){:is(.portal-renewal-warning, .portal--new .portal-inactive-dialog) .portal-inactive-body{min-height:356px}}
 
 /* NEW client home frame 106:15389: align the desktop grid to the 1920px Figma canvas. */
 @media(min-width:1001px){
