@@ -487,12 +487,15 @@ export class CustomersService {
     void actor;
     const customer = await this.prisma.organization.findFirst({
       where: { id, isDeleted: false },
-      select: customerSelect,
+      select: {
+        ...customerSelect,
+        contracts: { where: { isDeleted: false }, select: { id: true }, take: 1 },
+      },
     });
     if (!customer) {
       throw new NotFoundException('Клиент не найден.');
     }
-    return customerResponse(customer);
+    return { ...customerResponse(customer), hasContracts: customer.contracts.length > 0 };
   }
 
   async users(

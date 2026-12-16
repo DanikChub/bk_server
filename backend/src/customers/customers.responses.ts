@@ -53,6 +53,7 @@ export interface CustomerResponse {
   displayName: string | null;
   isActive: boolean;
   organizationType: string;
+  hasContracts?: boolean;
   contractOwner: CustomerContactResponse | null;
   responsibleManagerId: string | null;
   responsibleManager: string;

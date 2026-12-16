@@ -147,7 +147,7 @@ export function LiveCustomerDetails({ id, initialTab = 'tickets' }: { id: string
   const customer = customerData ? {
     ShortName: customerData.shortName,
     LongName: customerData.longName,
-    IsActive: customerData.isActive,
+    IsActive: Boolean(customerData.isActive) && customerData.hasContracts !== false,
     CreationTime: customerData.creationTime,
     SiteUrl: customerData.siteUrl,
     INNNumber: customerData.innNumber,
