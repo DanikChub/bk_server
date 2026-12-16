@@ -11696,23 +11696,64 @@ test(
             bitrixUrl: 'https://example.test/bitrix',
           });
           const shortName = loaded.body.company.ShortName;
-          for (const [type, shouldMatch] of [['education', true], ['commercial', false]] as const) {
-            const listQuery = new URLSearchParams({ searchShortName: shortName, searchOrganizationType: type });
-            const list = await api(`/customers?${listQuery}`, 'GET', undefined, adminToken);
-            assert.equal(list.status, 200, JSON.stringify(list.body));
-            assert.equal(list.body.items.some((item: any) => item.id === customerTenantId), shouldMatch);
+          const activityFixture = await db.query<{ IsActive: boolean }>(
+            'SELECT "IsActive" FROM public."TenantProfiles" WHERE "Id"=$1', [customerTenantId],
+          );
+          const activityContracts = await db.query<{ Id: string }>(
+            'SELECT "Id" FROM public."Contracts" WHERE "TenantId"=$1 AND NOT "IsDeleted"', [customerTenantId],
+          );
+          const activityContractIds = activityContracts.rows.map(({ Id }) => Id);
+          assert.ok(activityContractIds.length > 0);
+          await db.query('UPDATE public."TenantProfiles" SET "IsActive"=true WHERE "Id"=$1', [customerTenantId]);
+          try {
+            for (const [type, status, shouldMatch, withoutContracts] of [
+              ['education', '', true, false],
+              ['commercial', '', false, false],
+              ['education', 'active', true, false],
+              ['education', 'inactive', true, true],
+              ['education', 'active', false, true],
+            ] as const) {
+              if (withoutContracts) await db.query(
+                'UPDATE public."Contracts" SET "IsDeleted"=true WHERE "Id"=ANY($1::uuid[])',
+                [activityContractIds],
+              );
+              const listQuery = new URLSearchParams({ searchShortName: shortName, searchOrganizationType: type });
+              if (status) {
+                listQuery.set('searchByActive', status);
+                listQuery.set('requireContractForActive', 'true');
+              }
+              const list = await api(`/customers?${listQuery}`, 'GET', undefined, adminToken);
+              assert.equal(list.status, 200, JSON.stringify(list.body));
+              const listedCustomer = list.body.items.find((item: any) => item.id === customerTenantId);
+              assert.equal(Boolean(listedCustomer), shouldMatch);
+              if (status === 'inactive') assert.equal(listedCustomer?.isActive, false);
+              if (!status && shouldMatch) assert.equal(listedCustomer?.isActive, true);
 
-            const reportQuery = new URLSearchParams({
-              'Search.ShortName': shortName,
-              'Search.OrganizationType': type,
-            });
-            const report = await rawApi(`/reports/customers?${reportQuery}`, adminToken);
-            assert.equal(report.status, 200, await report.clone().text());
-            const workbook = new ExcelJS.Workbook();
-            const bytes = Buffer.from(await report.arrayBuffer());
-            await workbook.xlsx.load(bytes as unknown as Parameters<typeof workbook.xlsx.load>[0]);
-            const names = workbook.worksheets[0]?.getColumn(1).values ?? [];
-            assert.equal(Array.isArray(names) && names.includes(shortName), shouldMatch);
+              const reportQuery = new URLSearchParams({
+                'Search.ShortName': shortName,
+                'Search.OrganizationType': type,
+              });
+              if (status) {
+                reportQuery.set('Search.SearchByActive', status);
+                reportQuery.set('requireContractForActive', 'true');
+              }
+              const report = await rawApi(`/reports/customers?${reportQuery}`, adminToken);
+              assert.equal(report.status, 200, await report.clone().text());
+              const workbook = new ExcelJS.Workbook();
+              const bytes = Buffer.from(await report.arrayBuffer());
+              await workbook.xlsx.load(bytes as unknown as Parameters<typeof workbook.xlsx.load>[0]);
+              const names = workbook.worksheets[0]?.getColumn(1).values ?? [];
+              assert.equal(Array.isArray(names) && names.includes(shortName), shouldMatch);
+            }
+          } finally {
+            await db.query(
+              'UPDATE public."Contracts" SET "IsDeleted"=false WHERE "Id"=ANY($1::uuid[])',
+              [activityContractIds],
+            );
+            await db.query(
+              'UPDATE public."TenantProfiles" SET "IsActive"=$2 WHERE "Id"=$1',
+              [customerTenantId, activityFixture.rows[0]!.IsActive],
+            );
           }
           customerTenantLogin = 'updated-' + suffix;
           customerTenantPassword = 'Updated-Client-Password!';
