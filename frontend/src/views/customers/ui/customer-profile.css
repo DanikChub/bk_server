@@ -115,8 +115,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.customer-user-table { min-width: 880px; }
+.customer-user-table { width: 100%; min-width: 880px; table-layout: fixed; }
+.customer-user-table th:nth-child(1) { width: 7.7%; }
+.customer-user-table th:nth-child(2) { width: 23.7%; }
+.customer-user-table th:nth-child(3) { width: 30%; }
+.customer-user-table th:nth-child(4) { width: 18.7%; }
+.customer-user-table th:nth-child(5) { width: 12.6%; }
+.customer-user-table th:nth-child(6) { width: 7.3%; }
 .customer-user-table td {
+  height: 50px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
