@@ -88,6 +88,7 @@
 .customer-event-row:nth-child(even) { background: #f3f3f4; }
 .customer-statistics-toolbar { min-height: 62px; align-items: flex-start; }
 .customer-statistics-table-wrap { height: min(488px, 60vh); max-height: none; }
+.customer-statistics-table-wrap:focus-visible { outline: 2px solid #1ab394; outline-offset: 2px; }
 .customer-statistics-table thead th { background: #fff; border-bottom: 2px solid #dde4e8; }
 .customer-statistics-table tr > :first-child { padding-inline-start: clamp(16px, 2vw, 40px); }
 .customer-statistics-cell:not(.customer-statistics-section) { justify-content: flex-start; }

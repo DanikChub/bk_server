@@ -37,6 +37,7 @@ export function CustomerStatistics({
   defaultFrom.setMonth(defaultFrom.getMonth() - 24);
   const [from, setFrom] = useState(dateInput(defaultFrom));
   const [to, setTo] = useState(dateInput(today));
+  const invalidPeriod = Boolean(from && to && from > to);
   const filteredData = filterCustomerStatisticsByPeriod(data, from, to);
   const monthsByYear = new Map<number, MonthlyStatistics[]>();
   for (const month of filteredData) {
@@ -62,8 +63,10 @@ export function CustomerStatistics({
           <label>по:<input aria-label="Конец периода статистики" type="date" value={to} min={from} onInput={(event) => setTo(event.currentTarget.value)} onChange={(event) => setTo(event.currentTarget.value)} /></label>
         </div>
       </div>
-      {!filteredData.length ? <p className="customer-statistics-empty">Нет данных за выбранный период.</p> : (
-        <div className="customer-statistics-table-wrap">
+      {invalidPeriod ? (
+        <p className="customer-statistics-empty" role="alert">Дата окончания должна быть не раньше даты начала.</p>
+      ) : !filteredData.length ? <p className="customer-statistics-empty" role="status">Нет данных за выбранный период.</p> : (
+        <div className="customer-statistics-table-wrap" tabIndex={0} role="region" aria-label="Статистика по месяцам">
           <table className="customer-statistics-table">
             <thead><tr><th>Месяц</th><th>Ограничение</th><th>Тип</th><th>Раздел</th></tr></thead>
             <tbody>{Array.from(monthsByYear, ([year, months]) => (

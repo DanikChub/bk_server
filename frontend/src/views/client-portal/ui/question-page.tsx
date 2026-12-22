@@ -12,6 +12,7 @@ const MAX_FILES = 30;
 const MAX_TOTAL_FILE_BYTES = 50 * 1024 * 1024;
 export function ClientQuestionPage({ renewal = false }: { renewal?: boolean }) {
   const { data } = usePortal(); const params = useSearchParams(); const draft = data?.tickets.find(t => t.id === params.get("id") && t.status === "Черновик");
+  if (!renewal && params.get("state") !== "renewal" && params.get("id") && data && !draft) return <PortalState><section className="panel" role="alert"><h1>Черновик не найден</h1><p>Заявка уже отправлена, удалена или недоступна вашему пользователю.</p><PortalLink href="/client/tickets?tab=drafts">Вернуться к черновикам</PortalLink></section></PortalState>;
   return <PortalState><QuestionForm key={`${params.get("id") ?? "new"}:${params.get("state") ?? ""}`} draft={renewal ? undefined : draft} renewalPage={renewal} /></PortalState>;
 }
 function QuestionForm({ draft, renewalPage }: { draft?: import("@/entities/client-portal/model/types").PortalTicket; renewalPage: boolean }) {
@@ -30,6 +31,7 @@ function QuestionForm({ draft, renewalPage }: { draft?: import("@/entities/clien
     setError(""); setFiles(next);
   }
   async function save(asDraft: boolean) {
+    if (busy) return;
     if (inactive) { setRestricted(true); return; }
     if (!asDraft && !description.replace(/<[^>]*>/g, "").trim()) { setError("Заполните текст вопроса."); return; }
     setBusy(true); setError("");

@@ -39,5 +39,8 @@ test('customer statistics allow either date bound to be cleared', () => {
 
 test('customer statistics return no months for a reversed or invalid range', () => {
   assert.deepEqual(filterCustomerStatisticsByPeriod(months, '2026-08-01', '2026-06-01'), []);
+  assert.deepEqual(filterCustomerStatisticsByPeriod(months, '2026-06-30', '2026-06-01'), []);
   assert.deepEqual(filterCustomerStatisticsByPeriod(months, 'not-a-date', '2026-08-01'), []);
+  assert.deepEqual(filterCustomerStatisticsByPeriod(months, '2026-02-30', ''), []);
+  assert.deepEqual(filterCustomerStatisticsByPeriod(months, '', '2026-13-01'), []);
 });
