@@ -21,8 +21,8 @@ const empty:Editor={company:{LongName:'',ShortName:'',DisplayName:'',INNNumber:'
 const blankContact:Contact={fullName:'',jobPost:'',phone:'',email:'',birthday:null,userName:'',password:''};
 const name=(row:Row)=>[row.lastName,row.firstName,row.middleName].filter(Boolean).join(' ');
 export function CustomerEditorPage({id}:{id?:string}){
-  const {data,error}=useApi<Editor>(id?`customers/${id}/edit-form`:'', 'nest',Boolean(id));
-  if(id&&error)return <section className="panel" role="alert">{error}</section>;
+  const {data,error,reload}=useApi<Editor>(id?`customers/${id}/edit-form`:'', 'nest',Boolean(id));
+  if(id&&error)return <section className="panel" role="alert"><p>{error}</p><button type="button" className="secondary-button" onClick={reload}>Повторить загрузку</button></section>;
   if(id&&!data)return <section className="panel" role="status">Загрузка клиента…</section>;
   return <CustomerEditor key={id??'new'} id={id} initial={id?data!:empty}/>;
 }
@@ -37,13 +37,14 @@ function CustomerEditor({id,initial}:{id?:string;initial:Editor}){
   function contactField(key:keyof Contact,next:string|null){setContact(v=>({...v,[key]:next}));}
   async function save(event:React.FormEvent){
     event.preventDefault();
+    if(busy)return;
     if(!id&&contact.email===contact.password){setError('E-mail и пароль не должны совпадать.');return;}
     setBusy(true);setError('');
     try{const hasContact=Object.values(contact).some(v=>Boolean(v));const companyPayload=id?value.company:Object.fromEntries(Object.entries(value.company).filter(([key])=>key!=='DisplayName'));const payload={company:companyPayload,responsibleManagerId:value.responsibleManagerId,meta:value.meta,contact:hasContact?contact:null};const result=await nestBackend<{id:string}>(id?`customers/${id}/edit-form`:'customers/editor',id?'PUT':'POST',payload);router.push('/customers/'+result.id);router.refresh();}
     catch(e){setError(e instanceof Error?e.message:'Не удалось сохранить клиента');}finally{setBusy(false);}
   }
   async function deleteCustomer(){
-    if(!id||!canDelete)return;
+    if(busy||!id||!canDelete)return;
     setConfirmDeleteOpen(false);
     setBusy(true);setDeleting(true);setError('');
     try{await nestBackend(`customers/${id}`,'DELETE');router.push('/customers');router.refresh();}
@@ -57,7 +58,7 @@ function CustomerEditor({id,initial}:{id?:string;initial:Editor}){
   const input=(key:keyof Editor['company'],placeholder:string,required=false,type='text')=><input aria-label={key==='Email'?'E-mail организации':key==='PhoneNumber'?'Телефон организации':placeholder} name={key} type={type} required={required} value={value.company[key]??''} onChange={e=>company(key,e.target.value)} placeholder={placeholder} maxLength={key==='ShortName'?1000:2000}/>;
   const contactInput=(key:keyof Contact,label:string,placeholder:string,type='text',required=false)=><input aria-label={label} type={type} required={required&&(contactEnabled||!id)} value={contact[key]??''} onChange={e=>contactField(key,key==='birthday'?e.target.value||null:e.target.value)} placeholder={placeholder} autoComplete={key==='password'?'new-password':'off'} minLength={key==='password'?8:undefined} maxLength={key==='phone'?16:key==='password'&&!id?128:key==='password'?1024:256}/>;
   return <div className="customer-editor"><PageHeading title={id?'Редактирование клиента':'Новый клиент'} breadcrumbs={[{label:'Клиенты',href:'/customers'},{label:id?'Редактирование клиента':'Добавить нового клиента'}]}/>
-    <form method="post" className="panel customer-editor-panel" onSubmit={save}><h2>{id?'Редактирование клиента:':'Новый клиент:'}</h2><fieldset disabled={busy}>
+    <form method="post" className="panel customer-editor-panel" onSubmit={save}><h2>{id?'Редактирование клиента:':'Новый клиент:'}</h2>{(regions.error||managers.error)&&<div className="customer-form-error" role="alert"><p>{regions.error||managers.error}</p><button type="button" className="secondary-button" disabled={busy} onClick={()=>{regions.reload();managers.reload();}}>Повторить загрузку справочников</button></div>}<fieldset disabled={busy}>
       {field('Наименование',input('LongName','Введите наименование организации',true))}
       {field('Краткое наименование',input('ShortName','Введите краткое наименование организации',true))}
       {id&&field('Отображаемое имя',input('DisplayName','Введите отображаемое имя',true))}
