@@ -43,6 +43,9 @@ export function CustomerUserCreateTicketPage({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [now] = useState(() => Date.now());
+  function retry() {
+    for (const resource of [customer, profile, identity, contracts, statuses, types, auth]) resource.reload();
+  }
   const canCreate = auth.data?.permissions.includes('Ticket.Create') ?? false;
   const activeContracts = useMemo(() => {
     return (contracts.data?.items ?? []).filter((contract) => {
@@ -60,6 +63,7 @@ export function CustomerUserCreateTicketPage({
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     if (!canCreate || !identity.data?.id || !contractId || !statusId || !ticketTypeId)
       return;
     if (!subject.trim()) {
@@ -98,7 +102,8 @@ export function CustomerUserCreateTicketPage({
   if (customer.error || profile.error || identity.error)
     return (
       <section className="panel customer-ticket-form" role="alert">
-        {customer.error || profile.error || identity.error}
+        <p>{customer.error || profile.error || identity.error}</p>
+        <button type="button" className="secondary-button" onClick={retry}>Повторить загрузку</button>
       </section>
     );
   if (!customer.data || !profile.data || !identity.data)
@@ -122,7 +127,7 @@ export function CustomerUserCreateTicketPage({
           { label: title },
         ]}
       />
-      <form className="panel customer-ticket-form" onSubmit={(event) => void submit(event)}>
+      <form method="post" className="panel customer-ticket-form" onSubmit={(event) => void submit(event)}>
         <p className="customer-ticket-author">Заявка будет создана от имени: <strong>{fullName || text(identity.data.userName)}</strong></p>
         <label>
           Статус
@@ -167,7 +172,7 @@ export function CustomerUserCreateTicketPage({
           <span>Описание заявки</span>
           <RichTextEditor initialValue="" onChange={setDescription} />
         </div>
-        {(statuses.error || types.error) && <p role="alert">Не удалось загрузить справочники заявки.</p>}
+        {(statuses.error || types.error || contracts.error || auth.error) && <div role="alert"><p>Не удалось загрузить данные для создания заявки.</p><button type="button" className="secondary-button" disabled={busy} onClick={retry}>Повторить загрузку</button></div>}
         {error && <p className="customer-ticket-error" role="alert">{error}</p>}
         <footer>
           <Link className="secondary-button" href={backHref}>Отмена</Link>
