@@ -14,7 +14,7 @@ import {
   ContractStatusDto,
   ContractTagDto,
   CreateContractServicePackageDto,
-  CreateContractDto,
+  ContractWithDetailsDto,
   ServicePackageDto,
   SetContractPackageDto,
   UpdateContractDto,
@@ -46,7 +46,8 @@ function contractDto(row: ContractRow): ContractListItem {
     contractStartDate: row.contractStartDate,
     contractFinishDate: row.contractFinishDate,
     contractPayer: row.contractPayer,
-    payerOrganizationId: row.payerOrganization?.isDeleted === false ? row.payerOrganizationId : null,
+    payerOrganizationId:
+      row.payerOrganization?.isDeleted === false ? row.payerOrganizationId : null,
     statusId: row.statusId,
     statusTitle: row.contractStatuses.title,
     statusCode: row.contractStatuses.code,
@@ -362,7 +363,7 @@ export class ContractsService {
   }
 
   async create(
-    input: CreateContractDto,
+    input: ContractWithDetailsDto,
     principal: Principal,
   ): Promise<ContractListItem> {
     this.assertTenant(input.tenantId, principal);
@@ -377,23 +378,64 @@ export class ContractsService {
     if (!tenant) throw new NotFoundException('Customer was not found');
     const payer = await this.resolvePayer(input.payerOrganizationId, principal);
     const now = new Date();
-    const row = await this.prisma.contracts.create({
-      data: {
-        id: randomUUID(),
-        name: input.name.trim(),
-        contractStartDate: new Date(input.contractStartDate),
-        contractFinishDate: new Date(input.contractFinishDate),
-        contractPayer: (payer?.longName || payer?.shortName) ?? input.contractPayer ?? null,
-        ...(payer ? { payerOrganizationId: payer.id } : {}),
-        statusId: status.id,
-        tenantId: input.tenantId,
-        creationTime: input.creationTime ? new Date(input.creationTime) : now,
-        creatorId: principal.id,
-        isDeleted: false,
-        isArchive: false,
-        isDraft: false,
-      },
-      include: contractInclude,
+    const names = [
+      ...new Set((input.tags ?? []).map((name) => name.trim()).filter(Boolean)),
+    ];
+    const limits = input.limits ?? [];
+    if (
+      (names.length || limits.length) &&
+      !principal.permissions.includes('Contract.Edit')
+    ) {
+      throw new ForbiddenException('Недостаточно прав для добавления тегов или лимитов.');
+    }
+    const row = await this.prisma.transaction(async (tx) => {
+      const links = [];
+      for (const name of names) {
+        const tag =
+          (await tx.tags.findFirst({ where: { name } })) ??
+          (await tx.tags.create({ data: { id: randomUUID(), name } }));
+        links.push({ tagId: tag.id });
+      }
+      return tx.contracts.create({
+        data: {
+          id: randomUUID(),
+          contractTags: { create: links },
+          contractSettings: {
+            create: limits.map(({ constraintTypeId, max }) => ({
+              id: randomUUID(),
+              constraintTypeId,
+              max,
+              creationTime: now,
+              creatorId: principal.id,
+            })),
+          },
+          ...(input.servicePackageId
+            ? {
+                contractServicePackages: {
+                  create: {
+                    servicePackageId: input.servicePackageId,
+                    contractStartDate: new Date(input.contractStartDate),
+                    contractFinishDate: new Date(input.contractFinishDate),
+                  },
+                },
+              }
+            : {}),
+          name: input.name.trim(),
+          contractStartDate: new Date(input.contractStartDate),
+          contractFinishDate: new Date(input.contractFinishDate),
+          contractPayer:
+            (payer?.longName || payer?.shortName) ?? input.contractPayer ?? null,
+          ...(payer ? { payerOrganizationId: payer.id } : {}),
+          statusId: status.id,
+          tenantId: input.tenantId,
+          creationTime: input.creationTime ? new Date(input.creationTime) : now,
+          creatorId: principal.id,
+          isDeleted: false,
+          isArchive: false,
+          isDraft: false,
+        },
+        include: contractInclude,
+      });
     });
     return contractDto(row);
   }
@@ -412,17 +454,22 @@ export class ContractsService {
       input.statusCode,
     );
     const payer = await this.resolvePayer(input.payerOrganizationId, principal);
-    const payerOrganizationId = input.payerOrganizationId === undefined
-      && (input.contractPayer === undefined || input.contractPayer === existing.contractPayer)
-      ? existing.payerOrganizationId
-      : payer?.id ?? null;
+    const payerOrganizationId =
+      input.payerOrganizationId === undefined &&
+      (input.contractPayer === undefined ||
+        input.contractPayer === existing.contractPayer)
+        ? existing.payerOrganizationId
+        : (payer?.id ?? null);
     const row = await this.prisma.contracts.update({
       where: { id },
       data: {
         name: input.name.trim(),
         contractStartDate: new Date(input.contractStartDate),
         contractFinishDate: new Date(input.contractFinishDate),
-        contractPayer: (payer?.longName || payer?.shortName) ?? input.contractPayer ?? (payerOrganizationId ? existing.contractPayer : null),
+        contractPayer:
+          (payer?.longName || payer?.shortName) ??
+          input.contractPayer ??
+          (payerOrganizationId ? existing.contractPayer : null),
         payerOrganizationId,
         tenantId: input.tenantId,
         statusId: status.id,
@@ -637,13 +684,11 @@ export class ContractsService {
         },
       },
     });
-    return (contract?.contractServicePackages ?? []).map(
-      ({ servicePackages: pack }) => ({
-        id: pack.id,
-        name: pack.name,
-        style: pack.style,
-      }),
-    );
+    return (contract?.contractServicePackages ?? []).map(({ servicePackages: pack }) => ({
+      id: pack.id,
+      name: pack.name,
+      style: pack.style,
+    }));
   }
 
   async listStatuses(query: ContractCatalogListQueryDto, principal: Principal) {

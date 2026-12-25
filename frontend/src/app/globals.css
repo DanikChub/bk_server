@@ -50,7 +50,7 @@ button { cursor:pointer; }
 .topbar-actions { display:flex; align-items:center; gap:0; height:100%; }
 .topbar-greeting { color:#888; font-size:13px; padding-right:13px; }
 .notification { display:flex; align-items:center; justify-content:center; width:40px; height:61px; background:none; border:0; position:relative; padding:0; }
-.notification>span { background:#ed5565; border-radius:2.5px; color:#fff; font-size:10px; font-weight:600; line-height:16px; min-width:16px; position:absolute; right:6px; top:12px; }
+.notification>span { display:grid; place-items:center; padding:0 3px; text-align:center; font-variant-numeric:tabular-nums; background:#ed5565; border-radius:2.5px; color:#fff; font-size:10px; font-weight:600; line-height:16px; min-width:16px; position:absolute; left:55%; top:10px; width:max-content; }
 .logout-button { display:flex; align-items:center; gap:5px; padding:0 0 0 10px; background:none; border:0; color:#999c9e; font-size:14px; height:61px; }
 .notification:disabled,.logout-button:disabled { cursor:default; }
 .page-content { padding:0 20px 40px; }
@@ -187,3 +187,15 @@ button { cursor:pointer; }
 .staff-home-section a { color:#536271; }
 .staff-home-section .staff-home-muted-link { color:#676a6c; display:inline-block; font-size:13px; margin-top:10px; }
 .live-staff-sidebar .new-design-icon,.topbar .new-design-icon{transform:scaleY(-1)}
+
+.ticket-list-status .new-design-icon, .customer-status-active, .customer-filter-asset,
+.customer-search-asset, .customer-excel-asset { transform:scaleY(-1); }
+.contract-details h2 { margin:24px 0 12px; padding-top:16px; border-top:1px solid var(--line); font-size:18px; }
+.contract-details .toolbar { justify-content:flex-start; flex-wrap:wrap; gap:12px; margin:10px 0; }
+.contract-details .toolbar:empty { display:none; }
+.contract-details .toolbar label { display:flex; flex-wrap:wrap; align-items:center; gap:12px; min-width:0; }
+.contract-details .toolbar :is(select,input) { border:1px solid var(--line); border-radius:4px; padding:6px 10px; max-width:100%; }
+.contract-details input[type=number] { width:95px; margin-left:auto; }
+.contract-details label:has(input[type=number]) { width:min(100%,300px); }
+.contract-details .data-table { min-width:0; overflow-wrap:anywhere; }
+.contract-details .data-table th { white-space:normal; }

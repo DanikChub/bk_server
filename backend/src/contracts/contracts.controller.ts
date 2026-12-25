@@ -14,7 +14,7 @@ import {
 import { AuthRequest, RequirePermissions } from '../auth/auth.guard';
 import {
   ContractListQueryDto,
-  CreateContractDto,
+  ContractWithDetailsDto,
   SetContractPackageDto,
   ContractCatalogListQueryDto,
   ContractStatusDto,
@@ -123,7 +123,7 @@ export class ContractsController {
 
   @Post('contracts')
   @RequirePermissions('Contract', 'Contract.Create')
-  create(@Body() input: CreateContractDto, @Req() request: AuthRequest) {
+  create(@Body() input: ContractWithDetailsDto, @Req() request: AuthRequest) {
     return this.contracts.create(input, request.principal);
   }
 

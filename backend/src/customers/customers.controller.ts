@@ -205,7 +205,7 @@ export class CustomersController {
   }
 
   @Get(':id/users')
-  @RequirePermissions('EmployeeManagement.Get')
+  // The service also permits the staff member who created this customer.
   users(
     @Param('id', ParseUUIDPipe) id: string,
     @Query() query: CustomerUsersQueryDto,

@@ -9,7 +9,6 @@ import { ConfirmDialog } from '@/shared/ui/confirm-dialog/confirm-dialog';
 import { generateCustomerPassword } from '@/views/customers/model/customer-password';
 import {
   customerSubordinateSearchPath,
-  exactCustomerNameMatches,
 } from '@/views/customers/model/customer-subordinate-search';
 import '@fontsource-variable/inter';
 import './customer-editor.css';
@@ -28,8 +27,8 @@ export function CustomerEditorPage({id}:{id?:string}){
 }
 function CustomerEditor({id,initial}:{id?:string;initial:Editor}){
   const router=useRouter(),[value,setValue]=useState<Editor>(initial),[contact,setContact]=useState<Contact>(initial.contact??blankContact),[busy,setBusy]=useState(false),[deleting,setDeleting]=useState(false),[confirmDeleteOpen,setConfirmDeleteOpen]=useState(false),[contactPasswordVisible,setContactPasswordVisible]=useState(false),[error,setError]=useState(''),[subordinateQuery,setSubordinateQuery]=useState(''),[subordinateSearch,setSubordinateSearch]=useState(''),[subordinateLabels,setSubordinateLabels]=useState<Record<string,string>>(()=>Object.fromEntries(initial.subordinateOptions.map(item=>[item.id,item.shortName||item.longName||item.id])));
-  const subordinateRequest=customerSubordinateSearchPath(subordinateSearch);
-  const auth=useApi<{permissions:string[]}>('auth/me','nest'),regions=useApi<{items:Row[]}>('catalogs/regions','nest'),managers=useApi<Row[]>('specialists','nest'),companies=useApi<{items:Row[];totalCount:number}>(subordinateRequest??'','nest',Boolean(subordinateRequest));
+  const subordinateRequest=customerSubordinateSearchPath(subordinateSearch) ?? 'customers?skipCount=0&maxResultCount=1000';
+  const auth=useApi<{permissions:string[]}>('auth/me','nest'),regions=useApi<{items:Row[]}>('catalogs/regions','nest'),managers=useApi<Row[]>('specialists','nest'),companies=useApi<{items:Row[];totalCount:number}>(subordinateRequest,'nest');
   useEffect(()=>{const timer=window.setTimeout(()=>setSubordinateSearch(subordinateQuery.trim()),250);return()=>window.clearTimeout(timer);},[subordinateQuery]);
   const canDelete=Boolean(id&&auth.data?.permissions.includes('CustomerManagement.Delete'));
   function company(key:keyof Editor['company'],next:string|null){setValue(v=>({...v,company:{...v.company,[key]:next}}));}
@@ -38,10 +37,11 @@ function CustomerEditor({id,initial}:{id?:string;initial:Editor}){
   async function save(event:React.FormEvent){
     event.preventDefault();
     if(busy)return;
+    if(subordinateQuery.trim()){setError('Выберите подведомственную организацию из списка или очистите поиск.');return;}
     if(!id&&contact.email===contact.password){setError('E-mail и пароль не должны совпадать.');return;}
     setBusy(true);setError('');
     try{const hasContact=Object.values(contact).some(v=>Boolean(v));const companyPayload=id?value.company:Object.fromEntries(Object.entries(value.company).filter(([key])=>key!=='DisplayName'));const payload={company:companyPayload,responsibleManagerId:value.responsibleManagerId,meta:value.meta,contact:hasContact?contact:null};const result=await nestBackend<{id:string}>(id?`customers/${id}/edit-form`:'customers/editor',id?'PUT':'POST',payload);router.push('/customers/'+result.id);router.refresh();}
-    catch(e){setError(e instanceof Error?e.message:'Не удалось сохранить клиента');}finally{setBusy(false);}
+    catch(e){setError(e instanceof Error?e.message:'Не удалось сохранить клиента');setBusy(false);}
   }
   async function deleteCustomer(){
     if(busy||!id||!canDelete)return;
@@ -52,8 +52,6 @@ function CustomerEditor({id,initial}:{id?:string;initial:Editor}){
   }
   const contactEnabled=Object.values(contact).some(v=>Boolean(v));
   const availableSubordinates=companies.data?.items.filter(c=>c.id!==id&&!value.meta.subordinateIds.includes(String(c.id)))??[];
-  const exactSubordinateMatches=exactCustomerNameMatches(subordinateQuery,availableSubordinates);
-  const canAddSubordinate=subordinateSearch.trim().toLocaleLowerCase()===subordinateQuery.trim().toLocaleLowerCase()&&exactSubordinateMatches.length===1;
   function field(label:string,control:ReactNode,nested=false){return <div className={`customer-form-row${nested?' customer-form-row--nested':''}`}><label>{label}</label><div>{control}</div></div>;}
   const input=(key:keyof Editor['company'],placeholder:string,required=false,type='text')=><input aria-label={key==='Email'?'E-mail организации':key==='PhoneNumber'?'Телефон организации':placeholder} name={key} type={type} required={required} value={value.company[key]??''} onChange={e=>company(key,e.target.value)} placeholder={placeholder} maxLength={key==='ShortName'?1000:2000}/>;
   const contactInput=(key:keyof Contact,label:string,placeholder:string,type='text',required=false)=><input aria-label={label} type={type} required={required&&(contactEnabled||!id)} value={contact[key]??''} onChange={e=>contactField(key,key==='birthday'?e.target.value||null:e.target.value)} placeholder={placeholder} autoComplete={key==='password'?'new-password':'off'} minLength={key==='password'?8:undefined} maxLength={key==='phone'?16:key==='password'&&!id?128:key==='password'?1024:256}/>;
@@ -69,7 +67,25 @@ function CustomerEditor({id,initial}:{id?:string;initial:Editor}){
       {field('Сайт',<div className="customer-site-pair">{input('SiteUrl','Введите адрес сайта организации')}<label htmlFor="network-edition">СИ:</label><input id="network-edition" value={value.meta.networkEdition} onChange={e=>meta('networkEdition',e.target.value)} placeholder="Введите данные сетевого издания"/></div>)}
       {field('Регион',<select aria-label="Регион" className="customer-form-select" value={value.company.RegionId??''} onChange={e=>company('RegionId',e.target.value||null)}><option value="">Выберите регион</option>{regions.data?.items.map(r=><option key={String(r.id)} value={String(r.id)}>{String(r.name)}</option>)}</select>)}
       {field('Адрес',input('Address','Введите адрес организации',true))}
-      {field('Подведы',<div><div className="customer-subordinate-picker"><input aria-label="Подведомственная организация" list="customer-subordinate-options" value={subordinateQuery} onChange={e=>setSubordinateQuery(e.target.value)} placeholder="Введите название подведомственной организации"/><datalist id="customer-subordinate-options">{availableSubordinates.map(c=><option key={String(c.id)} value={String(c.longName||c.shortName||'')} label={String(c.shortName||'')}/>)}</datalist><button type="button" aria-label="Добавить подведомственную организацию" disabled={!canAddSubordinate} onClick={()=>{const child=exactSubordinateMatches[0];if(!child)return;const childId=String(child.id);meta('subordinateIds',[...value.meta.subordinateIds,childId]);setSubordinateLabels(labels=>({...labels,[childId]:String(child.shortName||child.longName||childId)}));setSubordinateQuery('');}}>＋</button></div>{value.meta.subordinateIds.length>0&&<ul className="customer-selected-companies">{value.meta.subordinateIds.map(child=><li key={child}>{String(subordinateLabels[child]??companies.data?.items.find(c=>c.id===child)?.shortName??child)}<button type="button" aria-label="Убрать подведомственную организацию" onClick={()=>meta('subordinateIds',value.meta.subordinateIds.filter(v=>v!==child))}>×</button></li>)}</ul>}</div>)}
+      {field('Подведы',<div><div>
+        <input type="search" aria-label="Поиск подведомственной организации" value={subordinateQuery}
+          onChange={event=>setSubordinateQuery(event.target.value)} placeholder="Поиск среди клиентов по названию (от 2 букв)"/>
+        <select className="customer-form-select" aria-label="Подведомственная организация" value=""
+          onChange={event=>{
+            const childId=event.target.value;
+            const child=availableSubordinates.find(item=>item.id===childId);
+            if(!child)return;
+            meta('subordinateIds',[...value.meta.subordinateIds,childId]);
+            setSubordinateLabels(labels=>({...labels,[childId]:String(child.shortName||child.longName||childId)}));
+            setSubordinateQuery('');
+            setSubordinateSearch('');
+            setError('');
+          }}>
+          <option value="" disabled>{companies.error?'Список недоступен':!companies.data?'Загрузка списка…':availableSubordinates.length?'Выберите клиента для добавления':'Клиенты не найдены'}</option>
+          {availableSubordinates.map(child=><option key={String(child.id)} value={String(child.id)}>{String(child.shortName||child.longName)} {child.innNumber ? ' · ИНН '+String(child.innNumber) : ''}</option>)}
+        </select>
+        {companies.error&&<small role="alert">{companies.error}</small>}
+      </div>{value.meta.subordinateIds.length>0&&<ul className="customer-selected-companies">{value.meta.subordinateIds.map(child=><li key={child}>{String(subordinateLabels[child]??companies.data?.items.find(c=>c.id===child)?.shortName??child)}<button type="button" aria-label="Убрать подведомственную организацию" onClick={()=>meta('subordinateIds',value.meta.subordinateIds.filter(v=>v!==child))}>×</button></li>)}</ul>}</div>)}
       {field('Контактное лицо',contactInput('fullName','ФИО контактного лица','Введите ФИО контактного лица','text',true))}
       {field('Должность',contactInput('jobPost','Должность контактного лица','Введите должность контактного лица','text',true),true)}
       {field('Телефон',contactInput('phone','Телефон контактного лица','Введите телефон контактного лица'),true)}

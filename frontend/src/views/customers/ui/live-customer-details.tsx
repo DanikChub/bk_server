@@ -9,6 +9,7 @@ import { PageHeading } from '@/shared/ui/page-heading/page-heading';
 import './customer-profile.css';
 import { CustomerStatistics, type MonthlyStatistics } from './customer-statistics';
 import { CustomerUserStatus } from './customer-user-status';
+import { Search } from 'lucide-react';
 import { NewDesignIcon } from '@/shared/ui/design-icon/new-design-icon';
 import { formatTicketNumber } from '@/shared/lib/format-ticket-number';
 import { legacyContractStatusIcon } from '../model/contract-status-icon';
@@ -30,6 +31,7 @@ type ServicePackage = {
   finishDate: string;
 };
 type Editor = {
+  subordinateOptions: Row[];
   company: Row;
   contact: { fullName: string; jobPost: string } | null;
   meta: { networkEdition: string; subordinateIds: string[]; bitrixUrl: string };
@@ -138,7 +140,7 @@ function CustomerEventsFeed({
 
 export function LiveCustomerDetails({ id, initialTab = 'tickets' }: { id: string; initialTab?: string }) {
   const { data: customerData, error } = useApi<Row>('customers/' + id, 'nest');
-  const editor = useApi<Editor>(`customers/${id}/edit-form`);
+  const editor = useApi<Editor>(`customers/${id}/edit-form`, 'nest');
   const packages = useApi<ServicePackage[]>(`customers/${id}/service-packages`, 'nest');
   const auth = useApi<{ permissions: string[] }>('auth/me', 'nest');
   const allowedTabs = ['tickets', 'users', 'statistics', 'contracts', 'events', 'managers'];
@@ -286,29 +288,17 @@ export function LiveCustomerDetails({ id, initialTab = 'tickets' }: { id: string
             ))}
             {packages.error && <small role="status">Не удалось загрузить пакеты услуг.</small>}
           </div>
-          <p>Подведы:</p>
+          <div>Подведы:{' '}
           {meta?.subordinateIds.length ? (
-            <Subordinates ids={meta.subordinateIds} />
-          ) : <span>Не указаны</span>}
+            <ul>{meta.subordinateIds.map(childId=>{
+              const child=editor.data?.subordinateOptions?.find(item=>item.id===childId);
+              return <li key={childId}><Link href={'/customers/'+childId}>{text(child?.shortName||child?.longName)||'Открыть организацию'}</Link></li>;
+            })}</ul>
+          ) : <span>Не указаны</span>}</div>
           <Link href={edit} className="secondary-button customer-profile-edit">Редактировать клиента</Link>
         </aside>
       </div>
     </div>
-  );
-}
-
-function Subordinates({ ids }: { ids: string[] }) {
-  const { data } = useApi<Page>('customers?maxResultCount=200', 'nest');
-  return (
-    <ul>
-      {ids.map((id) => (
-        <li key={id}>
-          <Link href={'/customers/' + id}>
-            {text(data?.items.find((customer) => customer.id === id)?.shortName) || 'Открыть организацию'}
-          </Link>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -476,9 +466,10 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
         {tab === 'contracts' && <a className="secondary-button" download href={`/api/v1/reports/contracts?tenantId=${encodeURIComponent(id)}`}>Открыть в Excel</a>}
         {tab === 'contracts' && <button type="button" className="secondary-button" aria-expanded={contractFiltersOpen} onClick={() => setContractFiltersOpen((open) => !open)}>Фильтры{Number(Boolean(contractStatusId)) + Number(Boolean(contractStartDate)) + Number(Boolean(contractFinishDate)) ? ` (${Number(Boolean(contractStatusId)) + Number(Boolean(contractStartDate)) + Number(Boolean(contractFinishDate))})` : ''}</button>}
         <form className="inline-search" onSubmit={(event) => { event.preventDefault(); setQuery(search); setPage(0); }}>
+          <Search size={16} aria-hidden="true" />
           <input
             aria-label="Поиск в кабинете клиента"
-            placeholder="⌕ Поиск"
+            placeholder="Поиск"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />

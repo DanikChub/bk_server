@@ -302,7 +302,7 @@ export function LiveContractDetails({id}:{id:string}){
   }
   return <div>
     <PageHeading title={text(data.name)} breadcrumbs={[{label:'Договоры',href:'/contracts'},{label:text(data.name)}]}/>
-    <section className="panel">
+    <section className="panel contract-details">
       <div className="toolbar"><p>{dateOnly(data.contractStartDate)} — {dateOnly(data.contractFinishDate)} · {text(data.statusTitle)} · Регистрация в ЛК: {dateOnly(data.creationTime)}</p>{canEdit&&<button className="secondary-button" onClick={()=>setEditing(value=>!value)}>{editing?'Закрыть редактирование':'Редактировать'}</button>}{canDelete&&<button className="secondary-button" onClick={()=>void deleteContract()}>Удалить договор</button>}</div>
       {editing&&canEdit&&<form className="details-grid" onSubmit={save}>
         <label>Наименование<input name="name" required maxLength={256} defaultValue={text(data.name)}/></label>
@@ -315,7 +315,7 @@ export function LiveContractDetails({id}:{id:string}){
         <button className="primary-button">Сохранить</button>
       </form>}
       <h2>Пакеты услуг</h2>
-      <Table items={data.servicePackages} fields={[["name","Пакет"],["contractStartDate","Начало"],["contractFinishDate","Окончание"]]}/>
+      <Table items={data.servicePackages.map(item=>({...item,contractStartDate:dateOnly(item.contractStartDate),contractFinishDate:dateOnly(item.contractFinishDate)}))} fields={[["name","Пакет"],["contractStartDate","Начало"],["contractFinishDate","Окончание"]]}/>
       {canCreatePackage&&<form className="toolbar" onSubmit={addPackage}>
         <label>Добавить пакет<select required value={packageId} onChange={event=>setPackageId(event.target.value)}><option value="">Выберите пакет</option>{packages.data?.map(item=><option key={text(item.id)} value={text(item.id)}>{text(item.name)}</option>)}</select></label>
         <button className="primary-button" disabled={!packageId}>Добавить</button>
@@ -325,7 +325,9 @@ export function LiveContractDetails({id}:{id:string}){
       <div className="toolbar">{data.tags.map(item=><span key={text(item.id)}>{text(item.name)} {canDeleteTags&&<button aria-label={'Удалить тег '+text(item.name)} onClick={()=>void nestBackend(`contracts/${id}/tags/${text(item.id)}`,'DELETE').then(()=>{reload();setNotice('Тег удалён');}).catch(error=>setNotice(error.message))}>×</button>}</span>)}</div>
       {canEditTags&&<form className="toolbar" onSubmit={addTag}><label>Добавить тег<input value={tag} onChange={event=>setTag(event.target.value)}/></label><button className="primary-button">Добавить</button></form>}
       <h2>Лимиты</h2>
-      {canEdit&&(settings.data??[]).map(item=><form key={text(item.constraintTypeId)} className="toolbar" onSubmit={event=>{event.preventDefault();const form=new FormData(event.currentTarget);void nestBackend(`contracts/${id}/limits`,'POST',{constraintTypeId:item.constraintTypeId,max:Number(form.get('max'))}).then(()=>{reload();setNotice('Лимит сохранён');}).catch(error=>setNotice(error.message));}}>
+      {settings.error&&<p role="alert">{settings.error}</p>}
+      {!canEdit&&settings.data?.map(item=><p key={text(item.constraintTypeId)}>{text(item.constraintTypeName)} — {text(item.max)}</p>)}
+      {canEdit&&(settings.data??[]).map(item=><form key={text(item.constraintTypeId)} className="toolbar" onSubmit={event=>{event.preventDefault();const form=new FormData(event.currentTarget);void nestBackend(`contracts/${id}/limits`,'POST',{constraintTypeId:item.constraintTypeId,max:Number(form.get('max'))}).then(()=>{settings.reload();setNotice('Лимит сохранён');}).catch(error=>setNotice(error.message));}}>
         <label>{text(item.constraintTypeName)}<input key={text(item.max)} name="max" type="number" min={0} required defaultValue={Number(item.max??0)}/></label><button className="primary-button">Сохранить</button>
       </form>)}
       <p role="status">{notice}</p>

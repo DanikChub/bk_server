@@ -139,3 +139,11 @@
 @media (max-width: 650px) {
   .customer-profile-pagination { flex-wrap: wrap; gap: 8px; }
 }
+
+.customer-profile .customer-profile-tabs a { flex:1 1 110px; min-width:0; overflow-wrap:anywhere; text-align:center; }
+.customer-profile .data-table { table-layout:fixed; min-width:0; }
+.customer-profile .data-table th { white-space:normal; overflow-wrap:anywhere; padding-inline:4px; }
+.customer-profile .data-table td { overflow:hidden; text-overflow:ellipsis; }
+.customer-profile .inline-search input { flex:1; min-width:0; }
+.customer-profile .inline-search svg { flex:none; }
+.customer-profile-sidebar .customer-profile-edit { margin-top:18px; }

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { saveContractLegacySequence, LegacyContractCreateError } from '@/entities/contract/model/create-contract';
+import { createContract } from '@/entities/contract/model/create-contract';
 import { PageHeading } from '@/shared/ui/page-heading/page-heading';
 import { nestBackend, useApi } from './live-staff';
 import { ContractPayerPicker } from './contract-payer-picker';
@@ -19,7 +19,8 @@ const limitLabels = new Map([
   ['претензии', 'Претензия'],
   ['закупки', 'Закупки'],
   ['торги', 'Торги'],
-  ['бухучет', 'РИС'],
+  ['бухучет', 'Бухучёт'],
+  ['рис', 'РИС'],
 ]);
 const displayDate = (value: unknown) => value
   ? new Date(text(value)).toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow' })
@@ -38,7 +39,6 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
   const auth = useApi<{ permissions: string[] }>('auth/me', 'nest');
   const [packageId, setPackageId] = useState('');
   const [notice, setNotice] = useState('');
-  const [createdContractId, setCreatedContractId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [registrationDate] = useState(() => localDate(new Date()));
   const [startDate] = useState(() => localDate(new Date()));
@@ -51,6 +51,7 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
   const defaultStatus = statuses.data?.find((status) => text(status.code).toLowerCase() === 'in progress');
   const selectedPackageId = packageId || text(packages.data?.[0]?.id);
   const canCreate = Boolean(auth.data?.permissions.includes('Contract') && auth.data.permissions.includes('Contract.Create'));
+  const canEditDetails = auth.data?.permissions.includes('Contract.Edit') ?? false;
   const failedCatalogs = [statuses, packages, tags, constraints].filter((catalog) => catalog.error);
   const selectedLimits = (constraints.data ?? [])
     .filter((constraint) => limitLabels.has(text(constraint.name).toLowerCase()))
@@ -60,12 +61,12 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || createdContractId || !canCreate || !customer.data || !statuses.data?.length || !packages.data || !constraints.data || !tags.data) return;
+    if (busy || !canCreate || !customer.data || !statuses.data?.length || !packages.data || !constraints.data || !tags.data) return;
     const form = new FormData(event.currentTarget);
     setBusy(true);
     setNotice('');
     try {
-      const contract = await saveContractLegacySequence({
+      const contract = await createContract({
         name: text(form.get('name')).trim(),
         contractPayer: text(form.get('contractPayer')).trim(),
         payerOrganizationId: text(form.get('payerOrganizationId')) || undefined,
@@ -86,11 +87,7 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
       router.refresh();
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Не удалось создать договор.';
-      if (error instanceof LegacyContractCreateError) setCreatedContractId(error.contractId);
-      setNotice(error instanceof LegacyContractCreateError
-        ? `Договор создан, но дополнительные данные сохранены не полностью: ${message}`
-        : message);
-    } finally {
+      setNotice(message);
       setBusy(false);
     }
   }
@@ -129,12 +126,13 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
         <input type="hidden" name="statusId" value={text(defaultStatus?.id)} />
         <details className="contract-create-advanced">
           <summary>Дополнительные настройки</summary>
-          <label className="contract-create-tags">Теги<select name="tags" multiple size={3}>
+          <label className="contract-create-tags">Теги<select disabled={!canEditDetails} name="tags" multiple size={3}>
             {tags.data?.map((tag) => <option key={text(tag.id)} value={text(tag.name)}>{text(tag.name)}</option>)}
           </select></label>
         </details>
-        <fieldset className="contract-create-limits">
+        <fieldset disabled={!canEditDetails} className="contract-create-limits">
           <legend>Ограничения</legend>
+          {!canEditDetails && <small>Для настройки тегов и лимитов нужно право редактирования договоров.</small>}
           {selectedLimits.map((constraint) => <label key={text(constraint.id)}>{limitLabels.get(text(constraint.name).toLowerCase())}
             <input name={`limit-${text(constraint.id)}`} type="number" min={0} step={1} defaultValue={0} />
           </label>)}
@@ -144,10 +142,10 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
           <button type="button" className="secondary-button" onClick={() => failedCatalogs.forEach((catalog) => catalog.reload())}>Повторить загрузку справочников</button>
         </div>}
         {!canCreate && auth.data && <p className="contract-create-error" role="alert">Недостаточно прав для создания договора.</p>}
-        {notice && <p className="contract-create-error" role="status">{notice}{createdContractId && <> <Link href={`/contracts/${encodeURIComponent(createdContractId)}`}>Открыть договор</Link></>}</p>}
+        {notice && <p className="contract-create-error" role="status">{notice}</p>}
         <div className="contract-create-actions">
           <Link className="secondary-button" href={`/customers/${encodeURIComponent(customerId)}?tab=contracts`}>Отменить</Link>
-          <button className="primary-button" disabled={busy || Boolean(createdContractId) || !canCreate || !statuses.data?.length || !packages.data?.length || !tags.data || !constraints.data}>{busy ? 'Создаём…' : 'Создать'}</button>
+          <button className="primary-button" disabled={busy || !canCreate || !statuses.data?.length || !packages.data?.length || !tags.data || !constraints.data}>{busy ? 'Создаём…' : 'Создать'}</button>
         </div>
       </form>
       <aside className="panel contract-create-customer">

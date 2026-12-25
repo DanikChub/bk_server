@@ -13,11 +13,11 @@
 .ticket-search-input input { min-width:0; width:100%; border:0; background:#fff; padding:4px 5px; font-size:13px; color:#676a6c; outline:none; }
 .ticket-search-input:focus-within { outline:2px solid var(--accent); outline-offset:2px; }
 .ticket-search-input button { align-self:stretch; padding:0 9px; background:#a5a5a5; color:#fff; border:0; font-size:13px; }
-.manager-ticket-tabs { display:flex; overflow-x:auto; border-bottom:1px solid #d5d5d5; margin-bottom:25px; }
-.manager-ticket-tabs button { flex:0 0 164px; min-height:35px; padding:5px 12px; border:2px solid rgba(217,217,217,.7); border-bottom:0; border-radius:10px 10px 0 0; background:#fff; color:#676a6c; font-size:13px; margin-right:0; }
+.manager-ticket-tabs { display:flex; flex-wrap:wrap; border-bottom:1px solid #d5d5d5; margin-bottom:25px; }
+.manager-ticket-tabs button { flex:1 1 105px; min-width:0; overflow-wrap:anywhere; min-height:35px; padding:5px 12px; border:2px solid rgba(217,217,217,.7); border-bottom:0; border-radius:10px 10px 0 0; background:#fff; color:#676a6c; font-size:13px; margin-right:0; }
 .manager-ticket-tabs button:last-child { margin-right:0; }
 .manager-ticket-tabs button[aria-pressed=true] { background:#d9d9d9; color:#676a6c; }
-.manager-tickets-panel .data-table { table-layout:fixed; min-width:1000px; }
+.manager-tickets-panel .data-table { table-layout:fixed; min-width:0; }
 .manager-tickets-panel .data-table th { color:#676a6c; padding:8px; }
 .manager-tickets-panel .data-table td { height:37px; padding:8px; }
 .manager-tickets-panel .ticket-column-status { width:5.85%; }
@@ -68,7 +68,7 @@
 @media(max-width:1500px){.manager-ticket-toolbar{flex-wrap:wrap;gap:16px;margin-bottom:30px}.manager-ticket-toolbar .toolbar-group{gap:10px}.manager-ticket-search{margin-left:auto}.ticket-search-input{width:360px}.manager-tickets-layout{gap:20px;grid-template-columns:minmax(0,1fr) 145px}}
 @media(max-width:1300px){.manager-ticket-tabs button{flex:1 1 0;min-width:108px;padding:10px 6px}}
 @media(max-width:1100px){.manager-tickets-layout{grid-template-columns:minmax(0,1fr)}.ticket-specialists{display:flex;flex-wrap:wrap;gap:8px 16px}.ticket-specialists button{width:auto}.manager-tickets-panel{min-height:650px}.manager-ticket-search{margin-left:0;width:100%}.ticket-search-input{width:auto;flex:1}.ticket-favorite{opacity:1}}
-@media(max-width:700px){.manager-ticket-toolbar{margin-bottom:24px}.manager-ticket-toolbar .toolbar-group{gap:8px}.manager-ticket-search{gap:10px}.ticket-pagination{flex-wrap:wrap;padding-top:20px;gap:12px}.ticket-results-count{margin-left:auto}.ticket-pagination nav{margin-left:auto}.manager-ticket-tabs button{flex-basis:125px}.ticket-active-search{align-items:flex-start;flex-direction:column}.manager-tickets-panel .data-table{min-width:1000px}}
+@media(max-width:700px){.manager-ticket-toolbar{margin-bottom:24px}.manager-ticket-toolbar .toolbar-group{gap:8px}.manager-ticket-search{gap:10px}.ticket-pagination{flex-wrap:wrap;padding-top:20px;gap:12px}.ticket-results-count{margin-left:auto}.ticket-pagination nav{margin-left:auto}.manager-ticket-tabs button{flex-basis:125px}.ticket-active-search{align-items:flex-start;flex-direction:column}.manager-tickets-panel .data-table{min-width:0}}
 
 .employee-tickets-layout { grid-template-columns:minmax(0,1fr); }
 .employee-tickets-layout .manager-ticket-tabs {
@@ -89,4 +89,15 @@
   .employee-tickets-layout .manager-tickets-panel { min-height: 834px; }
 }
 @media(min-width:1101px){.manager-tickets-panel .data-table{width:100%;min-width:0}}
-@media(max-width:700px){.employee-tickets-layout .manager-tickets-panel .data-table{min-width:1000px}}
+@media(max-width:700px){.employee-tickets-layout .manager-tickets-panel .data-table{min-width:0}}
+
+.manager-tickets-panel .data-table th, .manager-tickets-panel .ticket-sort {
+  white-space:normal; overflow-wrap:anywhere; text-align:left; max-width:100%; min-width:0;
+}
+.manager-tickets-panel .data-table :is(td,th) { overflow:hidden; padding-inline:clamp(2px, .4vw, 8px); }
+.manager-tickets-panel .ticket-sort { display:block; }
+.manager-tickets-panel .manager-ticket-tabs button { flex:1 1 100px; min-width:0; }
+@media(max-width:850px) {
+  .manager-tickets-panel .data-table :is(td,th) { font-size:11px; }
+  .manager-tickets-panel .ticket-cell-text { white-space:normal; overflow-wrap:anywhere; }
+}

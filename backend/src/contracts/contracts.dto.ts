@@ -1,5 +1,7 @@
 import { Type } from 'class-transformer';
 import {
+  IsArray,
+  ValidateNested,
   IsDateString,
   IsInt,
   IsOptional,
@@ -119,6 +121,23 @@ export class UpdateContractLimitDto {
   @Min(0)
   @Max(2147483647)
   max!: number;
+}
+
+export class ContractWithDetailsDto extends CreateContractDto {
+  @IsOptional()
+  @IsUUID()
+  servicePackageId?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tags?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => UpdateContractLimitDto)
+  limits?: UpdateContractLimitDto[];
 }
 
 export class SetContractPackageDto {

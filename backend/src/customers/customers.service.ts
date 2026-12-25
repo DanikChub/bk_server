@@ -160,7 +160,9 @@ function customerResponse(
     commentNotes: customer.commentNotes,
     displayName: customer.displayName,
     isActive: customer.isActive,
-    organizationType: String(customerUiMeta(customer.extraProperties).organizationType ?? 'administration'),
+    organizationType: String(
+      customerUiMeta(customer.extraProperties).organizationType ?? 'administration',
+    ),
     contractOwner: contact
       ? {
           id: contact.id,
@@ -369,9 +371,13 @@ export class CustomersService {
     if (query.searchByActive?.trim()) {
       const active = query.searchByActive === 'active';
       if (query.requireContractForActive === 'true') {
-        where.AND = [active
-          ? { isActive: true, contracts: { some: { isDeleted: false } } }
-          : { OR: [{ isActive: false }, { contracts: { none: { isDeleted: false } } }] }];
+        where.AND = [
+          active
+            ? { isActive: true, contracts: { some: { isDeleted: false } } }
+            : {
+                OR: [{ isActive: false }, { contracts: { none: { isDeleted: false } } }],
+              },
+        ];
       } else {
         where.isActive = active;
       }
@@ -459,9 +465,10 @@ export class CustomersService {
       where,
       select: {
         ...customerSelect,
-        contracts: query.requireContractForActive === 'true'
-          ? { where: { isDeleted: false }, select: { id: true }, take: 1 }
-          : false,
+        contracts:
+          query.requireContractForActive === 'true'
+            ? { where: { isDeleted: false }, select: { id: true }, take: 1 }
+            : false,
       },
       orderBy: customerOrderBy(query.sorting),
       skip: query.skipCount,
@@ -506,10 +513,18 @@ export class CustomersService {
     this.assertCustomerScope(id, actor);
     const customer = await this.prisma.organization.findFirst({
       where: { id, isDeleted: false },
-      select: { id: true },
+      select: { id: true, creatorId: true },
     });
     if (!customer) {
       throw new NotFoundException('Клиент не найден.');
+    }
+
+    const isCreator =
+      actor.tenantId === null &&
+      customer.creatorId === actor.id &&
+      actor.permissions.includes('CustomerManagement.Get');
+    if (!isCreator && !actor.permissions.includes('EmployeeManagement.Get')) {
+      throw new ForbiddenException();
     }
 
     const where: Prisma.CustomerProfileWhereInput = {
@@ -1286,9 +1301,7 @@ export class CustomersService {
         input.phoneNumbers === undefined
           ? null
           : normalizeCustomerUserPhoneNumbers(input.phoneNumbers);
-      const extraProperties = parseCustomerUserExtraProperties(
-        profile.extraProperties,
-      );
+      const extraProperties = parseCustomerUserExtraProperties(profile.extraProperties);
       if (!extraProperties && phoneNumbers !== null) {
         throw new ConflictException(
           'Дополнительные данные профиля повреждены; телефоны не сохранены.',
@@ -1311,8 +1324,8 @@ export class CustomersService {
         data: {
           phoneNumber:
             phoneNumbers === null
-              ? input.phoneNumber ?? null
-              : phoneNumbers[0] ?? null,
+              ? (input.phoneNumber ?? null)
+              : (phoneNumbers[0] ?? null),
           // CustomerUserProfilesAppService.UpdateAsync always calls
           // IdentityUser.SetPhoneNumber(phoneNumber, confirmed: false).
           phoneNumberConfirmed: false,
@@ -1662,7 +1675,10 @@ export class CustomersService {
           responsibleFullName: responsibleName,
           customerShortName: ticket.tenantProfiles?.shortName ?? null,
           dueDate: ticket.dueDate,
-          closedAt: ticketClosedAt(ticket.ticketStatuses.name, ticket.ticketHistory ?? []),
+          closedAt: ticketClosedAt(
+            ticket.ticketStatuses.name,
+            ticket.ticketHistory ?? [],
+          ),
           tenantId: ticket.tenantId,
           readByClientDate: ticket.readByClientDate,
           readBySpecialistDate: ticket.readBySpecialistDate,
@@ -1822,7 +1838,10 @@ export class CustomersService {
         servicePackageName: '',
         servicePackagesData: contract.servicePackagesData,
         contractPayer: contract.contractPayer,
-        payerOrganizationId: contract.payerOrganization?.isDeleted === false ? contract.payerOrganization.id : null,
+        payerOrganizationId:
+          contract.payerOrganization?.isDeleted === false
+            ? contract.payerOrganization.id
+            : null,
         servicePackages: contract.contractServicePackages.map(({ servicePackages }) => ({
           id: servicePackages.id,
           name: servicePackages.name,
@@ -2222,9 +2241,7 @@ export class CustomersService {
     else {
       const contact = input.contact;
       if (!contact) {
-        throw new BadRequestException(
-          'Для создания клиента необходимо контактное лицо.',
-        );
+        throw new BadRequestException('Для создания клиента необходимо контактное лицо.');
       }
       if (
         !contact.fullName.trim() ||
@@ -2278,6 +2295,20 @@ export class CustomersService {
           );
         }
         const company = input.company;
+        const innNumber = company.INNNumber?.trim();
+        const kppNumber = company.KPPNumber?.trim() || null;
+        if (innNumber) {
+          await lockResource(transaction, `customer:${innNumber}:${kppNumber ?? ''}`);
+          const duplicate = await transaction.organization.findFirst({
+            where: { innNumber, kppNumber, isDeleted: false },
+            select: { id: true },
+          });
+          if (duplicate) {
+            throw new BadRequestException(
+              'Клиент с таким ИНН и КПП уже зарегистрирован.',
+            );
+          }
+        }
         const regionId = company.RegionId || null;
         if (
           regionId &&
@@ -2325,8 +2356,8 @@ export class CustomersService {
               : company.ShortName,
             siteUrl: company.SiteUrl || null,
             description: company.Description || null,
-            innNumber: company.INNNumber || null,
-            kppNumber: company.KPPNumber || null,
+            innNumber: innNumber || null,
+            kppNumber,
             commentNotes: company.CommentNotes || null,
             email: company.Email || null,
             phoneNumber: company.PhoneNumber || null,

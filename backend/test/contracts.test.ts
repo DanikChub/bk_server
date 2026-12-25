@@ -99,6 +99,7 @@ function serviceWithCapturedUpdate(updatedData: Record<string, unknown>) {
 
 function serviceWithCapturedCreate(createdData: Record<string, unknown>) {
   const prisma = {
+    transaction: (run: (client: unknown) => Promise<unknown>) => run(prisma),
     organization: { findFirst: async () => ({ id: tenantId }) },
     contractStatuses: { findFirst: async () => ({ id: completeStatusId }) },
     contracts: {
@@ -228,7 +229,11 @@ test('contract creation preserves a Figma-supplied registration date and payer',
 
 test('legacy tenant package endpoint returns only the first non-deleted contract packages', async () => {
   let captured: Record<string, unknown> | undefined;
-  const packageRow = { id: 'a0ffee00-0000-4000-8000-000000000003', name: 'Linked', style: 'blue' };
+  const packageRow = {
+    id: 'a0ffee00-0000-4000-8000-000000000003',
+    name: 'Linked',
+    style: 'blue',
+  };
   const prisma = {
     contracts: {
       findFirst: async (args: Record<string, unknown>) => {
@@ -253,10 +258,9 @@ test('legacy tenant package endpoint returns only the first non-deleted contract
   };
   const service = new ContractsService(prisma);
 
-  assert.deepEqual(
-    await service.servicePackagesByTenantId(tenantId, tenantPrincipal),
-    [packageRow],
-  );
+  assert.deepEqual(await service.servicePackagesByTenantId(tenantId, tenantPrincipal), [
+    packageRow,
+  ]);
   assert.deepEqual(captured?.where, { tenantId, isDeleted: false });
   assert.deepEqual(captured?.include, {
     contractServicePackages: {
@@ -265,16 +269,12 @@ test('legacy tenant package endpoint returns only the first non-deleted contract
       },
     },
   });
-  await assert.rejects(
-    service.servicePackagesByTenantId(contractId, tenantPrincipal),
-  );
+  await assert.rejects(service.servicePackagesByTenantId(contractId, tenantPrincipal));
 });
 
 test('legacy tenant package endpoint returns the whole catalog to host users', async () => {
   let queriedContracts = false;
-  const packageRows = [
-    { id: contractId, name: 'Global package', style: null },
-  ];
+  const packageRows = [{ id: contractId, name: 'Global package', style: null }];
   const prisma = {
     servicePackages: {
       findMany: async (args?: Record<string, unknown>) => {
@@ -297,4 +297,30 @@ test('legacy tenant package endpoint returns the whole catalog to host users', a
     packageRows,
   );
   assert.equal(queriedContracts, false);
+});
+
+test('contract details require edit rights before any write and use nested creates', async () => {
+  const data: Record<string, unknown> = {};
+  const { service, principal } = serviceWithCapturedCreate(data);
+  const input = {
+    name: 'Contract with limits',
+    contractStartDate: '2026-01-01T00:00:00.000Z',
+    contractFinishDate: '2027-01-01T00:00:00.000Z',
+    tenantId,
+    statusId: completeStatusId,
+    servicePackageId: contractId,
+    limits: [{ constraintTypeId: completeStatusId, max: 7 }],
+  };
+  await assert.rejects(service.create(input, principal), /Недостаточно прав/);
+  assert.deepEqual(data, {});
+  await service.create(input, {
+    ...principal,
+    permissions: [...principal.permissions, 'Contract.Edit'],
+  });
+  const settings = data.contractSettings as { create: { max: number }[] };
+  assert.equal(settings.create[0]?.max, 7);
+  const packages = data.contractServicePackages as {
+    create: { servicePackageId: string };
+  };
+  assert.equal(packages.create.servicePackageId, contractId);
 });
