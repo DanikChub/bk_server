@@ -51,7 +51,7 @@ test('Figma favorite tickets use the subject column and omit tag and type column
   assert.deepEqual(favoriteTicketColumnIds, ['status','id','customer','subject','section','createdAt','responsible']);
   assert.deepEqual(ticketColumnsForView(true, favoriteTicketColumnIds).map(column=>column.id), favoriteTicketColumnIds);
   assert.deepEqual(ticketColumnsForView(false, model.defaultTicketColumnIds).map(column=>column.id), model.defaultTicketColumnIds);
-  assert.equal(model.ticketColumns.find(column=>column.id==='subject')?.label, 'Название');
+  assert.equal(model.ticketColumns.find(column=>column.id==='subject')?.label, 'Тема');
 });
 test('Workload matches legacy counting: recent active specialists, all in-progress tickets', () => {
   const now=Date.UTC(2026,9,6);const workload=model.specialistWorkload(tickets,specialists,now);
