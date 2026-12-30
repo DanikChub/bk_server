@@ -6,7 +6,6 @@ import { useState } from 'react';
 import { createContract } from '@/entities/contract/model/create-contract';
 import { PageHeading } from '@/shared/ui/page-heading/page-heading';
 import { nestBackend, useApi } from './live-staff';
-import { ContractPayerPicker } from './contract-payer-picker';
 import './live-contract-create.css';
 
 type Row = Record<string, unknown>;
@@ -34,7 +33,6 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
   const servicePackages = useApi<Package[]>(`customers/${encodeURIComponent(customerId)}/service-packages`, 'nest');
   const statuses = useApi<Row[]>(`catalogs/contract-statuses?tenantId=${encodeURIComponent(customerId)}`, 'nest');
   const packages = useApi<Row[]>('catalogs/service-packages', 'nest');
-  const tags = useApi<Row[]>('tags/popular-by-ticket-tag', 'nest');
   const constraints = useApi<Row[]>('catalogs/constraint-types', 'nest');
   const auth = useApi<{ permissions: string[] }>('auth/me', 'nest');
   const [packageId, setPackageId] = useState('');
@@ -52,7 +50,7 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
   const selectedPackageId = packageId || text(packages.data?.[0]?.id);
   const canCreate = Boolean(auth.data?.permissions.includes('Contract') && auth.data.permissions.includes('Contract.Create'));
   const canEditDetails = auth.data?.permissions.includes('Contract.Edit') ?? false;
-  const failedCatalogs = [statuses, packages, tags, constraints].filter((catalog) => catalog.error);
+  const failedCatalogs = [statuses, packages, constraints].filter((catalog) => catalog.error);
   const selectedLimits = (constraints.data ?? [])
     .filter((constraint) => limitLabels.has(text(constraint.name).toLowerCase()))
     .sort((left, right) => [...limitLabels.keys()].indexOf(text(left.name).toLowerCase()) - [...limitLabels.keys()].indexOf(text(right.name).toLowerCase()));
@@ -61,7 +59,7 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || !canCreate || !customer.data || !statuses.data?.length || !packages.data || !constraints.data || !tags.data) return;
+    if (busy || !canCreate || !customer.data || !statuses.data?.length || !packages.data || !constraints.data) return;
     const form = new FormData(event.currentTarget);
     setBusy(true);
     setNotice('');
@@ -69,14 +67,12 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
       const contract = await createContract({
         name: text(form.get('name')).trim(),
         contractPayer: text(form.get('contractPayer')).trim(),
-        payerOrganizationId: text(form.get('payerOrganizationId')) || undefined,
         creationTime: text(form.get('creationTime')),
         tenantId: customerId,
         statusId: text(defaultStatus?.id),
         startsAt: text(form.get('startsAt')),
         endsAt: text(form.get('endsAt')),
         servicePackageId: text(form.get('servicePackageId')),
-        tags: form.getAll('tags').map(String),
         limits: selectedLimits.map((constraint) => ({
           name: text(constraint.name).toLowerCase(),
           constraintTypeId: text(constraint.id),
@@ -115,7 +111,6 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
         <h2>Новый договор:</h2>
         <label>Номер договора<input name="name" required maxLength={256} placeholder="Введите номер договора" /></label>
         <label>Договор заключен на<input name="contractPayer" maxLength={2000} placeholder="Введите наименование организации" /></label>
-        <ContractPayerPicker />
         <label>Дата регистрации<input name="creationTime" type="date" required defaultValue={registrationDate} /></label>
         <label>Дата начала<input name="startsAt" type="date" required defaultValue={startDate} /></label>
         <label>Дата окончания<input name="endsAt" type="date" required defaultValue={finishDate} /></label>
@@ -124,15 +119,9 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
           {packages.data?.map((servicePackage) => <option key={text(servicePackage.id)} value={text(servicePackage.id)}>{text(servicePackage.name)}</option>)}
         </select></label>
         <input type="hidden" name="statusId" value={text(defaultStatus?.id)} />
-        <details className="contract-create-advanced">
-          <summary>Дополнительные настройки</summary>
-          <label className="contract-create-tags">Теги<select disabled={!canEditDetails} name="tags" multiple size={3}>
-            {tags.data?.map((tag) => <option key={text(tag.id)} value={text(tag.name)}>{text(tag.name)}</option>)}
-          </select></label>
-        </details>
         <fieldset disabled={!canEditDetails} className="contract-create-limits">
           <legend>Ограничения</legend>
-          {!canEditDetails && <small>Для настройки тегов и лимитов нужно право редактирования договоров.</small>}
+          {!canEditDetails && <small>Для настройки лимитов нужно право редактирования договоров.</small>}
           {selectedLimits.map((constraint) => <label key={text(constraint.id)}>{limitLabels.get(text(constraint.name).toLowerCase())}
             <input name={`limit-${text(constraint.id)}`} type="number" min={0} step={1} defaultValue={0} />
           </label>)}
@@ -145,7 +134,7 @@ export function LiveContractCreate({ customerId }: { customerId: string }) {
         {notice && <p className="contract-create-error" role="status">{notice}</p>}
         <div className="contract-create-actions">
           <Link className="secondary-button" href={`/customers/${encodeURIComponent(customerId)}?tab=contracts`}>Отменить</Link>
-          <button className="primary-button" disabled={busy || !canCreate || !statuses.data?.length || !packages.data?.length || !tags.data || !constraints.data}>{busy ? 'Создаём…' : 'Создать'}</button>
+          <button className="primary-button" disabled={busy || !canCreate || !statuses.data?.length || !packages.data?.length || !constraints.data}>{busy ? 'Создаём…' : 'Создать'}</button>
         </div>
       </form>
       <aside className="panel contract-create-customer">

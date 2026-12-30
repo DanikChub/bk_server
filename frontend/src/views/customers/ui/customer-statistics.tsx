@@ -76,7 +76,7 @@ export function CustomerStatistics({
                   <tr key={`${month.year}-${month.month}`}>
                     <th scope="row">{monthNames[month.month - 1]}</th>
                     <td>{month.constraintsByMonths.map((item, index) => (
-                      <div className="customer-statistics-cell" key={`${item.name}-${index}`}><span>{item.name || 'Без названия'}</span><b><span className="customer-statistics-count">{formatCount(item.sum)}</span>{item.maxCount > 0 && <span className="customer-statistics-maximum">/ {item.maxCount}</span>}</b></div>
+                      <div className="customer-statistics-cell" key={`${item.name}-${index}`}><span>{item.name || 'Без названия'}</span><b><span className="customer-statistics-count">{formatCount(item.sum)}</span><span className="customer-statistics-maximum">/ {item.maxCount}</span></b></div>
                     ))}</td>
                     <td>{month.ticketTypesByMonths.map((item, index) => (
                       <div className="customer-statistics-cell" key={`${item.name}-${index}`}><span>{item.name}</span><b><span className="customer-statistics-count">{formatCount(item.count)}</span></b></div>

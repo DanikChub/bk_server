@@ -8,7 +8,7 @@ export type ContractCreateInput = {
   startsAt: string;
   endsAt: string;
   servicePackageId: string;
-  tags: string[];
+  tags?: string[];
   limits: { name: string; constraintTypeId: string; max: number }[];
 };
 
@@ -30,7 +30,7 @@ export async function createContract(
     contractStartDate,
     contractFinishDate,
     servicePackageId: input.servicePackageId,
-    tags: input.tags.map(tag => tag.trim()).filter(Boolean),
+    ...(input.tags ? { tags: input.tags.map(tag => tag.trim()).filter(Boolean) } : {}),
     limits: input.limits.filter(limit => limit.max > 0)
       .map(({ constraintTypeId, max }) => ({ constraintTypeId, max })),
   });

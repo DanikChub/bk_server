@@ -197,6 +197,7 @@ function customerResponse(
     organizationName: customer.longName,
     servicePackagesData: customer.servicePackagesData,
     regionId: customer.regionId,
+    regionName: customer.regions?.name ?? null,
     email: customer.email,
     phoneNumber: customer.phoneNumber,
     creationTime: customer.creationTime,
@@ -1942,7 +1943,10 @@ export class CustomersService {
     }));
   }
 
-  async statistics(id: string): Promise<CustomerMonthlyStatisticsResponse[]> {
+  async statistics(
+    id: string,
+    includeCatalogs = false,
+  ): Promise<CustomerMonthlyStatisticsResponse[]> {
     // The legacy statistics method disables IMultiTenant and filters only by
     // the supplied TenantId. It does not check for a TenantProfile row.
     const contracts = { is: { tenantId: id, isDeleted: false } };
@@ -1957,10 +1961,16 @@ export class CustomersService {
       where: { contracts },
       _sum: { count: true },
     });
-    const constraintTotals = await this.prisma.contractConstraintsByMonths.groupBy({
-      by: ['year', 'month', 'constraintTypeId', 'maxCount'],
+    const constraintTotals = await this.prisma.contractConstraintsByMonths.findMany({
       where: { contracts },
-      _sum: { sum: true },
+      select: {
+        year: true,
+        month: true,
+        contractId: true,
+        constraintTypeId: true,
+        maxCount: true,
+        sum: true,
+      },
     });
     const sections = await this.prisma.ticketSections.findMany({
       select: { id: true, name: true },
@@ -1971,6 +1981,20 @@ export class CustomersService {
     const constraintTypes = await this.prisma.constraintTypes.findMany({
       select: { id: true, name: true },
     });
+
+    const settings = includeCatalogs
+      ? await this.prisma.contractSettings.findMany({
+          where: {
+            contracts: { is: { tenantId: id, isDeleted: false, isDraft: false } },
+          },
+          select: {
+            constraintTypeId: true,
+            contractId: true,
+            max: true,
+            contracts: { select: { contractStartDate: true, contractFinishDate: true } },
+          },
+        })
+      : [];
 
     const now = new Date();
     const months: Array<{ year: number; month: number }> = [];
@@ -2003,37 +2027,71 @@ export class CustomersService {
             count: item._sum.count ?? 0,
             name: ticketTypes.find((type) => type.id === item.ticketTypeId)?.name ?? '',
           }));
-        const currentConstraintRows = constraintTotals
-          .filter((item) => item.year === year && item.month === month)
-          .map((item) => ({
-            maxCount: item.maxCount,
-            sum: item._sum.sum ?? 0,
-            name:
-              constraintTypes.find(
-                (constraint) => constraint.id === item.constraintTypeId,
-              )?.name ?? null,
-          }));
-        const seenConstraintNames = new Set(
-          currentConstraintRows.map((item) => item.name),
-        );
-        for (const constraint of constraintTypes) {
-          if (!seenConstraintNames.has(constraint.name)) {
-            currentConstraintRows.push({
-              maxCount: 0,
-              sum: 0,
-              name: constraint.name,
-            });
-            seenConstraintNames.add(constraint.name);
+        if (includeCatalogs) {
+          for (const section of sections) {
+            if (!sectionRows.some((row) => row.name === section.name)) {
+              sectionRows.push({ name: section.name, count: 0 });
+            }
+          }
+          for (const type of ticketTypes) {
+            if (!typeRows.some((row) => row.name === type.name)) {
+              typeRows.push({ name: type.name, count: 0 });
+            }
           }
         }
-        const uniqueConstraintRows = currentConstraintRows.filter(
-          (item, index, values) =>
-            values.findIndex((value) => value.name === item.name) === index,
+        const monthlyTotals = constraintTotals.filter(
+          (item) => item.year === year && item.month === month,
         );
+        const start = Date.UTC(year, month - 1, 1);
+        const end = Date.UTC(year, month, 1);
+        // Keep historical limits. Only fill missing contract/month pairs from settings.
+        for (const setting of settings) {
+          const { contractStartDate, contractFinishDate } = setting.contracts;
+          if (
+            contractStartDate.getTime() >= end ||
+            contractFinishDate.getTime() < start
+          ) {
+            continue;
+          }
+          const { contractId, constraintTypeId } = setting;
+          const recorded = monthlyTotals.some(
+            (item) =>
+              item.contractId === contractId &&
+              item.constraintTypeId === constraintTypeId,
+          );
+          if (!recorded) {
+            monthlyTotals.push({
+              year,
+              month,
+              contractId,
+              constraintTypeId,
+              maxCount: setting.max,
+              sum: 0,
+            });
+          }
+        }
+        const totalsByName = new Map<
+          string | null,
+          { name: string | null; sum: number; maxCount: number }
+        >();
+        for (const item of monthlyTotals) {
+          const name =
+            constraintTypes.find((type) => type.id === item.constraintTypeId)?.name ??
+            null;
+          const total = totalsByName.get(name) ?? { name, sum: 0, maxCount: 0 };
+          total.sum += item.sum;
+          total.maxCount += item.maxCount;
+          totalsByName.set(name, total);
+        }
+        for (const { name } of constraintTypes) {
+          if (!totalsByName.has(name)) {
+            totalsByName.set(name, { name, maxCount: 0, sum: 0 });
+          }
+        }
         return {
           year,
           month,
-          constraintsByMonths: uniqueConstraintRows,
+          constraintsByMonths: Array.from(totalsByName.values()),
           ticketSectionsByMonths: sectionRows,
           ticketTypesByMonths: typeRows,
         };

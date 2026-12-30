@@ -30,7 +30,7 @@ export function ticketStatusIconFile(statusName: string | null | undefined) {
 export type TicketColumn = "status" | "id" | "customer" | "subject" | "tag" | "type" | "section" | "createdAt" | "responsible";
 export const ticketColumns: { id: TicketColumn; label: string }[] = [
   { id: "status", label: "Статус" }, { id: "id", label: "Номер заявки" },
-  { id: "customer", label: "Название клиента" }, { id: "subject", label: "Название" }, { id: "tag", label: "Метка" },
+  { id: "customer", label: "Название клиента" }, { id: "subject", label: "Тема" }, { id: "tag", label: "Метка" },
   { id: "type", label: "Тип" }, { id: "section", label: "Раздел" },
   { id: "createdAt", label: "Дата создания" }, { id: "responsible", label: "Ответственный" },
 ];

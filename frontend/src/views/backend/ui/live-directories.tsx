@@ -12,7 +12,6 @@ import { employeeDirectoryQuery, employeeDirectoryPageNumbers, EMPLOYEE_DIRECTOR
 import { generateCustomerPassword } from '@/views/customers/model/customer-password';
 import { canOpenCompactCustomerCreate } from '@/views/customers/model/compact-customer-create-access';
 import { CompactCustomerCreateDialog } from './compact-customer-create-dialog';
-import { ContractPayerPicker } from './contract-payer-picker';
 import './live-customer-directory.css';
 import './live-employee-directory.css';
 
@@ -271,19 +270,18 @@ export function LiveContracts(){
 export function LiveContractDetails({id}:{id:string}){
   const router=useRouter();
   const auth=useApi<{permissions:string[]}>('auth/me','nest');
-  const {data,error,reload}=useApi<Row&{servicePackages:Row[];settings:Row[];tags:Row[]}>(`contracts/${id}`,'nest');
+  const {data,error,reload}=useApi<Row&{servicePackages:Row[];settings:Row[]}>(`contracts/${id}`,'nest');
   const statuses=useApi<Row[]>(`catalogs/contract-statuses${data?.tenantId?`?tenantId=${encodeURIComponent(text(data.tenantId))}`:''}`,'nest');
   const packages=useApi<Row[]>('catalogs/service-packages','nest');
   const settings=useApi<Row[]>(`contracts/${id}/settings`,'nest');
-  const {canEdit,canCreatePackage,canDelete,canEditTags,canDeleteTags}=contractActionPermissions(auth.data?.permissions??[]);
-  const [editing,setEditing]=useState(false),[tag,setTag]=useState(''),[packageId,setPackageId]=useState(''),[notice,setNotice]=useState('');
+  const {canEdit,canCreatePackage,canDelete}=contractActionPermissions(auth.data?.permissions??[]);
+  const [editing,setEditing]=useState(false),[packageId,setPackageId]=useState(''),[notice,setNotice]=useState('');
   if(error)return <section className="panel" role="alert">{error}</section>;
   if(!data)return <section className="panel" role="status">Загрузка договора…</section>;
   async function save(event:React.FormEvent<HTMLFormElement>){
     event.preventDefault();if(!canEdit)return;const form=new FormData(event.currentTarget);
     try{await nestBackend(`contracts/${id}`,'PUT',{
       name:form.get('name'),tenantId:data!.tenantId,statusId:form.get('statusId'),contractPayer:form.get('contractPayer'),
-      payerOrganizationId:form.has('payerOrganizationId') ? form.get('payerOrganizationId') || null : undefined,
       creationTime:dateToIso(form.get('creationTime')),
       contractStartDate:dateToIso(form.get('startsAt')),contractFinishDate:dateToIso(form.get('endsAt')),
     });setEditing(false);reload();setNotice('Изменения сохранены');}catch(error){setNotice((error as Error).message);}
@@ -291,9 +289,6 @@ export function LiveContractDetails({id}:{id:string}){
   async function addPackage(event:React.FormEvent<HTMLFormElement>){
     event.preventDefault();if(!canCreatePackage)return;
     try{await nestBackend(`contracts/${id}/service-packages`,'POST',{servicePackageId:packageId});setPackageId('');reload();setNotice('Пакет добавлен');}catch(error){setNotice((error as Error).message);}
-  }
-  async function addTag(event:React.FormEvent<HTMLFormElement>){
-    event.preventDefault();if(!canEditTags)return;try{await nestBackend(`contracts/${id}/tags`,'POST',{name:tag});setTag('');reload();setNotice('Тег добавлен');}catch(error){setNotice((error as Error).message);}
   }
   async function deleteContract(){
     if(!canDelete)return;
@@ -310,8 +305,7 @@ export function LiveContractDetails({id}:{id:string}){
         <label>Начало<input name="startsAt" type="date" required defaultValue={localDateInput(data.contractStartDate)}/></label>
         <label>Окончание<input name="endsAt" type="date" required defaultValue={localDateInput(data.contractFinishDate)}/></label>
         <label>Дата регистрации в ЛК<input name="creationTime" type="date" required defaultValue={localDateInput(data.creationTime)}/></label>
-        <label>Плательщик<input name="contractPayer" maxLength={2000} defaultValue={text(data.contractPayer)}/></label>
-        <ContractPayerPicker initialId={text(data.payerOrganizationId)} initialName={text(data.contractPayer)}/>
+        <label>Договор заключен на<input name="contractPayer" maxLength={2000} defaultValue={text(data.contractPayer)}/></label>
         <button className="primary-button">Сохранить</button>
       </form>}
       <h2>Пакеты услуг</h2>
@@ -321,9 +315,6 @@ export function LiveContractDetails({id}:{id:string}){
         <button className="primary-button" disabled={!packageId}>Добавить</button>
       </form>}
       {canDelete&&data.servicePackages.map(item=><button key={text(item.id)} className="secondary-button" onClick={()=>void nestBackend(`contracts/${id}/service-packages/${text(item.id)}`,'DELETE').then(()=>{reload();setNotice('Пакет удалён');}).catch(error=>setNotice(error.message))}>Убрать пакет {text(item.name)}</button>)}
-      <h2>Теги</h2>
-      <div className="toolbar">{data.tags.map(item=><span key={text(item.id)}>{text(item.name)} {canDeleteTags&&<button aria-label={'Удалить тег '+text(item.name)} onClick={()=>void nestBackend(`contracts/${id}/tags/${text(item.id)}`,'DELETE').then(()=>{reload();setNotice('Тег удалён');}).catch(error=>setNotice(error.message))}>×</button>}</span>)}</div>
-      {canEditTags&&<form className="toolbar" onSubmit={addTag}><label>Добавить тег<input value={tag} onChange={event=>setTag(event.target.value)}/></label><button className="primary-button">Добавить</button></form>}
       <h2>Лимиты</h2>
       {settings.error&&<p role="alert">{settings.error}</p>}
       {!canEdit&&settings.data?.map(item=><p key={text(item.constraintTypeId)}>{text(item.constraintTypeName)} — {text(item.max)}</p>)}

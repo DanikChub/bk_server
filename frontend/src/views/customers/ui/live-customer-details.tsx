@@ -1,6 +1,7 @@
 "use client";
 
 import Link from 'next/link';
+import { regionTime } from '../model/region-time';
 import { useState } from 'react';
 import { nestBackend, useApi } from '@/views/backend/ui/live-staff';
 import { customerEventTicketHref } from '../model/event-ticket-url';
@@ -13,7 +14,6 @@ import { Search } from 'lucide-react';
 import { NewDesignIcon } from '@/shared/ui/design-icon/new-design-icon';
 import { formatTicketNumber } from '@/shared/lib/format-ticket-number';
 import { legacyContractStatusIcon } from '../model/contract-status-icon';
-import { customerContractListQuery } from '../model/customer-contract-query';
 import { canOpenAddCustomerManager } from '../model/customer-manager-permissions';
 import {
   customerEventDayHeading,
@@ -195,16 +195,16 @@ export function LiveCustomerDetails({ id, initialTab = 'tickets' }: { id: string
         <div>
           <header className="customer-profile-heading">
             <h2>{customerName}</h2>
-            {tab === 'tickets' && <button
+            <button
               type="button"
               className="customer-profile-summary-toggle"
               aria-expanded={summaryExpanded}
               aria-controls="customer-profile-summary"
               aria-label={summaryExpanded ? 'Свернуть сведения о клиенте' : 'Развернуть сведения о клиенте'}
               onClick={() => setSummaryExpanded((expanded) => !expanded)}
-            ><NewDesignIcon file="642cb.svg" /></button>}
+            ><NewDesignIcon file="642cb.svg" /></button>
           </header>
-          {tab === 'tickets' && <div id="customer-profile-summary" className="customer-profile-summary" hidden={!summaryExpanded}>
+          <div id="customer-profile-summary" className="customer-profile-summary" hidden={!summaryExpanded}>
             <dl>
               <div>
                 <dt>Статус:</dt>
@@ -217,7 +217,7 @@ export function LiveCustomerDetails({ id, initialTab = 'tickets' }: { id: string
                   </span>
                 </dd>
               </div>
-              <div><dt>Время:</dt><dd>—</dd></div>
+              <div><dt>Время:</dt><dd>{regionTime(text(customerData?.regionName), text(customer.Address))}</dd></div>
             </dl>
             <dl>
               <div><dt>Дата создания:</dt><dd>{date(customer.CreationTime)}</dd></div>
@@ -251,7 +251,7 @@ export function LiveCustomerDetails({ id, initialTab = 'tickets' }: { id: string
                 </Link>
               </div>
             </dl>
-          </div>}
+          </div>
           <section className={`panel customer-profile-content customer-profile-content--${tab}`}>
             <nav className="customer-profile-tabs" aria-label="Разделы клиента">
               {tabs.map(([key, title]) => (
@@ -269,26 +269,26 @@ export function LiveCustomerDetails({ id, initialTab = 'tickets' }: { id: string
           </section>
         </div>
         <aside className="customer-profile-sidebar">
-          <p>ИНН / КПП: {text(customer.INNNumber) || '—'} / {text(customer.KPPNumber) || '—'}</p>
-          <p>Адрес: {text(customer.Address) || 'Не указан'}</p>
-          <p>Телефон: {text(customer.PhoneNumber) || 'Не указан'}</p>
+          <p><strong>ИНН / КПП:</strong> {text(customer.INNNumber) || '—'} / {text(customer.KPPNumber) || '—'}</p>
+          <p><strong>Адрес:</strong> {text(customer.Address) || 'Не указан'}</p>
+          <p><strong>Телефон:</strong> {text(customer.PhoneNumber) || 'Не указан'}</p>
           <p>
-            Email: {customer.Email ? <a href={'mailto:' + text(customer.Email)}>{text(customer.Email)}</a> : 'Не указан'}
+            <strong>Email:</strong> {customer.Email ? <a href={'mailto:' + text(customer.Email)}>{text(customer.Email)}</a> : 'Не указан'}
           </p>
           <p>
-            Сайт: {siteUrl ? <a target="_blank" rel="noreferrer" href={siteUrl}>{text(customer.SiteUrl)}</a> : 'Не указан'}
+            <strong>Сайт:</strong> {siteUrl ? <a target="_blank" rel="noreferrer" href={siteUrl}>{text(customer.SiteUrl)}</a> : 'Не указан'}
           </p>
-          <p>СИ: {meta?.networkEdition || 'Не указано'}</p>
-          <p>Примечание: {text(customer.CommentNotes) || 'Не указано'}</p>
+          <p><strong>СИ:</strong> {meta?.networkEdition || 'Не указано'}</p>
+          <p><strong>Примечание:</strong> {text(customer.CommentNotes) || 'Не указано'}</p>
           <div className="customer-profile-packages">
-            Пакеты услуг: {packages.data?.map((item) => (
+            <strong>Пакеты услуг:</strong> {packages.data?.map((item) => (
               <span key={item.id} title={`${item.contractName ?? ''} · ${date(item.finishDate)}`}>
                 {item.name ?? 'Без названия'}
               </span>
             ))}
             {packages.error && <small role="status">Не удалось загрузить пакеты услуг.</small>}
           </div>
-          <div>Подведы:{' '}
+          <div><strong>Подведы:</strong>{' '}
           {meta?.subordinateIds.length ? (
             <ul>{meta.subordinateIds.map(childId=>{
               const child=editor.data?.subordinateOptions?.find(item=>item.id===childId);
@@ -307,13 +307,6 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const [take, setTake] = useState(10);
-  const [contractStatusId, setContractStatusId] = useState('');
-  const [contractStartDate, setContractStartDate] = useState('');
-  const [contractFinishDate, setContractFinishDate] = useState('');
-  const [contractStatusDraft, setContractStatusDraft] = useState('');
-  const [contractStartDraft, setContractStartDraft] = useState('');
-  const [contractFinishDraft, setContractFinishDraft] = useState('');
-  const [contractFiltersOpen, setContractFiltersOpen] = useState(false);
   const [eventEndPeriod] = useState(() => new Date(Date.now() + 86400_000).toISOString());
   const [notice, setNotice] = useState('');
   const [selectedManager, setSelectedManager] = useState('');
@@ -323,12 +316,7 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
     maxResultCount: String(take),
   });
   if (query.trim()) ticketQuery.set('searchStr', query.trim());
-  const contractQuery = customerContractListQuery(page, take, {
-    name: query,
-    statusId: contractStatusId,
-    startDate: contractStartDate,
-    finishDate: contractFinishDate,
-  });
+  const contractQuery = new URLSearchParams({ skipCount: String(page * take), maxResultCount: String(take) });
   const userQuery = new URLSearchParams({
     skipCount: String(page * take),
     maxResultCount: String(take),
@@ -350,12 +338,11 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
     tab === 'tickets' ? `customers/${id}/tickets?${ticketQuery.toString()}`
       : tab === 'contracts' ? `customers/${id}/contracts?${contractQuery}`
         : tab === 'users' ? `customers/${id}/users?${userQuery.toString()}`
-          : tab === 'statistics' ? `customers/${id}/statistics`
+          : tab === 'statistics' ? `customers/${id}/statistics?includeCatalogs=true`
               : tab === 'managers' ? `customers/${id}/managers?${managerQuery.toString()}`
                 : `customers/${id}/events?${eventQuery.toString()}`;
   const { data, error, reload } = useApi<Page | Row[] | MonthlyStatistics[]>(path, usesNest ? 'nest' : 'legacy');
   const auth = useApi<{ permissions: string[] }>('auth/me', 'nest');
-  const contractStatuses = useApi<Row[]>(`customers/${id}/contracts/statuses`, 'nest', tab === 'contracts');
   const canCreateUser = auth.data?.permissions.includes('EmployeeManagement.Create') ?? false;
   const canCreateManager = canOpenAddCustomerManager(auth.data?.permissions ?? []);
   const canDeleteManager = auth.data?.permissions.includes('ManagerManagement.Delete') ?? false;
@@ -463,9 +450,7 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
         {tab === 'users' && canCreateUser && <Link href={`/customers/${id}/users/new`} className="primary-button customer-profile-add">Добавить пользователя</Link>}
         {tab === 'contracts' && <Link href={`/customers/${encodeURIComponent(id)}/contracts/new`} className="primary-button customer-profile-add">Добавить договор</Link>}
         {tab === 'users' && <a className="secondary-button" download href={`/api/v1/reports/customer-users?customerId=${encodeURIComponent(id)}`}>Открыть в Excel</a>}
-        {tab === 'contracts' && <a className="secondary-button" download href={`/api/v1/reports/contracts?tenantId=${encodeURIComponent(id)}`}>Открыть в Excel</a>}
-        {tab === 'contracts' && <button type="button" className="secondary-button" aria-expanded={contractFiltersOpen} onClick={() => setContractFiltersOpen((open) => !open)}>Фильтры{Number(Boolean(contractStatusId)) + Number(Boolean(contractStartDate)) + Number(Boolean(contractFinishDate)) ? ` (${Number(Boolean(contractStatusId)) + Number(Boolean(contractStartDate)) + Number(Boolean(contractFinishDate))})` : ''}</button>}
-        <form className="inline-search" onSubmit={(event) => { event.preventDefault(); setQuery(search); setPage(0); }}>
+        {tab !== 'contracts' && <form className="inline-search" onSubmit={(event) => { event.preventDefault(); setQuery(search); setPage(0); }}>
           <Search size={16} aria-hidden="true" />
           <input
             aria-label="Поиск в кабинете клиента"
@@ -474,28 +459,8 @@ function CustomerTab({ id, tab }: { id: string; tab: string }) {
             onChange={(event) => setSearch(event.target.value)}
           />
           <button className="primary-button">Найти</button>
-        </form>
+        </form>}
       </div>
-      {tab === 'contracts' && contractFiltersOpen && <form className="customer-contract-filters" aria-label="Фильтры договоров клиента" onSubmit={(event) => {
-        event.preventDefault();
-        const form = new FormData(event.currentTarget);
-        const statusId = String(form.get('statusId') ?? '');
-        const startDate = String(form.get('startDate') ?? '');
-        const finishDate = String(form.get('finishDate') ?? '');
-        setContractStatusId(statusId);
-        setContractStartDate(startDate);
-        setContractFinishDate(finishDate);
-        setContractStatusDraft(statusId);
-        setContractStartDraft(startDate);
-        setContractFinishDraft(finishDate);
-        setPage(0);
-      }}>
-        <label>Статус<select name="statusId" value={contractStatusDraft} onChange={(event) => setContractStatusDraft(event.target.value)}><option value="">Все статусы</option>{contractStatuses.data?.map((status) => <option key={text(status.id)} value={text(status.id)}>{text(status.title)}</option>)}</select></label>
-        <label>Дата начала<input name="startDate" type="date" value={contractStartDraft} onChange={(event) => setContractStartDraft(event.target.value)}/></label>
-        <label>Дата окончания<input name="finishDate" type="date" value={contractFinishDraft} onChange={(event) => setContractFinishDraft(event.target.value)}/></label>
-        {contractStatuses.error && <p role="alert">Не удалось загрузить статусы договоров.</p>}
-        <div><button className="primary-button" type="submit">Применить</button><button className="secondary-button" type="button" onClick={() => {setContractStatusId('');setContractStartDate('');setContractFinishDate('');setContractStatusDraft('');setContractStartDraft('');setContractFinishDraft('');setQuery('');setSearch('');setPage(0);}}>Очистить фильтры</button></div>
-      </form>}
       {tab === 'managers' && canCreateManager && <form className="toolbar" onSubmit={(event) => void addManager(event)}>
         <label>Добавить менеджера
           <select aria-label="Менеджер клиента" value={selectedManager} onChange={(event) => setSelectedManager(event.target.value)} required>

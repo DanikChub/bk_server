@@ -60,6 +60,7 @@ export interface CustomerResponse {
   organizationName: string;
   servicePackagesData: string | null;
   regionId: string | null;
+  regionName: string | null;
   email: string | null;
   phoneNumber: string | null;
   creationTime: Date;

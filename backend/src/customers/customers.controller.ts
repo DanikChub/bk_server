@@ -151,8 +151,9 @@ export class CustomersController {
   @RequirePermissions('CustomerManagement.Get')
   statistics(
     @Param('id', ParseUUIDPipe) id: string,
+    @Query('includeCatalogs') includeCatalogs?: string,
   ): Promise<CustomerMonthlyStatisticsResponse[]> {
-    return this.customers.statistics(id);
+    return this.customers.statistics(id, includeCatalogs === 'true');
   }
 
   @Get(':id/contracts')
